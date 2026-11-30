@@ -13,6 +13,7 @@
     if (/^mailto:/.test(href)) return push('contact_click', { method: 'email', link_location: where(a) });
     if (a.hasAttribute('hreflang') && /English|Español|Português/.test(txt)) return push('language_switch', { language_to: a.getAttribute('hreflang') });
     if (/^\/(es\/|pt\/)?quote(\?|$)/.test(href)) return push('cta_click', { cta: 'quote', cta_text: txt, link_location: where(a), search_term: (href.split('q=')[1] || '').replace(/\+/g, ' ') || undefined });
+    if (/^\/portal#\/request/.test(href)) return push('cta_click', { cta: 'account', cta_text: txt, link_location: where(a) });
     if (/^\/portal|store\.unleashedsoftware/.test(href)) return push('cta_click', { cta: 'b2b_portal', cta_text: txt, link_location: where(a) });
     if (/^\/(es\/|pt\/)?parts(\/|$)/.test(href)) return push('cta_click', { cta: 'parts_catalog', cta_text: txt, link_location: where(a) });
     if (/^#account|account/.test(href) && a.closest('section')) return push('cta_click', { cta: 'account', cta_text: txt, link_location: where(a) });

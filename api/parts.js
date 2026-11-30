@@ -213,6 +213,7 @@ function storePage(p, db, lv, opts) {
   set(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
   h = h.replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">/g, '');
   h = h.replace(/<meta property="og:title" content="[^"]*">/g, '').replace(/<meta property="og:description" content="[^"]*">/g, '').replace(/<meta name="twitter:title" content="[^"]*">/g, '');
+  { let seen = 0; h = h.replace(/<meta property="og:url" content="[^"]*">/g, (m) => (seen++ ? '' : m)); } // the page shell carries the tag twice: keep one
   set(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta name="twitter:title" content="${esc(title)}">`);
   if (p && d.img) { set(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${SITE + d.img}">`); h = h.replace(/<meta property="og:image:(width|height|alt)" content="[^"]*">/g, '').replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${SITE + d.img}">`); }
   h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');

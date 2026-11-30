@@ -1,4 +1,4 @@
-// Wholesale account form (footer of every page) → POST /api/account
+// Wholesale account form (footer of every page) → sends the lead and goes on to the registration page (/portal#/request)
 (function () {
   var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   function mask(el) {
@@ -27,6 +27,13 @@
       if (btn.disabled) return;
       var bad = [mark(name, !name.value.trim()), mark(phone, phone.value.replace(/\D/g, '').length < 7), mark(email, !EMAIL.test(email.value.trim()))];
       if (bad.some(Boolean)) { say('Please fill in your name, phone and a valid email.'); return; }
+      // one ordering channel: the request goes on in the registration page of the wholesale store, with what was typed here.
+      // The lead is still sent to the team, so nothing is lost if the person stops there.
+      try { sessionStorage.setItem('mx_rq', JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), email: email.value.trim(), type: sel ? sel.value : '' })); } catch (e) {}
+      try { fetch('/api/account', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value, phone: phone.value, email: email.value, type: sel ? sel.value : '', hp: hp.value, attribution: window.mzAttr ? window.mzAttr() : null }) }); } catch (e) {}
+      if (window.mxIdentify) window.mxIdentify(email.value.trim(), name.value);
+      try { (window.dataLayer = window.dataLayer || []).push({ event: 'generate_lead', form: 'account', business_type: sel ? sel.value : '' }); } catch (e) {}
+      location.href = '/portal#/request'; return;
       var label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…'; say('');
       try {
         var r = await fetch('/api/account', { method: 'POST', headers: { 'Content-Type': 'application/json' },

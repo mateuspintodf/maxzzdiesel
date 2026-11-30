@@ -86,6 +86,7 @@ body.is-login{background:#0f1113}
 .lbar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1320px;width:100%;margin:0 auto;padding:14px 22px;background:rgba(24,27,31,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px}
 .lmc{display:block;width:150px;height:auto;margin:0 0 26px}@media(max-width:860px){.lmc{width:110px;margin-bottom:18px}}
 .llogo{display:flex;align-items:center;gap:14px;text-decoration:none}.llogo img{height:34px;display:block}.llogo span{color:var(--orange);font-weight:600;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;padding-left:14px;border-left:1px solid rgba(255,255,255,.18)}
+.lmcb{display:block;height:46px;width:auto;margin:-4px 0}@media(max-width:860px){.lmcb{height:38px}}
 .lback{color:#d7dade;text-decoration:none;font-weight:600;font-size:14px}.lback:hover{color:#fff}
 .lgrid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(24px,5vw,72px);align-items:center;max-width:1240px;width:100%;margin:0 auto;padding:clamp(32px,8vh,96px) 0}
 .lhero{background:rgba(22,25,29,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:clamp(28px,4vw,48px);max-width:620px}
@@ -2126,8 +2127,8 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     else if (S.lt) card = '<h2>Confirm sign in</h2><p class="lsub">One more click to finish signing in on this device.</p><button class="lbtn" data-act="confirm"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Signing in...' : 'Sign in to the admin') + '</button>';
     else if (S.sent) card = '<div class="lok">' + ic('check', 22) + '</div><h2>Check your e-mail</h2><p class="lsub">If <b>' + esc(S.lem || 'this address') + '</b> belongs to the Maxzz team, a sign-in link is on its way. It works once and expires in 20 minutes.</p><button class="lbtn ghost" data-act="login-again">Use another e-mail</button>';
     else card = '<h2>Sign in</h2><p class="lsub">Enter your Maxzz e-mail. We send you a sign-in link, no password needed.</p><label class="llab" for="em">Work e-mail</label><div class="lin' + (S.err ? ' bad' : '') + '">' + mail + '<input type="email" id="em" value="' + esc(S.lem || '') + '" placeholder="name@maxzzdiesel.com" autocomplete="email" autofocus></div><button class="lbtn" data-act="send"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Sending...' : 'E-mail me a sign-in link') + '</button>';
-    app.innerHTML = '<div class="lpage"><header class="lbar"><a href="/" class="llogo"><img src="/assets/logo-negative.svg" alt="Maxzz Diesel"><span>Max Control</span></a><a class="lback" href="/portal">Wholesale store</a></header>' +
-      '<main class="lgrid"><section class="lhero"><img class="lmc" src="/assets/max-control-light.svg" alt="Max Control"><h1>Team workspace</h1><p>For the Maxzz Diesel team only.</p></section>' +
+    app.innerHTML = '<div class="lpage"><header class="lbar"><a href="/" class="llogo"><img src="/assets/logo-negative.svg" alt="Maxzz Diesel"></a><img class="lmcb" src="/assets/max-control-light.svg" alt="Max Control"></header>' +
+      '<main class="lgrid"><section class="lhero"><h1>Team workspace</h1><p>For the Maxzz Diesel team only.</p></section>' +
       '<section class="lcard">' + card + (S.err ? '<div class="lerr" role="alert">' + esc(S.err) + '</div>' : '') + '<div class="lfoot">Customer? Sign in at the <a href="/portal#/login">wholesale store</a>.</div></section></main></div>';
   }
   function accVisible() { var all = (S.data || {}).accounts || [], q = (S.q || '').toLowerCase(), cst = S.cst || ''; return all.filter(function (a) { return (!cst || a.status === cst) && (!q || qhas(a.company + ' ' + (a.customerCode || '') + ' ' + a.users.map(function (u) { return u.email + ' ' + (u.name || ''); }).join(' '), q)); }); }
@@ -2777,7 +2778,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   window.MXA = { ec: ec, ECC: ECC, ecTip: ecTip, ecAx: ecAx, ecTipRow: ecTipRow, go: go, S: S, api: api, draw: draw, esc: esc, ic: ic, tbl: tbl, th: th, h0: h0, hr: hr, n0: n0, opt: opt, toast: toast, tile: tile, sortRows: sortRows, fmtAt: fmtAt, ld: ld };
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-dta.js?v=20'; sc.onload = function () { if (S.tab === 'dta' && S.me) { loadTab('dta'); } }; document.head.appendChild(sc); })();
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-social.js?v=3'; sc.onload = function () { if (S.tab === 'social' && S.me) { loadTab('social'); } }; document.head.appendChild(sc); })();
-  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-mail.js?v=14'; sc.onload = function () { if (S.tab === 'emails' && S.me) { loadTab('emails'); } }; document.head.appendChild(sc); })();
+  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-mail.js?v=15'; sc.onload = function () { if (S.tab === 'emails' && S.me) { loadTab('emails'); } }; document.head.appendChild(sc); })();
 })();
 </script>
 </body>

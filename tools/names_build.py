@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UL = 'https://maxzzdiesel.store.unleashedsoftware.com/home'
+UL = 'https://maxzzdiesel.store.unleashedsoftware.com/home'  # the old Unleashed store; the site now sends ordering to /portal and new accounts to /portal#/request
 SKIP = {'admin.html', 'painel.html', 'portal.html'}
 
 
