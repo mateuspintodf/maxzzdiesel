@@ -1651,8 +1651,8 @@ A.crm = async (req, res) => {
   // default: open deals plus what closed in the last 60 days. With a period (or all=1) the board holds every deal created in it, the imported Unleashed order history included.
   const per = q.all === '1' ? '' : (dOk(q.from) ? '&created_at=gte.' + q.from : '') + (dOk(q.to) ? '&created_at=lte.' + q.to + 'T23:59:59' : '');
   const [stages, all] = await Promise.all([db.select('crm_stages', 'select=*&order=pos.asc'), (q.all === '1' || per)
-    ? db.selectAll('crm_deals', 'select=*&order=updated_at.desc' + per + own).then((r) => r.slice(0, 6000))
-    : db.select('crm_deals', 'select=*&or=(closed_at.is.null,closed_at.gte.' + since + ')&order=updated_at.desc&limit=800' + own)]);
+    ? db.selectAll('crm_deals', 'select=*&deleted_at=is.null&order=updated_at.desc' + per + own).then((r) => r.slice(0, 6000))
+    : db.select('crm_deals', 'select=*&deleted_at=is.null&or=(closed_at.is.null,closed_at.gte.' + since + ')&order=updated_at.desc&limit=800' + own)]);
   const ids = all.filter((d) => d.source !== 'order').map((d) => d.id), next = {};
   for (let i = 0; i < ids.length; i += 100) (await db.select('crm_activities', 'select=deal_id,body,due&done_at=is.null&due=not.is.null&deal_id=in.(' + ids.slice(i, i + 100).join(',') + ')&order=due.asc')).forEach((a) => { if (!next[a.deal_id]) next[a.deal_id] = a; });
   all.forEach((d) => { d.next = next[d.id] || null; });
@@ -1787,7 +1787,7 @@ A['proposal-save'] = async (req, res) => {
 A['crm-deal'] = async (req, res) => {
   const w = await who(req, res); if (!w) return;
   if (!can(w, 'sales')) return res.status(403).json({ error: 'role' });
-  const id = clean(req.query.id, 60), d = (await db.select('crm_deals', 'select=*&id=eq.' + encodeURIComponent(id) + '&limit=1'))[0];
+  const id = clean(req.query.id, 60), d = (await db.select('crm_deals', 'select=*&deleted_at=is.null&id=eq.' + encodeURIComponent(id) + '&limit=1'))[0];
   if (!d) return res.status(404).json({ error: 'deal' });
   const sc = await salesScope(w, { query: {} }); if (!seesAll(w) && d.owner !== sc.sp) return res.status(403).json({ error: 'scope' });
   const code = d.customer_code, enc = code ? encodeURIComponent(code) : null;
@@ -1796,7 +1796,7 @@ A['crm-deal'] = async (req, res) => {
     enc ? db.select('ul_customers', 'select=code,name,tier,type,email,contact_name,phone,city,state,country,salesperson,payment_terms,stop_credit,created_on&code=eq.' + enc + '&limit=1').catch(() => []) : [],
     enc ? db.select('sales_orders', 'select=number,order_date,completed_date,subtotal,status&is_return=eq.false&customer_code=eq.' + enc + '&order=order_date.desc&limit=6').catch(() => []) : [],
     enc ? db.select('sales_orders', 'select=subtotal,order_date&is_return=eq.false&customer_code=eq.' + enc + '&limit=5000').catch(() => []) : [],
-    enc ? db.select('crm_deals', 'select=id,title,stage,value&customer_code=eq.' + enc + '&id=neq.' + d.id + '&order=updated_at.desc&limit=8').catch(() => []) : [] ]);
+    enc ? db.select('crm_deals', 'select=id,title,stage,value&deleted_at=is.null&customer_code=eq.' + enc + '&id=neq.' + d.id + '&order=updated_at.desc&limit=8').catch(() => []) : [] ]);
   let lines = null;
   if (d.ref && /^[A-Za-z0-9-]+$/.test(d.ref) && d.source !== 'access_request' && configured()) { // what is in the order, at sell price only (never cost)
     try { const o = ((await ul('SalesOrders', 'orderNumber=' + encodeURIComponent(d.ref), { timeoutMs: 9000 })).Items || [])[0];
@@ -1895,7 +1895,7 @@ A['crm-cust'] = async (req, res) => {
   const code = clean(req.query.code, 60); if (!code) return res.json({ deals: [] });
   const sc = await salesScope(w, { query: {} }), isSuper = seesAll(w);
   if (!isSuper && sc.none) return res.json({ deals: [] });
-  const deals = await db.select('crm_deals', 'select=id,title,stage,value,owner,updated_at,expected_close&customer_code=eq.' + encodeURIComponent(code) + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp)) + '&order=updated_at.desc&limit=20').catch(() => []);
+  const deals = await db.select('crm_deals', 'select=id,title,stage,value,owner,updated_at,expected_close&deleted_at=is.null&customer_code=eq.' + encodeURIComponent(code) + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp)) + '&order=updated_at.desc&limit=20').catch(() => []);
   return res.json({ deals, stages: await db.select('crm_stages', 'select=key,label,kind,color&order=pos.asc').catch(() => []) });
 };
 const crmAiMemo = {};
@@ -1909,7 +1909,7 @@ A['crm-ai'] = async (req, res) => {
   if (crmAiMemo[key] && Date.now() - crmAiMemo[key].at < 10 * 60e3) return res.json(crmAiMemo[key]);
   if (!isSuper && sc.none) return res.json({ at: Date.now(), out: { summary: 'Your login is not linked to a salesperson yet.', items: [] } });
   const stages = await db.select('crm_stages', 'select=*&order=pos.asc'), SK = {}; stages.forEach((x) => { SK[x.key] = x; });
-  const rows = await db.select('crm_deals', 'select=id,title,stage,owner,customer_code,customer_name,value,source,created_at,stage_at,updated_at,expected_close&closed_at=is.null&order=value.desc&limit=60' + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp)));
+  const rows = await db.select('crm_deals', 'select=id,title,stage,owner,customer_code,customer_name,value,source,created_at,stage_at,updated_at,expected_close&deleted_at=is.null&closed_at=is.null&order=value.desc&limit=60' + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp)));
   const dn = {}; rows.forEach((d) => { dn[d.id] = d; });
   const acts = rows.length ? await db.select('crm_activities', 'select=deal_id,kind,body,due,done_at,created_at&deal_id=in.(' + rows.map((d) => d.id).join(',') + ')&order=created_at.desc&limit=600').catch(() => []) : [];
   const A1 = {}; acts.forEach((a) => { (A1[a.deal_id] = A1[a.deal_id] || []).push(a); });
@@ -1994,7 +1994,7 @@ A['crm-contacts'] = async (req, res) => {
   if (!can(w, 'sales')) return res.status(403).json({ error: 'role' });
   const sc = await salesScope(w, { query: {} }), isSuper = seesAll(w);
   if (!isSuper && sc.none) return res.json({ contacts: [] });
-  const [rows, deals] = await Promise.all([db.select('crm_contacts', 'select=*&order=updated_at.desc&limit=1500' + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp))), db.select('crm_deals', 'select=id,contact_email,stage,value&contact_email=not.is.null&limit=3000' + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp))).catch(() => [])]);
+  const [rows, deals] = await Promise.all([db.select('crm_contacts', 'select=*&order=updated_at.desc&limit=1500' + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp))), db.select('crm_deals', 'select=id,contact_email,stage,value&deleted_at=is.null&contact_email=not.is.null&limit=3000' + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp))).catch(() => [])]);
   const by = {}; deals.forEach((d) => { const k = String(d.contact_email).toLowerCase(); (by[k] = by[k] || { n: 0, open: 0, value: 0 }).n++; if (!['won', 'lost'].includes(d.stage)) { by[k].open++; by[k].value += Number(d.value) || 0; } });
   // one list of people, kept apart from the company record: contacts saved here, the contact on each Unleashed customer, portal logins and people on deals.
   // Same e-mail means same person; a contact saved here wins, the others only fill gaps. Only rows saved here can be edited in place.
@@ -2003,7 +2003,7 @@ A['crm-contacts'] = async (req, res) => {
     db.selectAll('ul_customers', 'select=code,name,contact_name,email,phone,salesperson,obsolete' + sp).catch(() => []),
     db.selectAll('companies', 'select=id,name,unleashed_code,salesperson' + sp).catch(() => []),
     db.selectAll('users', 'select=name,email,phone,company_id,last_login_at').catch(() => db.selectAll('users', 'select=name,email,phone,company_id').catch(() => [])),
-    db.select('crm_deals', 'select=contact_name,contact_email,contact_phone,customer_code,customer_name,owner&contact_email=not.is.null&order=updated_at.desc&limit=3000' + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp))).catch(() => [])]);
+    db.select('crm_deals', 'select=contact_name,contact_email,contact_phone,customer_code,customer_name,owner&deleted_at=is.null&contact_email=not.is.null&order=updated_at.desc&limit=3000' + (isSuper ? '' : '&owner=eq.' + encodeURIComponent(sc.sp))).catch(() => [])]);
   const out = [], idx = {}, CO = {}; cos.forEach((c) => { CO[c.id] = c; });
   const add = (src, r) => { const em = String(r.email || '').trim().toLowerCase(), k = em || (src + ':' + (r.customer_code || '') + ':' + String(r.name || '').toLowerCase()); if (!r.name && !em) return;
     const cur = idx[k]; if (cur) { if (cur.src.indexOf(src) < 0) cur.src.push(src); ['name', 'phone', 'customer_code', 'company_name', 'owner'].forEach((f) => { if (!cur[f] && r[f]) cur[f] = r[f]; }); if (r.last_login_at && !cur.last_login_at) cur.last_login_at = r.last_login_at; return; }
@@ -2042,7 +2042,7 @@ A['crm-save'] = async (req, res) => {
   const b = readBody(req), isSuper = seesAll(w), sc = await salesScope(w, { query: {} }), now = new Date().toISOString();
   const st = await db.select('crm_stages', 'select=key,kind,label'), SK = {}; st.forEach((s) => { SK[s.key] = s; });
   const log = (id, kind, body, due) => db.insert('crm_activities', [{ deal_id: id, kind, body: clean(body, 1000) || null, due: due || null, created_by: w.email }]);
-  const mine = async (id) => { const d = (await db.select('crm_deals', 'select=*&id=eq.' + encodeURIComponent(clean(id, 60)) + '&limit=1'))[0]; if (!d) return null; return isSuper || d.owner === sc.sp ? d : false; };
+  const mine = async (id) => { const d = (await db.select('crm_deals', 'select=*&deleted_at=is.null&id=eq.' + encodeURIComponent(clean(id, 60)) + '&limit=1'))[0]; if (!d) return null; return isSuper || d.owner === sc.sp ? d : false; };
   if (/^stage_/.test(b.kind || '')) {
     if (!isSuper) return res.status(403).json({ error: 'role' });
     const all = await db.select('crm_stages', 'select=*&order=pos.asc'), byK = {}; all.forEach((x) => { byK[x.key] = x; });
@@ -2067,7 +2067,7 @@ A['crm-save'] = async (req, res) => {
     }
     if (b.kind === 'stage_del') {
       if (x.kind !== 'open') return res.status(400).json({ error: 'stage' }); if (open.length <= 2) return res.status(400).json({ error: 'Keep at least two open stages.' });
-      const n = (await db.select('crm_deals', 'select=id&stage=eq.' + encodeURIComponent(x.key) + '&limit=1')).length; if (n) return res.status(400).json({ error: 'Move the deals out of this stage first.' });
+      const n = (await db.select('crm_deals', 'select=id&deleted_at=is.null&stage=eq.' + encodeURIComponent(x.key) + '&limit=1')).length; if (n) return res.status(400).json({ error: 'Move the deals out of this stage first.' });
       await db.remove('crm_stages', 'key=eq.' + encodeURIComponent(x.key)); await PS.audit(w.email, 'crm.stage_del', 'crm', x.key).catch(() => {}); return res.json({ ok: true });
     }
     return res.status(400).json({ error: 'kind' });
@@ -2087,6 +2087,13 @@ A['crm-save'] = async (req, res) => {
     const closed = to.kind !== 'open';
     await db.update('crm_deals', 'id=eq.' + d.id, { stage: to.key, stage_at: now, updated_at: now, closed_at: closed ? now : null, lost_reason: to.kind === 'lost' ? clean(b.reason, 300) : null });
     await log(d.id, 'stage', 'Moved to ' + to.label + (to.kind === 'lost' ? ': ' + clean(b.reason, 300) : ''));
+    return res.json({ ok: true });
+  }
+  // Delete hides the deal (it stays in the table so the imports do not bring it back). Needs the typed word, checked here too.
+  if (b.kind === 'delete') {
+    if (String(b.confirm || '').trim() !== 'DELETE') return res.status(400).json({ error: 'Type DELETE to confirm.' });
+    await db.update('crm_deals', 'id=eq.' + d.id, { deleted_at: now, deleted_by: w.email, updated_at: now });
+    await log(d.id, 'stage', 'Deleted by ' + w.email).catch(() => {});
     return res.json({ ok: true });
   }
   if (b.kind === 'edit') {
