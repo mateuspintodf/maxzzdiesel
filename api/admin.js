@@ -2091,9 +2091,11 @@ A['crm-save'] = async (req, res) => {
   }
   // Delete hides the deal (it stays in the table so the imports do not bring it back). Needs the typed word, checked here too.
   if (b.kind === 'delete') {
+    if (w.role !== 'superadmin') return res.status(403).json({ error: 'Only a superadmin can delete a deal.' });
     if (String(b.confirm || '').trim() !== 'DELETE') return res.status(400).json({ error: 'Type DELETE to confirm.' });
     await db.update('crm_deals', 'id=eq.' + d.id, { deleted_at: now, deleted_by: w.email, updated_at: now });
     await log(d.id, 'stage', 'Deleted by ' + w.email).catch(() => {});
+    await PS.audit(w.email, 'crm.deal_delete', 'crm', String(d.id)).catch(() => {});
     return res.json({ ok: true });
   }
   if (b.kind === 'edit') {
@@ -2114,6 +2116,12 @@ A['crm-save'] = async (req, res) => {
     const due = b.kind === 'task' && ISO10.test(b.due || '') ? b.due : null;
     await log(d.id, b.kind, body, due); await db.update('crm_deals', 'id=eq.' + d.id, { updated_at: now });
     await notifyMentions(req, w, d, b.kind, body, due);
+    return res.json({ ok: true });
+  }
+  if (b.kind === 'act_del') {
+    if (w.role !== 'superadmin') return res.status(403).json({ error: 'Only a superadmin can delete an activity.' });
+    await db.remove('crm_activities', 'id=eq.' + encodeURIComponent(clean(b.act, 60)) + '&deal_id=eq.' + d.id + '&kind=in.(note,call,email,task)');
+    await PS.audit(w.email, 'crm.activity_delete', 'crm', String(d.id)).catch(() => {});
     return res.json({ ok: true });
   }
   if (b.kind === 'done') { await db.update('crm_activities', 'id=eq.' + encodeURIComponent(clean(b.act, 60)) + '&deal_id=eq.' + d.id, { done_at: now }); return res.json({ ok: true }); }
