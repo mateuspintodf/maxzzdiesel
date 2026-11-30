@@ -1,3 +1,5 @@
+# /admin is left crawlable on purpose: it answers with noindex (header and meta tag), and a crawler only
+# obeys noindex on a page it is allowed to fetch. Blocking it here could leave the bare address in the results.
 # Search engines
 User-agent: Googlebot
 User-agent: Bingbot
@@ -19,14 +21,12 @@ User-agent: CCBot
 Allow: /
 Disallow: /api/
 Disallow: /painel
-Disallow: /admin
 Disallow: /agenda
 
 User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /painel
-Disallow: /admin
 Disallow: /agenda
 
 Sitemap: https://www.maxzzdiesel.com/sitemap.xml
