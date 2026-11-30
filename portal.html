@@ -175,7 +175,7 @@ textarea.q-in{height:auto;padding:12px 16px;line-height:22px}
 
 <div class="noise" style="position: relative; font-family: 'BDO Grotesk', 'Helvetica Neue', Arial, sans-serif; font-weight: 400; color: #5a5a60; font-size: 16px; line-height: 28px; background: #eef0f2; width: 100%; overflow-x: clip;">
 <header class="pxh">
-<div class="pxh-adm" v-if="adminBar"><span><b v-text="pendingCount"></b> <span v-text="pendingCount === 1 ? 'access request waiting for approval' : 'access requests waiting for approval'"></span></span><a href="/admin?tab=clients">Review now</a></div>
+<div class="pxh-adm" v-if="adminBar"><span><b v-text="pendingCount"></b> <span v-text="pendingCount === 1 ? 'access request waiting for approval' : 'access requests waiting for approval'"></span></span><a :href="ADMIN">Review now</a></div>
 <nav class="pxh-in" aria-label="Parts store">
 <a class="pxh-logo" href="#/" aria-label="Maxzz wholesale store home"><img src="/assets/logo-negative.svg" alt="Maxzz Diesel"><span class="pxh-tag">Wholesale</span></a>
 <div class="pxh-links">
@@ -183,7 +183,7 @@ textarea.q-in{height:auto;padding:12px 16px;line-height:22px}
 <a href="#/all" :class="route === 'all' || route === 'c' || route === 's' || route === 'g' ? 'on' : ''">Catalog</a>
 <a href="#/orders" v-if="canOrder" :class="route === 'orders' || route === 'o' ? 'on' : ''">Orders</a>
 <a href="#/rewards" v-if="REWARDS.on && (canOrder || (me && me.admin))" :class="route === 'rewards' ? 'on' : ''">Rewards</a>
-<a href="/admin?tab=clients" v-if="me && me.admin">Max Control<span class="pxh-n" v-if="pendingCount" v-text="pendingCount"></span></a>
+<a :href="ADMIN" v-if="me && me.admin">Max Control<span class="pxh-n" v-if="pendingCount" v-text="pendingCount"></span></a>
 </div>
 <div class="pxh-acts">
 <a class="pxh-ic" href="#/quote" v-if="!canOrder" title="Quote list" aria-label="Quote list"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span class="pxh-n" v-if="quoteN" v-text="quoteN"></span></a>
@@ -1527,15 +1527,15 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 <table class="px-spec" v-if="tab === 'sp'"><tbody><tr v-for="row in specRows"><th v-text="row[0]"></th><td :class="/part number|number$/i.test(row[0]) ? 'pn' : ''" v-text="row[1]"></td></tr></tbody></table>
 <div v-if="tab === 'ap'">
 <div class="px-apps" v-if="appRows.length"><div class="px-app" v-for="a in appRows"><b v-text="a.t"></b><span v-text="a.d"></span><a v-if="a.g" :href="'#/g/' + a.g">See all parts for this vehicle</a></div></div>
-<p class="px-muted" v-else>Application not listed yet. Send us the engine serial or VIN and our team confirms the fit.</p>
+<p class="px-muted" v-else v-text="T.noApp"></p>
 </div>
 <div v-if="tab === 'xr'">
 <table class="px-spec" v-if="xrefs.length"><thead><tr><th>Number</th><th>Type</th><th></th></tr></thead><tbody><tr v-for="x in xrefs"><td class="mono" v-text="x.n"></td><td v-text="x.t"></td><td><a v-if="x.code" :href="partUrl(x.code)">View part</a><a v-else :href="'#/s/' + encodeURIComponent(x.n)">Search</a></td></tr></tbody></table>
-<p class="px-muted" v-else>No cross references on file for this part.</p>
+<p class="px-muted" v-else v-text="T.noXr"></p>
 </div>
 <div v-if="tab === 'fq'"><details class="px-faq" v-for="(f, i) in faqs" :open="i === 0"><summary v-text="f.q"></summary><p v-text="f.a"></p></details></div>
 </div>
-<p class="px-note2" v-if="spec.ok">Part data under technical review. Confirm the fit with our team before installing.</p>
+<p class="px-note2" v-if="spec.ok" v-text="T.review"></p>
 </div>
 <div class="px-mbar" v-if="product" :class="[mbarOn ? 'on' : '', 'solo']">
 <span v-if="logged"><b :class="price(pr[0]) == null ? 'px-por' : ''" v-text="fmt(price(pr[0]))"></b></span><span v-else class="px-mb-l">Reply in 1 business day</span>
@@ -1678,7 +1678,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 <!-- step 1: the list -->
 <div v-if="step === 1">
 <div class="px-fh"><div><h1 v-text="extras ? (firstName ? firstName + ', anything else?' : 'Anything else?') : flow === 'order' ? 'Cart' : 'Quote list'"></h1><p class="px-muted" v-text="extras ? 'Shops usually order these with the parts on your ' + (flow === 'order' ? 'cart' : 'list') + '. Add what you need, or skip.' : flow === 'order' ? (firstName ? firstName + ', check' : 'Check') + ' quantities, then continue to shipping.' : (firstName ? firstName + ', here is' : 'Here is') + ' every part you want priced. Our team replies within one business day.'"></p></div>
-<div class="px-test" v-if="flow === 'order' && me && !me.ordersLive">Test mode: orders are e-mailed to our team and not yet sent to the warehouse system.</div></div>
+<div class="px-test" v-if="flow === 'order' && me && !me.ordersLive" v-text="T.test"></div></div>
 <div class="px-card px-lt" v-if="!extras">
 <div class="px-clr-top" v-if="lines.length"><button type="button" class="px-link" @click="clearFlow">Clear list</button></div>
 <div class="px-empty" v-if="!lines.length">Nothing here yet. <a href="#/all" style="color:#d32a37;font-weight:500">Browse the catalog</a> or paste a list of part numbers below.<span v-if="flow === 'order' && quoteN" style="display:block;margin-top:8px">You have <b v-text="quoteN + (quoteN === 1 ? ' part' : ' parts')"></b> in your quote list. <a href="#/quote" style="color:#d32a37;font-weight:500">View quote list</a></span></div>
@@ -1811,7 +1811,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 <div class="px-crumb"><a href="#/">Store</a> / Max Rewards</div>
 <section class="px-rwhero" :style="'--lc:' + rwLevel.c">
 <div class="px-rwhero-l">
-<span class="px-rwk">Max Rewards<span class="px-demo" v-if="REWARDS.demo">Preview, sample numbers</span></span>
+<span class="px-rwk">Max Rewards<span class="px-demo" v-if="REWARDS.demo" v-text="T.demo"></span></span>
 <h1><span v-text="REWARDS.points.toLocaleString('en-US')"></span> <small>points</small></h1>
 <p v-text="(firstName ? firstName + ', ' : '') + (me && me.account ? me.account.company + ' is ' : 'you are ') + 'at ' + rwLevel.n + ' level. ' + (rwNext ? (rwNext.at - rwYear).toLocaleString('en-US') + ' points to ' + rwNext.n + '.' : 'Top level reached.')"></p>
 </div>
@@ -1909,7 +1909,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 <p class="px-muted">You were invited to the Maxzz Diesel B2B portal. Read and accept the terms to open your account.</p>
 <label class="px-f" style="margin-top:14px">Your name<input class="px-in" v-model="iv.name" autocomplete="name"></label>
 <div style="max-height:220px;overflow:auto;border:1px solid #e3e5e8;border-radius:12px;padding:12px;margin-top:12px;white-space:pre-wrap;font-size:13px" v-text="iv.info.terms.body"></div>
-<label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px"><input type="checkbox" v-model="iv.agree" style="margin-top:3px"><span>I accept the terms (version <span v-text="iv.info.terms.version"></span>).</span></label>
+<label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px"><input type="checkbox" v-model="iv.agree" style="margin-top:3px"><span v-text="'I accept the terms (version ' + iv.info.terms.version + ').'"></span></label>
 <button class="px-btn px-red" style="width:100%;margin-top:16px" :disabled="busy || !iv.agree" @click="acceptInvite" v-text="busy ? 'Opening...' : 'Accept and open my account'"></button>
 <div class="px-err" v-if="err" v-text="err"></div>
 </div>
@@ -1979,7 +1979,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 <table class="px-qlt" style="width:100%"><thead><tr><th>Part number</th><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>
 <tr v-for="l in prop.v.lines"><td class="mono" v-text="l.code"></td><td v-text="l.name"></td><td class="r" v-text="l.qty"></td><td class="r" v-text="fmt(l.price)"></td><td class="r" v-text="fmt(l.amount)"></td></tr>
 </tbody><tfoot>
-<tr v-if="prop.v.discount"><td colspan="4" class="r">Discount ({{ prop.v.discountPct }}%)</td><td class="r" v-text="'-' + fmt(prop.v.discount)"></td></tr>
+<tr v-if="prop.v.discount"><td colspan="4" class="r" v-text="'Discount (' + prop.v.discountPct + '%)'"></td><td class="r" v-text="'-' + fmt(prop.v.discount)"></td></tr>
 <tr v-if="prop.v.freight"><td colspan="4" class="r">Freight</td><td class="r" v-text="fmt(prop.v.freight)"></td></tr>
 <tr><td colspan="4" class="r"><b>Total (USD)</b></td><td class="r"><b v-text="fmt(prop.v.total)"></b></td></tr>
 </tfoot></table>
@@ -2139,8 +2139,8 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 <div class="px-qd" v-if="qOpenId === q.id">
 <ol class="px-qtl"><li v-for="(t, i) in ['Request sent', 'In review', 'Quote sent to you', 'Accepted', 'Shipped']" :class="i < qStat(q).at ? 'on' : ''"><i></i><span v-text="t"></span></li></ol>
 <dl class="px-qmeta"><div><dt>Sent</dt><dd v-text="date(q.created)"></dd></div><div v-if="q.po"><dt>PO / reference</dt><dd v-text="q.po"></dd></div><div v-if="q.needBy"><dt>Needed by</dt><dd v-text="q.needBy"></dd></div><div v-if="q.ship"><dt>Deliver to</dt><dd v-text="q.ship"></dd></div><div v-if="q.expires"><dt>Quote valid until</dt><dd v-text="date(q.expires)"></dd></div></dl>
-<dl class="px-qmeta" v-if="q.who"><div v-if="q.who.name"><dt>Requested by</dt><dd v-text="q.who.name"></dd></div><div v-if="q.who.company"><dt>Company</dt><dd v-text="q.who.company + (q.who.code ? ' (' + q.who.code + ')' : '')"></dd></div><div v-if="q.who.email"><dt>E-mail</dt><dd v-text="q.who.email"></dd></div><div v-if="q.who.phone"><dt>Phone</dt><dd v-text="q.who.phone"></dd></div><div v-if="q.prop && q.prop.detail"><dt>{{ q.prop.detail.label }}</dt><dd v-text="q.prop.detail.number"></dd></div><div v-if="q.prop && q.prop.detail && q.prop.detail.sentAt"><dt>Sent to you</dt><dd v-text="date(q.prop.detail.sentAt)"></dd></div><div v-if="q.prop && q.prop.detail && q.prop.detail.validUntil && q.prop.status !== 'accepted'"><dt>Valid until</dt><dd v-text="date(q.prop.detail.validUntil)"></dd></div><div v-if="q.prop && q.prop.detail && q.prop.detail.acceptedAt"><dt>Accepted</dt><dd v-text="date(q.prop.detail.acceptedAt)"></dd></div></dl>
-<table class="px-qlt" v-if="q.prop && q.prop.detail"><thead><tr><th>Part number</th><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody><tr v-for="l in q.prop.detail.lines"><td class="mono"><a :href="partUrl(l.code)" v-text="l.code"></a></td><td v-text="map[l.code] ? title(map[l.code]) : l.name"></td><td class="r" v-text="l.qty"></td><td class="r" v-text="fmt(l.price)"></td><td class="r" v-text="fmt(l.amount)"></td></tr></tbody><tfoot><tr v-if="q.prop.detail.discount"><td colspan="4" class="r">Discount ({{ q.prop.detail.discountPct }}%)</td><td class="r" v-text="'-' + fmt(q.prop.detail.discount)"></td></tr><tr v-if="q.prop.detail.freight"><td colspan="4" class="r">Freight</td><td class="r" v-text="fmt(q.prop.detail.freight)"></td></tr><tr><td colspan="4" class="r"><b>Total (USD)</b></td><td class="r"><b v-text="fmt(q.prop.detail.total)"></b></td></tr></tfoot></table>
+<dl class="px-qmeta" v-if="q.who"><div v-if="q.who.name"><dt>Requested by</dt><dd v-text="q.who.name"></dd></div><div v-if="q.who.company"><dt>Company</dt><dd v-text="q.who.company + (q.who.code ? ' (' + q.who.code + ')' : '')"></dd></div><div v-if="q.who.email"><dt>E-mail</dt><dd v-text="q.who.email"></dd></div><div v-if="q.who.phone"><dt>Phone</dt><dd v-text="q.who.phone"></dd></div><div v-if="q.prop && q.prop.detail"><dt v-text="q.prop.detail.label"></dt><dd v-text="q.prop.detail.number"></dd></div><div v-if="q.prop && q.prop.detail && q.prop.detail.sentAt"><dt>Sent to you</dt><dd v-text="date(q.prop.detail.sentAt)"></dd></div><div v-if="q.prop && q.prop.detail && q.prop.detail.validUntil && q.prop.status !== 'accepted'"><dt>Valid until</dt><dd v-text="date(q.prop.detail.validUntil)"></dd></div><div v-if="q.prop && q.prop.detail && q.prop.detail.acceptedAt"><dt>Accepted</dt><dd v-text="date(q.prop.detail.acceptedAt)"></dd></div></dl>
+<table class="px-qlt" v-if="q.prop && q.prop.detail"><thead><tr><th>Part number</th><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody><tr v-for="l in q.prop.detail.lines"><td class="mono"><a :href="partUrl(l.code)" v-text="l.code"></a></td><td v-text="map[l.code] ? title(map[l.code]) : l.name"></td><td class="r" v-text="l.qty"></td><td class="r" v-text="fmt(l.price)"></td><td class="r" v-text="fmt(l.amount)"></td></tr></tbody><tfoot><tr v-if="q.prop.detail.discount"><td colspan="4" class="r" v-text="'Discount (' + q.prop.detail.discountPct + '%)'"></td><td class="r" v-text="'-' + fmt(q.prop.detail.discount)"></td></tr><tr v-if="q.prop.detail.freight"><td colspan="4" class="r">Freight</td><td class="r" v-text="fmt(q.prop.detail.freight)"></td></tr><tr><td colspan="4" class="r"><b>Total (USD)</b></td><td class="r"><b v-text="fmt(q.prop.detail.total)"></b></td></tr></tfoot></table>
 <p class="px-qnt" v-if="q.prop && q.prop.detail && q.prop.detail.accepted && q.prop.detail.accepted.ship"><b>Delivery you confirmed</b><span v-text="[q.prop.detail.accepted.ship.street, q.prop.detail.accepted.ship.city, q.prop.detail.accepted.ship.state, q.prop.detail.accepted.ship.zip, q.prop.detail.accepted.ship.country].filter(Boolean).join(', ') + (q.prop.detail.accepted.ship.method ? ' · ' + q.prop.detail.accepted.ship.method : '')"></span></p>
 <table class="px-qlt" v-if="!(q.prop && q.prop.detail)"><thead><tr><th>Part number</th><th>Description</th><th class="r">Qty</th></tr></thead><tbody><tr v-for="l in (q.lines || [])"><td class="mono"><a :href="partUrl(l.pn)" v-text="l.pn"></a></td><td v-text="map[l.pn] ? title(map[l.pn]) : l.name"></td><td class="r" v-text="l.qty"></td></tr></tbody></table>
 <p class="px-qnt" v-if="q.notes"><b>Your notes</b><span v-text="q.notes"></span></p>
@@ -2227,7 +2227,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 <a href="#/cart" v-if="canOrder" @click="mOpen = false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg><span>Cart</span><em v-if="cart.length" v-text="cart.length"></em><svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
 <a href="#" @click.prevent="mOpen = false; qOpen = true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Quote list</span><em v-if="quoteN" v-text="quoteN"></em><svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
 <a href="#/rewards" v-if="REWARDS.on && (canOrder || me.admin)" @click="mOpen = false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><span>Max Rewards</span><svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-<a href="/admin?tab=clients" v-if="me.admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/> <rect width="7" height="5" x="14" y="3" rx="1"/> <rect width="7" height="9" x="14" y="12" rx="1"/> <rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Max Control</span><em v-if="pendingCount" v-text="pendingCount"></em><svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+<a :href="ADMIN" v-if="me.admin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/> <rect width="7" height="5" x="14" y="3" rx="1"/> <rect width="7" height="9" x="14" y="12" rx="1"/> <rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Max Control</span><em v-if="pendingCount" v-text="pendingCount"></em><svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
 </div>
 <div class="px-msh-in" v-else><p>Already a customer? Sign in to follow your quotes and orders.</p><div class="px-btns"><a class="px-btn px-red" href="#/login" @click="mOpen = false">Sign in</a><a class="px-btn px-ghost" href="#/request" @click="mOpen = false">Request access</a></div></div>
 <h3>Parts</h3>
@@ -2325,10 +2325,10 @@ html.px-lock,html.px-lock body{overflow:hidden}
 
 </div>
 <script src="/js/petite-vue.iife.js"></script>
-<script src="/js/portal-app.js?v=110"></script>
+<script src="/js/portal-app.js?v=111"></script>
 <script src="/js/motion.js?v=8" defer></script>
 <script type="text/javascript" id="hs-script-loader" async defer src="https://js.hs-scripts.com/14488732.js"></script>
-<script src="/js/track.js?v=1" defer></script>
+<script src="/js/track.js?v=2" defer></script>
 <script>/* product photo zoom: fades in over the page, image settles from 94% to full size; click, X or Esc closes */
 (function(){var lb=null,last=null;
 function close(){if(!lb)return;var d=lb;lb=null;d.classList.remove('on');document.removeEventListener('keydown',key);setTimeout(function(){d.remove();document.documentElement.classList.remove('px-lb-open');if(last)try{last.focus();}catch(e){}},300);}

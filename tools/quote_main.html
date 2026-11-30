@@ -422,7 +422,7 @@ select.qx-in{appearance:auto}
 <button type="button" class="qx-btn qx-red" v-if="phase === 1 && !lines.length" disabled style="background:#3d444d;color:#b9b9be;cursor:default">Add a part to continue</button>
 <button type="button" class="qx-btn qx-red qx-go" v-if="phase === 1 && lines.length" @click="toDetails">Continue to quote</button>
 <div class="qx-tools" v-if="lines.length"><button type="button" class="qx-tool" :class="copied ? 'ok' : ''" @click="copyLink"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span v-text="copied ? 'Link copied' : 'Share list'"></span></button><button type="button" class="qx-tool" @click="clearAll"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Clear list</button></div>
-<p style="margin:14px 0 0;color:#8a9099;font-size:12px;line-height:1.5">No payment here. Wholesale accounts can also order through the <a href="https://maxzzdiesel.store.unleashedsoftware.com/" target="_blank" rel="noopener" style="color:#fc771d">B2B portal</a>.</p>
+<p style="margin:14px 0 0;color:#8a9099;font-size:12px;line-height:1.5">No payment here. Wholesale accounts can also order through the <a href="/portal" style="color:#fc771d">B2B portal</a>.</p>
 </aside>
 </section>
 
