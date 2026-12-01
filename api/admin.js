@@ -1120,7 +1120,14 @@ A.events = async (req, res) => {
   const of = (t) => rows.filter((r) => r.type === t);
   const adds = {}; of('cart_add').forEach((r) => { if (r.code) adds[r.code] = (adds[r.code] || 0) + (r.qty || 1); });
   const src = {}; rows.forEach((r) => { const u = r.utm && r.utm.source; const k = u || (r.referrer ? 'ref:' + r.referrer : 'direct'); src[k] = (src[k] || 0) + 1; });
+  // one line per day (UTC) and how many different visitors got to each step, for the charts
+  const byDay = {}; rows.forEach((r) => { const k = String(r.at).slice(0, 10), d = byDay[k] || (byDay[k] = { v: new Set(), e: 0, s: 0, a: 0 }); d.v.add(r.visitor_id); d.e++; if (r.type === 'search' || r.type === 'search_empty') d.s++; if (r.type === 'cart_add') d.a++; });
+  const by_day = []; for (let i = days - 1; i >= 0; i--) { const k = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10), d = byDay[k]; by_day.push([k, d ? d.v.size : 0, d ? d.e : 0, d ? d.s : 0, d ? d.a : 0]); }
+  const reach = (types) => new Set(rows.filter((r) => types.includes(r.type)).map((r) => r.visitor_id)).size;
+  const emp = {}; rows.forEach((r) => { if (r.type === 'search_empty' && r.query) emp[r.query] = (emp[r.query] || 0) + 1; });
   return res.json({
+    by_day, funnel: [['Visited the store', new Set(rows.map((r) => r.visitor_id)).size], ['Searched or opened a part', reach(['search', 'search_empty', 'product'])], ['Added a part to the list', reach(['cart_add'])], ['Sent a quote or an order', reach(['quote', 'order'])]],
+    top_empty: Object.entries(emp).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, c]) => ({ k, c })),
     days, total: rows.length, sample: rows.length >= 5000,
     visitors: new Set(rows.map((r) => r.visitor_id)).size,
     by_type: top('type', 20), top_products: top('code'), top_searches: top('query'), top_pages: top('path'),
