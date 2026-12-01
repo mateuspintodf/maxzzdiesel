@@ -352,7 +352,7 @@ html[data-dir=back]::view-transition-old(root){animation:pgOutR .24s cubic-bezie
 .oc{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:6px;background:var(--soft);color:var(--ink2);vertical-align:1px}.oc.ordered,.oc.reached,.oc.quote_sent{background:var(--oks);color:var(--ok)}.oc.lost{background:#fdecee;color:var(--red)}
 .age{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--soft);color:var(--ink2)}.age.amb{background:#fff1e0;color:#9a4b00}.age.red{background:#fdecee;color:var(--red)}
 .vrule{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--ink2);background:var(--soft);border-radius:12px;padding:8px 10px;margin:10px 0 0}.vrule.bad{background:#fdecee;color:var(--red)}.vrule svg{flex:none;margin-top:1px}
-.ph .acts .sel{width:206px;min-height:38px;box-sizing:border-box}.per-fixed{display:inline-flex;align-items:center;justify-content:flex-start;color:var(--muted);cursor:default;background-image:none!important;padding-right:16px}.seg button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.ph .acts .sel{width:206px;min-height:38px;box-sizing:border-box}.rbtn{display:inline-flex;align-items:center;gap:8px;width:auto!important;flex:none;cursor:pointer;background-image:none!important;padding-right:16px!important;color:var(--muted);font:inherit;font-size:13.5px;white-space:nowrap}.rbtn b{font-weight:600;color:var(--ink)}.rbtn svg{color:var(--ink);flex:none}.per-fixed{display:inline-flex;align-items:center;justify-content:flex-start;color:var(--muted);cursor:default;background-image:none!important;padding-right:16px}.seg button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
 
 @media(min-width:1201px){.kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sa-t td.r,.sa-t th.r{text-align:right;white-space:nowrap}.rl{display:flex;gap:6px;align-items:center;margin-top:6px}.rl input{width:70px;padding:7px 8px;border:1px solid var(--line,#d9dde2);border-radius:10px}.chk{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--ink2)}
@@ -492,7 +492,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
 <div id="app"><div class="app"><div class="skel" role="status" aria-busy="true" aria-label="Loading"><i style="height:52px;border-radius:999px"></i><i style="height:44px;width:min(260px,60%)"></i><i style="height:120px"></i><i style="height:220px"></i></div></div></div>
 <script src="/js/admin-subs.js?v=1"></script>
 <script src="/js/morphdom.min.js?v=1"></script>
-<script src="/js/datepick.js?v=2" defer></script>
+<script src="/js/datepick.js?v=3" defer></script>
 <script>
 (function () {
   var app = document.getElementById('app'), S = { me: null, tab: 'dash', data: null, err: '', lt: '', q: '', open: null, found: {}, busy: false, audit: null, sent: false, ex: {}, crmf: { per: '30' } };
@@ -937,7 +937,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
       (C.isSuper ? '<select class="sel" data-chg="crmf.owner" aria-label="Owner"><option value="">All owners</option>' + C.owners.map(function (o) { return opt(o, o, F.owner || ''); }).join('') + '</select>' : '') +
       (V === 'contacts' ? '' : '<select class="sel" data-chg="crmf.src" aria-label="Source"><option value="">All sources</option>' + Object.keys(srcs).map(function (k) { return opt(k, CRMSRC[k] || k, F.src || ''); }).join('') + '</select>' +
       '<select class="sel" data-chg="crmf.per" aria-label="Created date"><option value="">Created: any date</option>' + [['month', 'This month'], ['lastm', 'Last month'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['year', 'This year'], ['ly', 'Last year'], ['all', 'All time'], ['custom', 'Custom range']].map(function (o) { return opt(o[0], o[1], F.per || ''); }).join('') + '</select>' +
-      (F.per === 'custom' ? '<input type="date" class="sel" style="width:150px;flex:none" data-chg="crmf.from" value="' + esc(F.from || '') + '" aria-label="From"><input type="date" class="sel" style="width:150px;flex:none" data-chg="crmf.to" value="' + esc(F.to || '') + '" aria-label="To">' : '')) +
+      (F.per === 'custom' ? rbtn('crmf', F.from, F.to) : '')) +
       (F.ids || F.late ? '<button class="chip on" data-act="crm-clr">' + esc(F.ids ? (F.label || 'Filtered') : 'Needs action') + ' ' + ic('x', 12) + '</button>' : '') +
       '<span class="sp"></span>' + (V === 'contacts' ? '<button class="btn sm" data-act="ct-new">' + ic('plus', 14) + ' New contact</button>' : (C.isSuper ? '<button class="btn ghost sm" data-act="crm-stg">Stages</button>' : '') + '<button class="btn sm" data-act="crm-new">' + ic('plus', 14) + ' New deal</button>') + '</div>';
     if (V === 'contacts') return h + crmContacts(q, F.owner) + '</section>';
@@ -1468,8 +1468,8 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
         (R.results.filter(function (x) { return !x.ok; }).length ? tbl([h0('Company'), h0('Why it was skipped')], R.results.filter(function (x) { return !x.ok; }).map(function (x) { return '<tr><td>' + esc(x.n) + '</td><td>' + esc(x.error) + '</td></tr>'; })) : '') + (R.running ? '' : '<button class="btn ghost sm" data-act="send-x">Close</button>') + '</section>'; }
     var noMail = ms.filter(function (m) { return !m.email && m.status !== 'active'; }).length;
     h += '<div class="g12"><section class="card flush"><div class="fbar"><h2>Who gets it</h2><span class="sp"></span><span class="muted">' + Object.keys(pick).length + ' selected' + (noMail ? ' · ' + noMail + ' without e-mail' : '') + '</span></div>';
-    h += tbl(['<th class="w"><input type="checkbox" class="ck" data-act="pick-all"' + (ok.length && ok.every(function (m) { return pick[m.id]; }) ? ' checked' : '') + '></th>', th('n', 'Company', 'ms'), th('status', 'Status', 'ms'), th('invited_at', 'Invited', 'ms')],
-      ms.map(function (m) { var can2 = m.c && m.email && m.status !== 'active'; return '<tr class="' + (S.pv === m.id ? 'sel' : '') + '" data-act="pv-pick" data-id="' + esc(m.id) + '"><td class="w" data-stop="1">' + (can2 ? '<input type="checkbox" class="ck" data-pick="' + esc(m.id) + '"' + (pick[m.id] ? ' checked' : '') + '>' : '') + '</td><td><b>' + esc(m.n) + '</b><small>' + (m.email ? esc(m.email) : '<span class="hidx">no e-mail</span>') + (m.contact ? ' · ' + esc(m.contact) : '') + '</small></td><td>' + st(m.status) + '</td><td class="nw">' + (m.invited_at ? esc(dstr(m.invited_at)) : '<span class="muted">-</span>') + '</td></tr>'; }), 'click');
+    h += tbl(['<th class="w"><input type="checkbox" class="ck" data-act="pick-all"' + (ms.length && ms.every(function (m) { return pick[m.id]; }) ? ' checked' : '') + ' title="Select all ' + ms.length + '"></th>', th('n', 'Company', 'ms'), th('status', 'Status', 'ms'), th('invited_at', 'Invited', 'ms')],
+      ms.map(function (m) { var can2 = m.c && m.email && m.status !== 'active'; return '<tr class="' + (S.pv === m.id ? 'sel' : '') + '" data-act="pv-pick" data-id="' + esc(m.id) + '"><td class="w" data-stop="1"><input type="checkbox" class="ck" data-pick="' + esc(m.id) + '"' + (pick[m.id] ? ' checked' : '') + ' aria-label="Select ' + esc(m.n) + '"></td><td><b>' + esc(m.n) + '</b><small>' + (m.email ? esc(m.email) : '<span class="hidx">no e-mail</span>') + (m.contact ? ' · ' + esc(m.contact) : '') + '</small></td><td>' + st(m.status) + (can2 || m.status === 'active' ? '' : '<small>' + (!m.email ? 'no e-mail' : 'not an Unleashed customer') + ': no portal invite</small>') + '</td><td class="nw">' + (m.invited_at ? esc(dstr(m.invited_at)) : '<span class="muted">-</span>') + '</td></tr>'; }), 'click');
     h += '<div class="fbar"><button class="btn ghost sm" data-act="pick-none">Clear selection</button><button class="btn ghost sm" data-act="pick-new">Only never invited</button><span class="sp"></span><button class="lnk red" data-act="seg-rm">Remove selected</button><button class="lnk red" data-act="seg-clear">Empty the list</button></div></section>';
     var v = function (k) { return T[k] != null ? T[k] : (g[k] || D.defaults[k] || ''); };
     h += '<section class="card"><div class="ch"><h2>' + ic('mail') + ' Invite e-mail</h2><div class="cr"><button class="btn ghost sm" data-act="tpl-save">Save text</button><button class="btn sm" data-act="tpl-prev">Preview</button></div></div>' +
@@ -1477,8 +1477,8 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
       '<div class="fl full"><label>Subject</label><input type="text" data-m="tpl.subject" value="' + esc(v('subject')) + '"></div><div class="fl"><label>Headline</label><input type="text" data-m="tpl.title" value="' + esc(v('title')) + '"></div><div class="fl"><label>Button</label><input type="text" data-m="tpl.cta" value="' + esc(v('cta')) + '"></div>' +
       '<div class="fl full"><label>Message</label><textarea id="tplb" data-m="tpl.body" style="min-height:240px">' + esc(v('body')) + '</textarea><div class="hint">Blank line = new paragraph. "Hi {first name}", the personal sign-in button (valid 14 days) and the signature are added for you. Click a field to put it where the cursor is. For customers without that data, write a fallback after a bar: <span class="mono">{{salesperson|our team}}</span>.</div><div class="toks">' + TOKENS.map(function (t) { return '<button data-act="tok" data-t="' + t[0] + '" title="Example: ' + esc(t[2]) + '"><code>{{' + t[0] + '}}</code><span>' + t[1] + '</span></button>'; }).join('') + '</div></div></div>';
     if (S.pvHtml) h += '<div class="dsec"><div class="ch"><h3 style="margin:0">Preview for ' + esc(S.pvName || 'a sample customer') + '</h3><span class="muted">To: ' + esc(S.pvTo || '') + ' · Subject: ' + esc(S.pvSubj || '') + '</span></div><iframe class="pv" title="E-mail preview" sandbox="" srcdoc="' + esc(S.pvHtml) + '"></iframe><p class="muted">Click a company in the list to preview it with their data.</p></div>';
-    var n = Object.keys(pick).length;
-    h += '<div class="row" style="margin-top:16px"><button class="btn red" data-act="seg-send"' + (!n || !D.termsPublished || D.mailOn === false || (S.sendRun && S.sendRun.running) ? ' disabled' : '') + '>' + ic('send', 16) + ' Send to ' + n + ' compan' + (n === 1 ? 'y' : 'ies') + '</button><span class="muted">' + (D.mailOn === false ? 'Sending is locked while customer e-mails are off.' : n ? 'Each person gets their own link. Companies already in the portal are skipped.' : 'Tick the companies in the list to send.') + '</span></div></section></div>';
+    var n = ok.filter(function (m) { return pick[m.id]; }).length, nOut = Object.keys(pick).length - n;
+    h += '<div class="row" style="margin-top:16px"><button class="btn red" data-act="seg-send"' + (!n || !D.termsPublished || D.mailOn === false || (S.sendRun && S.sendRun.running) ? ' disabled' : '') + '>' + ic('send', 16) + ' Send to ' + n + ' compan' + (n === 1 ? 'y' : 'ies') + '</button><span class="muted">' + (D.mailOn === false ? 'Sending is locked while customer e-mails are off.' : n ? 'Each person gets their own link. Companies already in the portal are skipped.' + (nOut ? ' ' + nOut + ' of the selected cannot get a portal invite (not an Unleashed customer, no e-mail or already in the portal).' : '') : nOut ? 'None of the selected can get a portal invite: it needs an Unleashed customer with an e-mail.' : 'Tick the companies in the list to send.') + '</span></div></section></div>';
     return h;
   }
 
@@ -1719,6 +1719,10 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     return { from: ymd(a), to: ymd(b) };
   }
   function slState() { if (!S.sl) { var r = slRange('30'); S.sl = { p: '30', from: r.from, to: r.to, cmp: 'prev', sp: 'all', v: 'customers', mv: '', q: '' }; } return S.sl; }
+  // a period picked in one calendar (js/datepick.js): first click starts it, second click ends it
+  function rbtn(k, f, t) { return '<button type="button" class="sel rbtn" data-act="rpick" data-k="' + k + '" aria-label="Change the period">' + ic('cal', 15) + (f && t ? '<b>' + esc(fmtAt(f)) + '</b>to<b>' + esc(fmtAt(t)) + '</b>' : 'Choose the period') + '</button>'; }
+  function rpick(k, el) { el = el || app.querySelector('[data-act="rpick"][data-k="' + k + '"]'); if (!el || !window.MXRange) return; var d = new Date(), i = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }, o = k === 'sl' ? slState() : (S.crmf = S.crmf || {});
+    window.MXRange.open(el, { from: o.from || '', to: o.to || '', max: i(d), onPick: function (f, t) { o.from = f; o.to = t; if (k === 'sl') { if (S.sd) S.sdBusy = true; draw(); slLoad(); } else { draw(); crmLoad(true); } } }); }
   function slSet(k, v) {
     var L = slState();
     if (k === 'p') { L.p = v; if (v !== 'custom') { var r = slRange(v); L.from = r.from; L.to = r.to; } else return draw(); }
@@ -1733,7 +1737,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   function slHead() {
     var L = slState(), D = S.sd;
     var h = '<select class="sel" data-chg="sl.p" aria-label="Period">' + SLP.map(function (x) { return opt(x[0], x[1], L.p); }).join('') + '</select>';
-    if (L.p === 'custom') h += '<input class="sel" type="date" data-chg="sl.from" value="' + esc(L.from) + '" aria-label="From"><input class="sel" type="date" data-chg="sl.to" value="' + esc(L.to) + '" aria-label="To">';
+    if (L.p === 'custom') h += rbtn('sl', L.from, L.to);
     h += '<select class="sel" data-chg="sl.cmp" aria-label="Compare">' + opt('prev', 'vs previous period', L.cmp) + opt('year', 'vs same dates last year', L.cmp) + opt('none', 'No comparison', L.cmp) + '</select>';
     if (D && D.everyone && D.everyone.length) h += '<select class="sel" data-chg="sl.sp" aria-label="Salesperson">' + opt('all', 'All salespeople', L.sp) + D.everyone.map(function (x) { return opt(x, x, L.sp); }).join('') + '</select>';
     return h;
@@ -1901,7 +1905,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     var MV = [['', 'Summary'], ['week', 'By week'], ['month', 'By month'], ['year', 'By year']];
     var h = '<section class="card flush"><div class="fbar"><label class="srch">' + ic('search', 16) + '<input type="search" data-m="sl.q" value="' + esc(L.q || '') + '" placeholder="Customer or code"></label><span class="sp"></span>' +
       '<div class="seg">' + MV.map(function (x) { return '<button data-act="sl-mon" data-v="' + x[0] + '" class="' + ((L.mv || '') === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      (L.mv ? '<select class="sel" data-chg="sl.p" aria-label="Period" style="width:auto">' + SLP.map(function (x) { return opt(x[0], x[1], L.p); }).join('') + '</select>' + (L.p === 'custom' ? '<input class="sel" type="date" data-chg="sl.from" value="' + esc(L.from) + '" aria-label="From" style="width:auto"><input class="sel" type="date" data-chg="sl.to" value="' + esc(L.to) + '" aria-label="To" style="width:auto">' : '') : '') +
+      (L.mv ? '<select class="sel" data-chg="sl.p" aria-label="Period" style="width:auto">' + SLP.map(function (x) { return opt(x[0], x[1], L.p); }).join('') + '</select>' + (L.p === 'custom' ? rbtn('sl', L.from, L.to) : '') : '') +
       (S.sdBusy ? '<span class="muted" style="font-size:12.5px"><i class="spn"></i>Updating</span>' : '') + '<button class="btn sm" data-act="sl-csv">' + ic('dl', 14) + ' Export CSV</button></div>';
     var who = function (c) { return '<td><b>' + esc(c.n || c.c) + '</b><div class="muted" style="font-size:12px">' + esc(c.c || '') + (c.sp ? ' · ' + esc(c.sp) : '') + '</div></td>'; };
     if (L.mv) {
@@ -2506,14 +2510,14 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     if (act === 'tl-more') { S.tln = (S.tln || 40) + 40; return draw(); }
     if (act === 'dtab') { S.dtab = t.dataset.v; return draw(); }
     if (act === 'seg-back') { S.segOpen = null; S.seg = null; S.pvHtml = ''; loadTab('segments'); return go(draw, 'back'); }
-    if (act === 'pick-all') { var okm = S.seg.members.filter(function (m) { return m.c && m.email && m.status !== 'active'; }), on2 = okm.every(function (m) { return S.pick[m.id]; }); S.pick = {}; if (!on2) okm.forEach(function (m) { S.pick[m.id] = 1; }); return draw(); }
+    if (act === 'pick-all') { var okm = S.seg.members, on2 = okm.length && okm.every(function (m) { return S.pick[m.id]; }); S.pick = {}; if (!on2) okm.forEach(function (m) { S.pick[m.id] = 1; }); return draw(); }
     if (act === 'pick-none') { S.pick = {}; return draw(); }
     if (act === 'pick-new') { S.pick = {}; S.seg.members.forEach(function (m) { if (m.c && m.email && m.status !== 'active' && !m.invited_at) S.pick[m.id] = 1; }); return draw(); }
     if (act === 'seg-rm') { var rm = Object.keys(S.pick || {}); if (!rm.length) { S.err = 'Select the companies to remove.'; return draw(); } if (!ok('Remove ' + rm.length + ' companies from this list? They stay in the portal and in Unleashed.')) return; api('segment-members', { segment: S.segOpen, companies: rm, remove: true }).then(function (r) { if (r.ok) openSeg(S.segOpen); else fail(r); }); return; }
     if (act === 'tok') { var ta = document.getElementById('tplb'), tk = '{{' + t.dataset.t + '}}', cur = S.tpl.body != null ? S.tpl.body : (S.seg.segment.body || ''), pos = ta && ta.selectionStart != null ? ta.selectionStart : cur.length; S.tpl.body = cur.slice(0, pos) + tk + cur.slice(pos); draw(); var t2 = document.getElementById('tplb'); if (t2) { t2.focus(); t2.setSelectionRange(pos + tk.length, pos + tk.length); } return; }
     if (act === 'tpl-save') { api('segment-template', Object.assign({ id: S.segOpen }, tplNow())).then(function (r) { if (r.ok) { S.okMsg = 'Invite text saved.'; Object.assign(S.seg.segment, tplNow()); S.tpl = {}; draw(); } else fail(r); }); return; }
     if (act === 'tpl-prev' || act === 'pv-pick') { if (act === 'pv-pick') S.pv = id; var mm = S.seg.members.filter(function (m) { return m.id === S.pv; })[0]; api('invite-preview', Object.assign({ company: S.pv || '' }, tplNow())).then(function (r) { if (r.html) { S.pvHtml = r.html; S.pvSubj = r.subject; S.pvTo = r.to; S.pvName = mm ? mm.n : ''; draw(); } else fail(r); }); return; }
-    if (act === 'seg-send') { var ids = Object.keys(S.pick || {}); if (!ids.length) return; if (!ok('Send the invite to ' + ids.length + ' companies now? Each person gets a personal sign-in link.')) return;
+    if (act === 'seg-send') { var ids = S.seg.members.filter(function (m) { return (S.pick || {})[m.id] && m.c && m.email && m.status !== 'active'; }).map(function (m) { return m.id; }); if (!ids.length) return; if (!ok('Send the invite to ' + ids.length + ' companies now? Each person gets a personal sign-in link.')) return;
       api('segment-template', Object.assign({ id: S.segOpen }, tplNow())).then(function () {
         S.sendRun = { total: ids.length, results: [], running: true }; draw();
         (function next(i) { if (i >= ids.length) { S.sendRun.running = false; S.pick = {}; return openSeg(S.segOpen, true); }
@@ -2579,6 +2583,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     if (act === 'v-dur') { Object.assign(S.ex.v, grp('v')); var st0 = S.ex.v.starts_at ? new Date(S.ex.v.starts_at.slice(0, 10) + 'T12:00:00') : new Date(); S.ex.v.starts_at = st0.toISOString().slice(0, 10); S.ex.v.expires_at = new Date(st0.getTime() + (+t.dataset.d) * 864e5).toISOString().slice(0, 10); return draw(); }
     if (act === 'v-every') { S.ex.v.company_code = ''; S.ex.v.company_name = ''; S.ex.v.company_id = ''; return draw(); }
     if (act === 'v-co') { Object.assign(S.ex.v, grp('v')); S.ex.v.company_code = t.dataset.c; S.ex.v.company_name = t.dataset.n; S.vcq = ''; return draw(); }
+    if (act === 'rpick') return rpick(t.dataset.k, t);
     if (act === 'nav') { S.navOpen = !S.navOpen; return draw(); }
     if (act === 'nav-x') { S.navOpen = false; return draw(); }
     if (act === 'dview' && t.dataset.v === 'customers') { var df = {}; if (t.dataset.st) df.status = t.dataset.st === 'due' ? ['due', 'overdue'] : [t.dataset.st]; if (t.dataset.sg) df.rfm = [t.dataset.sg]; S.df = df; S.dn = 80; S.tab = 'dir'; S.pop = null; if (!S.dir) loadTab('dir'); window.scrollTo(0, 0); return draw(); }
@@ -2797,7 +2802,9 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     if (d.chg && d.chg.indexOf('sf.') === 0) { setM(d.chg, e.target.value); S.bs = null; draw(); return loadTab('stream'); }
     if (d.actChange === 'bdays') { S.bdays = +e.target.value; S.ev = S.bc = S.bs = S.bv = null; draw(); if (S.tab === 'bcomp' && S.bcv === 'vis') api('behavior-visitors', null, '&days=' + S.bdays).then(function (r) { if (r._status === 200) { S.bv = r; draw(); } }); return loadTab(S.tab); }
     if (d.chg === 'cc.ym') { ccLoad(e.target.value); return draw(); }
+    if (d.chg === 'crmf.per' && e.target.value === 'custom') { setM(d.chg, 'custom'); draw(); if (S.crmf.from && S.crmf.to) crmLoad(true); return rpick('crmf'); }
     if (d.chg && d.chg.indexOf('crmf.') === 0) { setM(d.chg, e.target.value); draw(); return /^crmf\.(per|from|to)$/.test(d.chg) ? crmLoad(true) : undefined; }
+    if (d.chg === 'sl.p' && e.target.value === 'custom') { slSet('p', 'custom'); return rpick('sl'); }
     if (d.chg && d.chg.indexOf('sl.') === 0) return slSet(d.chg.slice(3), e.target.value);
     if (d.chg) { setM(d.chg, e.target.value); return draw(); } if (e.target.dataset.actChange === 'days') { S.days = +e.target.value; if (S.tab === 'dash') { S.dash = null; draw(); loadTab('dash'); } else { S.ev = null; draw(); loadTab('events'); } } });
   (function () {
@@ -2814,7 +2821,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   var lt = location.search.match(/[?&]lt=([^&]+)/);
   if (lt) { S.lt = decodeURIComponent(lt[1]); history.replaceState(null, '', location.pathname); draw(); S.ltT = setTimeout(function () { var b = document.querySelector('[data-act="confirm"]'); if (b && S.lt && !S.busy) b.click(); }, 5000); } else boot();
   window.MXA = { ec: ec, ECC: ECC, ecTip: ecTip, ecAx: ecAx, ecTipRow: ecTipRow, go: go, S: S, api: api, draw: draw, esc: esc, ic: ic, tbl: tbl, th: th, h0: h0, hr: hr, n0: n0, opt: opt, toast: toast, tile: tile, sortRows: sortRows, fmtAt: fmtAt, ld: ld };
-  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-dta.js?v=21'; sc.onload = function () { if (S.tab === 'dta' && S.me) { loadTab('dta'); } }; document.head.appendChild(sc); })();
+  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-dta.js?v=22'; sc.onload = function () { if (S.tab === 'dta' && S.me) { loadTab('dta'); } }; document.head.appendChild(sc); })();
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-social.js?v=9'; sc.onload = function () { if (S.tab === 'social' && S.me) { loadTab('social'); } }; document.head.appendChild(sc); })();
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-mail.js?v=15'; sc.onload = function () { if (S.tab === 'emails' && S.me) { loadTab('emails'); } }; document.head.appendChild(sc); })();
 })();

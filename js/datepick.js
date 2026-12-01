@@ -20,6 +20,11 @@
     '.mxdp-f button.go{background:#16191d;color:#fff}.mxdp-f button.go:hover{background:#000;color:#fff}.mxdp-f i{flex:1}' +
     '.mxdp-f{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #eef0f2}' +
     '.mxdp-f button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:500;color:#6b7280;cursor:pointer;padding:6px 10px;border-radius:999px}.mxdp-f button:hover{background:#f1f2f4;color:#16191d}';
+  // range picker: two months side by side, first click is the start, second click is the end
+  css += '.mxdp-r{width:auto;display:block}.mxdp-rm{display:flex;gap:22px}.mxdp-rm>div{width:260px}.mxdp-r .mxdp-h b{text-align:center;padding:0}.mxdp-r .mxdp-n.hid{visibility:hidden}' +
+    '.mxdp-r .mxdp-g{gap:2px 0}.mxdp-r .mxdp-c{display:flex;justify-content:center}.mxdp-r .mxdp-c.in{background:#f1f2f4}.mxdp-r .mxdp-c.a{background:linear-gradient(90deg,transparent 50%,#f1f2f4 50%)}.mxdp-r .mxdp-c.b{background:linear-gradient(90deg,#f1f2f4 50%,transparent 50%)}.mxdp-r .mxdp-c.a.b{background:transparent}' +
+    '.mxdp-r .mxdp-c.in .mxdp-d:hover{background:#e3e6ea}.mxdp-rf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #eef0f2;font-size:13px;color:#6b7280}.mxdp-rf span{flex:1;min-width:150px}.mxdp-rf span b{color:#16191d;font-weight:600}' +
+    '.mxdp-rf button{border:0;background:#f1f2f4;font:inherit;font-size:12.5px;font-weight:500;color:#16191d;cursor:pointer;padding:6px 11px;border-radius:999px}.mxdp-rf button:hover{background:#e3e6ea}.mxdp-rf button:focus-visible{outline:2px solid #f08a24;outline-offset:1px}@media(max-width:640px){.mxdp-rm>div+div{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -66,14 +71,51 @@
       view = new Date(view.getFullYear(), view.getMonth() + (+t.dataset.dp), 1); render(); });
     document.body.appendChild(pop); render();
   }
+  // ---- range
+  var rp = null, MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function nice(k) { var d = parse(k); return d ? MS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() : ''; }
+  function closeR() { if (rp) { rp.el.remove(); rp = null; } }
+  function rMonth(y, m, nav) { var first = new Date(y, m, 1), n = new Date(y, m + 1, 0).getDate(), today = iso(new Date()), h, i, k;
+    h = '<div><div class="mxdp-h"><button type="button" class="mxdp-n' + (nav < 0 ? '' : ' hid') + '" data-rn="-1" aria-label="Previous month">' + chev(1) + '</button><b>' + MN[first.getMonth()] + ' ' + first.getFullYear() + '</b><button type="button" class="mxdp-n' + (nav > 0 ? '' : ' hid') + '" data-rn="1" aria-label="Next month">' + chev(0) + '</button></div><div class="mxdp-g">';
+    for (i = 0; i < 7; i++) h += '<span class="mxdp-w">' + WD[i] + '</span>';
+    for (i = 0; i < first.getDay(); i++) h += '<span></span>';
+    for (i = 1; i <= n; i++) { k = iso(new Date(y, m, i)); h += '<span class="mxdp-c" data-c="' + k + '"><button type="button" class="mxdp-d' + (k === today ? ' t' : '') + '" data-rd="' + k + '"' + ((rp.min && k < rp.min) || (rp.max && k > rp.max) ? ' disabled' : '') + '>' + i + '</button></span>'; }
+    return h + '</div></div>'; }
+  function rPaint() { if (!rp) return; var a = rp.a, b = rp.b || (rp.picking ? rp.hover || rp.a : ''), lo = a && b && b < a ? b : a, hi = a && b && b < a ? a : b;
+    [].forEach.call(rp.el.querySelectorAll('.mxdp-c'), function (c) { var k = c.dataset.c, on = k === lo || k === hi; c.className = 'mxdp-c' + (lo && hi && k > lo && k < hi ? ' in' : '') + (k === lo && hi && hi !== lo ? ' a' : '') + (k === hi && lo && hi !== lo ? ' b' : ''); c.firstChild.classList.toggle('s', on); });
+    var s = rp.el.querySelector('.mxdp-rf span'); if (s) s.innerHTML = rp.picking ? '<b>' + nice(rp.a) + '</b> to ... pick the last day' : rp.a && rp.b ? '<b>' + nice(rp.a) + '</b> to <b>' + nice(rp.b) + '</b>' : 'Pick the first day'; }
+  function rRender() { var v = rp.view, n2 = new Date(v.getFullYear(), v.getMonth() + 1, 1);
+    rp.el.innerHTML = '<div class="mxdp-rm">' + rMonth(v.getFullYear(), v.getMonth(), -1) + rMonth(n2.getFullYear(), n2.getMonth(), 1) + '</div><div class="mxdp-rf"><span></span>' + (rp.quick || []).map(function (q, i) { return '<button type="button" data-rq="' + i + '">' + q[0] + '</button>'; }).join('') + '</div>';
+    // on a phone only one month fits: the visible one must carry both arrows
+    if (window.innerWidth <= 640) { var hid = rp.el.querySelector('.mxdp-rm>div .mxdp-n.hid'); if (hid) hid.classList.remove('hid'); }
+    rPaint(); var r = rp.anchor.getBoundingClientRect(), w = rp.el.offsetWidth, h = rp.el.offsetHeight, y = r.bottom + 8; if (y + h > window.innerHeight - 8 && r.top - h - 8 > 8) y = r.top - h - 8;
+    rp.el.style.left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - w - 8)) + 'px'; rp.el.style.top = Math.max(8, y) + 'px'; }
+  function rDone(a, b) { var cb = rp.cb; closeR(); if (cb) cb(a <= b ? a : b, a <= b ? b : a); }
+  // openRange(anchor, { from, to, min, max, quick: [[label, from, to]], onPick(from, to) })
+  function openRange(anchor, o) { close(); if (rp && rp.anchor === anchor) return closeR(); closeR(); o = o || {};
+    var el = document.createElement('div'); el.className = 'mxdp mxdp-r'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Choose a period');
+    var end = parse(o.to) || new Date(); rp = { el: el, anchor: anchor, a: o.from || '', b: o.to || '', min: o.min || '', max: o.max || '', quick: o.quick || [], cb: o.onPick, picking: false, hover: '', view: new Date(end.getFullYear(), end.getMonth() - 1, 1) };
+    el.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    el.addEventListener('mouseover', function (e) { var t = e.target.closest('[data-rd]'); if (t && rp && rp.picking && !t.disabled && rp.hover !== t.dataset.rd) { rp.hover = t.dataset.rd; rPaint(); } });
+    el.addEventListener('click', function (e) { var t = e.target.closest('button'); if (!t || t.disabled || !rp) return; e.stopPropagation();
+      if (t.dataset.rn) { rp.view = new Date(rp.view.getFullYear(), rp.view.getMonth() + (+t.dataset.rn), 1); return rRender(); }
+      if (t.dataset.rq) { var q = rp.quick[+t.dataset.rq]; return rDone(q[1], q[2]); }
+      if (!t.dataset.rd) return;
+      if (!rp.picking) { rp.a = t.dataset.rd; rp.b = ''; rp.hover = ''; rp.picking = true; return rPaint(); }
+      rDone(rp.a, t.dataset.rd); });
+    document.body.appendChild(el); rRender(); }
+  window.MXRange = { open: openRange, close: closeR, nice: nice };
+
   function isDate(t) { return t && t.tagName === 'INPUT' && (t.type === 'date' || t.type === 'datetime-local'); }
   // click opens ours and keeps the browser's own calendar shut (Safari and Firefox open theirs on click)
-  document.addEventListener('click', function (e) { if (isDate(e.target)) { e.preventDefault(); open(e.target); } else if (pop && !pop.contains(e.target)) close(); }, true);
+  document.addEventListener('click', function (e) { if (isDate(e.target)) { e.preventDefault(); open(e.target); } else if (pop && !pop.contains(e.target)) close();
+    if (rp && !rp.el.contains(e.target) && !(rp.anchor && rp.anchor.contains(e.target))) closeR(); }, true);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && pop) { e.stopPropagation(); close(); return; }
+    if (e.key === 'Escape' && rp) { e.stopPropagation(); closeR(); return; }
     if (isDate(e.target) && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) { if (e.key !== 'Enter' || !pop) { e.preventDefault(); open(e.target); } }
     if (e.key === 'Tab' && pop) close();
   }, true);
-  window.addEventListener('resize', close);
+  window.addEventListener('resize', function () { close(); closeR(); });
   document.addEventListener('scroll', function (e) { if (pop && !(e.target && e.target.nodeType === 1 && pop.contains(e.target))) place(); }, true);
 })();

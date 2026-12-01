@@ -20,7 +20,7 @@
     '.dt-pl{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:#eef0f2;color:#3e444b;white-space:nowrap}.dt-pl.ok{background:#eaf6ee;color:#136c33}.dt-pl.bad{background:#fdecee;color:#b71f2b}.dt-pl.warn{background:#fff4e5;color:#9a4b00}' +
     '.dt-h{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;padding:6px 20px 4px}.dt-h i{display:block;height:34px;border-radius:6px;background:#f08a24}.dt-hx{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;padding:0 20px 14px;font-size:10.5px;color:#6b7480;text-align:center}' +
     '.dt-pg{margin:0 0 14px}.dt-pg b{display:block;font-size:14px}.dt-pg .t{height:10px;border-radius:999px;background:#eef0f2;overflow:hidden;margin:7px 0 5px}.dt-pg .t i{display:block;height:100%;border-radius:999px;background:#f08a24;transition:width .7s cubic-bezier(.25,.8,.25,1)}.dt-pg.full .t i{background:#1c9a4b}.dt-pg small{color:#6b7480;font-size:12.5px}.dt-dh{font-size:13px;font-weight:700;margin:22px 0 10px;color:#16191d}.dt-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 6px}.dt-kv div{background:var(--soft,#f4f5f7);border-radius:14px;padding:10px 12px}.dt-kv small{display:block;color:#6b7480;font-size:12px}.dt-kv b{font-size:15px}.dt-note{font-size:12.5px;color:#6b7480;padding:8px 20px 14px;margin:0;line-height:1.5}.dt-or{line-height:1.3}.dt-or small{display:block;color:#6b7480;font-size:12px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '.dt-cr{display:flex;align-items:center;gap:8px;font-size:13px;color:#6b7480}.dt-cr input{font:inherit;font-size:13.5px;color:#16191d;border:1px solid #dfe2e6;border-radius:999px;padding:8px 14px;background-color:#fff;min-height:38px;width:158px}.dt-sel .selbar{margin:0 0 12px}.dt-sel .selbar input[type=text]{font:inherit;max-width:280px;flex:1;min-width:180px;border:0;border-radius:999px;padding:7px 14px;color:#16191d;background:#fff}';
+    '.dt-rb{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;color:#6b7480;border:0;border-radius:999px;padding:0 18px;background:#fff;min-height:44px;cursor:pointer}.dt-rb b{font-weight:600;color:#16191d}.dt-rb:hover{box-shadow:inset 0 0 0 1.5px #16191d}.dt-rb svg{color:#16191d}.dt-sel .selbar{margin:0 0 12px}.dt-sel .selbar input[type=text]{font:inherit;max-width:280px;flex:1;min-width:180px;border:0;border-radius:999px;padding:7px 14px;color:#16191d;background:#fff}';
   document.head.appendChild(css);
 
   function range() { var m = M(), to = new Date(), iso = function (d) { return d.toISOString().slice(0, 10); }, t = iso(to), f;
@@ -177,7 +177,7 @@
     var m = M(), d = m.d; m.sel = m.sel || {}; if (!d) return A.ld();
     var can = S.me && (S.me.role === 'superadmin' || S.me.role === 'admin');
     var tdy = new Date().toISOString().slice(0, 10);
-    var h = '<div class="dt-top">' + seg('rng', m.rng, RNG, 'ind') + (m.rng === 'custom' ? '<span class="dt-cr"><input type="date" data-dtm="cf" value="' + esc(m.cf || '') + '" max="' + tdy + '" aria-label="From"><span>to</span><input type="date" data-dtm="ct" value="' + esc(m.ct || '') + '" max="' + tdy + '" aria-label="To"></span>' : '') + '<span class="sp"></span>' + (d.last ? '<span class="muted" style="font-size:12.5px">Updated ' + esc(A.fmtAt(d.last.updated_at)) + '</span>' : '') + (can ? '<button class="btn ghost sm" data-dt="sync"' + (m.busy ? ' disabled' : '') + '>' + (m.busy ? SPN + 'Reading' : 'Update from Hotmart') + '</button>' : '') + '</div>';
+    var h = '<div class="dt-top">' + seg('rng', m.rng, RNG, 'ind') + (m.rng === 'custom' ? '<button class="dt-rb" data-dt="range" aria-label="Change the period">' + A.ic('cal', 15) + (m.cf && m.ct ? '<b>' + esc(day(m.cf)) + '</b><span>to</span><b>' + esc(day(m.ct)) + '</b>' : '<span>Choose the period</span>') + '</button>' : '') + '<span class="sp"></span>' + (d.last ? '<span class="muted" style="font-size:12.5px">Updated ' + esc(A.fmtAt(d.last.updated_at)) + '</span>' : '') + (can ? '<button class="btn ghost sm" data-dt="sync"' + (m.busy ? ' disabled' : '') + '>' + (m.busy ? SPN + 'Reading' : 'Update from Hotmart') + '</button>' : '') + '</div>';
     if (m.msg) h += '<div class="dt-box" style="background:' + (m.msg.ok ? '#eaf6ee;color:#136c33' : '#fdecee;color:#8f1722') + '">' + esc(m.msg.t) + '</div>';
     if (!d.ready) return h + '<div class="dt-box"><b>The sales table is not in the database yet.</b></div>';
     h += setup(d);
@@ -196,7 +196,8 @@
     if (S.tab !== 'dta') return; var t = e.target.closest && e.target.closest('[data-dt]'); if (!t) return; var m = M(), act = t.dataset.dt, v = t.dataset.v;
     if (act === 'stu') return openStu(v);
     if (act === 'stu-x') { m.stu = null; return A.draw(); }
-    if (act === 'rng') { if (v === 'custom' && !m.cf && m.d) { m.cf = m.d.from; m.ct = m.d.to; } m.rng = v; m.gr = null; A.draw(); return load(); }
+    if (act === 'rng') { var was = m.rng; if (v === 'custom' && !m.cf && m.d) { m.cf = m.d.from; m.ct = m.d.to; } m.rng = v; m.gr = null; A.draw(); if (v === 'custom') { if (was !== 'custom') pickRange(); return; } return load(); }
+    if (act === 'range') return pickRange();
     if (act === 'pick') { var P0 = peopleOf(m.d, m).filter(function (x) { return x.email === v; })[0]; if (m.sel[v]) delete m.sel[v]; else if (P0) m.sel[v] = P0; loadSegs(); return A.draw(); }
     if (act === 'pick-all') { var PA = peopleOf(m.d, m), on = PA.length && PA.every(function (x) { return m.sel[x.email]; }); PA.forEach(function (x) { if (on) delete m.sel[x.email]; else m.sel[x.email] = x; }); loadSegs(); return A.draw(); }
     if (act === 'pick-clear') { m.sel = {}; m.mk = false; return A.draw(); }
@@ -210,10 +211,12 @@
         m.msg = r.ok ? { ok: true, t: n0(r.rows || 0) + ' sales read from Hotmart.' + (r.older ? ' ' + n0(r.older) + ' of them are from before the last 12 months.' : '') + (r.partial ? ' There is more to read: press the button again.' : '') + (f ? (f.error ? ' Forms: ' + f.error : ' ' + n0(f.rows || 0) + ' form answers read from Webflow.') : '') } : { ok: false, t: r.error || 'Could not read the sales from Hotmart.' };
         A.draw(); if (r.ok) load(); }); }
   });
+  function pickRange() { var b = document.querySelector('[data-dt="range"]'), m = M(); if (!b || !window.MXRange) return; var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }, now = new Date(), t = iso(now), y = now.getFullYear(), mo = now.getMonth();
+    window.MXRange.open(b, { from: m.cf, to: m.ct, max: t, quick: [['This month', iso(new Date(y, mo, 1)), t], ['Last month', iso(new Date(y, mo - 1, 1)), iso(new Date(y, mo, 0))], ['Last year', (y - 1) + '-01-01', (y - 1) + '-12-31']],
+      onPick: function (f, to) { m.cf = f; m.ct = to; m.gr = null; A.draw(); load(); } }); }
   function field(e) { if (S.tab !== 'dta') return; var t = e.target, k = t && t.dataset && t.dataset.dtm; if (!k) return; var m = M();
     if (k === 'ln') { m.ln = t.value; return; }
     if (e.type !== 'change') return;
-    if (k === 'cf' || k === 'ct') { if (m[k] === t.value) return; m[k] = t.value; if (m.cf && m.ct) { m.gr = null; A.draw(); load(); } return; }
     if (k === 'addto' && t.value) { var g = (m.segs || []).filter(function (x) { return x.id === t.value; })[0]; if (g) sendList({ segment: g.id }, g.name); } }
   document.addEventListener('input', field); document.addEventListener('change', field);
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && S.tab === 'dta' && e.target && e.target.dataset && e.target.dataset.dtm === 'ln') { e.preventDefault(); var nm = String(M().ln || '').trim(); if (nm) sendList({ name: nm }, nm); } });
