@@ -2171,10 +2171,12 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
       '<main class="lgrid"><section class="lhero"><h1>Team workspace</h1><p>For the Maxzz Diesel team only.</p></section>' +
       '<section class="lcard">' + card + (S.err ? '<div class="lerr" role="alert">' + esc(S.err) + '</div>' : '') + '<div class="lfoot">Customer? Sign in at the <a href="/portal#/login">wholesale store</a>.</div></section></main></div>';
   }
-  function accVisible() { var all = (S.data || {}).accounts || [], q = (S.q || '').toLowerCase(), cst = S.cst || ''; return all.filter(function (a) { return (!cst || a.status === cst) && (!q || qhas(a.company + ' ' + (a.customerCode || '') + ' ' + a.users.map(function (u) { return u.email + ' ' + (u.name || ''); }).join(' '), q)); }); }
+  function accPortal(a) { return !(a.status === 'prospect' && !(a.users || []).length); }
+  function accVisible() { var all = ((S.data || {}).accounts || []).filter(accPortal), q = (S.q || '').toLowerCase(), cst = S.cst || ''; return all.filter(function (a) { return (!cst || a.status === cst) && (!q || qhas(a.company + ' ' + (a.customerCode || '') + ' ' + a.users.map(function (u) { return u.email + ' ' + (u.name || ''); }).join(' '), q)); }); }
   function drawClients() {
     if (!S.data) return ld();
-    var all = S.data.accounts, q = S.q.toLowerCase(), cst = S.cst || '';
+    // a company that is only on file because it sits in a campaign list has no portal access: it stays out of this screen
+    var onFile = S.data.accounts.length, all = S.data.accounts.filter(accPortal), q = S.q.toLowerCase(), cst = S.cst || ''; onFile -= all.length; if (cst === 'prospect') cst = S.cst = '';
     var cnt = function (s) { return all.filter(function (a) { return !s || a.status === s; }).length; };
     var list = all.filter(function (a) { return (!cst || a.status === cst) && (!q || qhas(a.company + ' ' + (a.customerCode || '') + ' ' + a.users.map(function (u) { return u.email + ' ' + (u.name || ''); }).join(' '), q)); });
     list = sortRows(list.map(function (a) { a.nUsers = a.users.length; a.loc = [a.city, a.state, a.country].filter(Boolean).join(', '); return a; }), 'as');
@@ -2186,7 +2188,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     h += tbl(['<th class="w"><input type="checkbox" class="ck" data-act="acc-sel-all"' + (allSel ? ' checked' : '') + ' title="Select all ' + list.length + '"></th>', th('company', 'Company', 'as'), th('status', 'Status', 'as'), th('customerCode', 'Unleashed', 'as'), th('tier', 'Price tier', 'as'), th('nUsers', 'People', 'as', 1), th('loc', 'Location', 'as'), th('created', 'Since', 'as')],
       list.map(function (a) { var n = a.users.reduce(function (x, u) { return x + ((S.data.openSessions || {})[u.email.toLowerCase()] || 0); }, 0);
         return '<tr class="' + (CS[a.id] ? 'sel' : '') + '" data-act="acc" data-id="' + esc(a.id) + '"><td class="w" data-stop="1"><input type="checkbox" class="ck" data-act="acc-sel" data-id="' + esc(a.id) + '"' + (CS[a.id] ? ' checked' : '') + ' aria-label="Select ' + esc(a.company) + '"></td><td><b>' + esc(a.company) + '</b><small>' + esc(a.users.map(function (u) { return u.name || u.email; }).slice(0, 2).join(', ')) + '</small></td><td>' + st(a.status) + (n ? ' <span class="st live">online</span>' : '') + '</td><td class="mono">' + esc(a.customerCode || '') + '</td><td>' + esc(a.tier || '') + '</td><td class="r">' + a.users.length + '</td><td>' + esc(a.loc) + '</td><td>' + esc(dstr(a.created)) + '</td></tr>'; }), 'click');
-    return h + '</section>';
+    return h + '</section>' + (onFile ? '<p class="muted" style="font-size:12.5px;margin:12px 4px 0">' + n0(onFile) + ' compan' + (onFile === 1 ? 'y is' : 'ies are') + ' on file without portal access (in a campaign list or added as a prospect) and ' + (onFile === 1 ? 'is' : 'are') + ' not shown here. This screen only lists who asked for access, was invited or has a login.</p>' : '');
   }
   function drawProspects() {
     var f = S.form || {};
