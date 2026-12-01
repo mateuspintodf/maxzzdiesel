@@ -1,8 +1,196 @@
-{"name":"December 2026 and January 2027","period":"Dec 2, 2026 to Jan 29, 2027",
-"lines":[["Rhythm","Three pieces a week, one of them a carousel."],
-["Main theme","The Maxzz wholesale store: what it does, how to try it without an account and how to ask for access."],
-["Authority","Diesel Tech Academy shows up less often and always as proof of know-how, never as a course ad."],
-["Evergreen","Pieces that were ready and do not expire were kept and redrawn in the new look."],
-["Promotions","No promotion in the regular rhythm. When there is one, it goes out as an extra piece."],
-["Reels","Recorded apart. First suggestion: Mike presenting the wholesale store on screen."]],
-"dates":[["Dec 18","Holiday shipping. The order-by date still needs Mike's confirmation."],["Dec 21","Section 179. To confirm with the accountant before it goes out."],["Dec 24","Merry Christmas."],["Dec 31","Happy New Year."]]}
+{
+ "name": "December 2026 and January 2027",
+ "period": "Dec 2, 2026 to Jan 29, 2027",
+ "lines": [
+  [
+   "Rhythm",
+   "Three pieces a week, one of them a carousel. Carousels at 9:00 and single posts at 12:00, Miami time."
+  ],
+  [
+   "Main theme",
+   "The Maxzz wholesale store: what it does, how to try it without an account and how to ask for access."
+  ],
+  [
+   "Authority",
+   "Diesel Tech Academy shows up less often and always as proof of know-how, never as a course ad."
+  ],
+  [
+   "Evergreen",
+   "Pieces that were ready and do not expire were kept and redrawn in the new look."
+  ],
+  [
+   "Promotions",
+   "No promotion in the regular rhythm. When there is one, it goes out as an extra piece."
+  ],
+  [
+   "Reels and Stories",
+   "Recorded apart. First suggestion: Mike presenting the wholesale store on screen."
+  ]
+ ],
+ "sections": [
+  {
+   "title": "Phases",
+   "lead": "Four moments from the launch of the store to the end of January.",
+   "rows": [
+    [
+     "Dec 2 to 11",
+     "The store is open. The group in one piece, then the wholesale store from every side: order in minutes, quote as a visitor, a look inside, request access."
+    ],
+    [
+     "Dec 14 to 23",
+     "Winter and year end. Paste your list, contamination before the first freeze, holiday shipping, Section 179 and the five product lines."
+    ],
+    [
+     "Dec 24 to 31",
+     "Holidays. Merry Christmas, thank you for 2026, reorder your usual parts, Happy New Year."
+    ],
+    [
+     "Jan 4 to 15",
+     "Back to the bench. Over 30 years, how to read a part number, training at a working bench, Duramax L5P, more than one right part, test the sensor."
+    ],
+    [
+     "Jan 18 to 29",
+     "Line by line. Fluids, pump failure and contamination, shipping from Florida, 6.7 Cummins, Robiel tool sets and the Academy."
+    ]
+   ]
+  },
+  {
+   "title": "Each network",
+   "lead": "The picture is the same on the three networks. The caption changes: who reads, how much, and what they do next.",
+   "rows": [
+    [
+     "LinkedIn, the main one",
+     "Where the buyers are: injection lab owners, distributor buyers, fleet managers. Longer caption with business context, carousel goes up as a PDF document, closes with the site and two hashtags."
+    ],
+    [
+     "Instagram, visual proof",
+     "The bench, the part, the stock. Short caption with the hook on the first line, technical hashtags, link in bio to the wholesale store."
+    ],
+    [
+     "Facebook, the mirror",
+     "Reaches shops and mechanics who still live there, groups included. Medium caption, direct tone, carousel goes up as an album, the site in the text."
+    ]
+   ]
+  },
+  {
+   "title": "Editorial lines",
+   "lead": "Internal names, never shown on the pieces. The chart beside shows how many pieces each one has in this cycle.",
+   "rows": [
+    [
+     "A peça certa",
+     "Technical and worth saving: part numbers, applications, winter, contamination. Proof that Maxzz understands injection."
+    ],
+    [
+     "Portal",
+     "The wholesale store: what it does and how to get in. The heaviest line of this cycle."
+    ],
+    [
+     "O ecossistema",
+     "The five product lines: fluids, Robiel tool sets, aftertreatment equipment and the Academy."
+    ],
+    [
+     "Desde 1992",
+     "The history and the people. Over 30 years, told from Florida."
+    ],
+    [
+     "Multimarca and Por dentro",
+     "Partner brands on one shelf; stock and shipping in Coconut Creek."
+    ],
+    [
+     "Fala com a gente",
+     "The direct call: send us the part number."
+    ]
+   ]
+  },
+  {
+   "title": "House rules",
+   "lead": "What holds on every piece.",
+   "rows": [
+    [
+     "No price on a piece",
+     "Value is discussed in the quote. Stock is never shown as a number."
+    ],
+    [
+     "One way out",
+     "Every piece ends on one path: the site, in the button. Instagram points to the link in bio. No phone and no WhatsApp on the piece or in the caption."
+    ],
+    [
+     "Part numbers checked",
+     "Every number published goes through Mike or Unleashed first."
+    ],
+    [
+     "Partner brands",
+     "The six on the site: Denso, Delphi Technologies, Robiel, Fratelli Bosio, LEAD and SLP. Bosch parts are sold, but Maxzz is not an official Bosch distributor and never says so."
+    ],
+    [
+     "English",
+     "Copy in English, B2B tone, no discount language."
+    ],
+    [
+     "Experience and place",
+     "Over 30 years, distribution from South Florida. The signature line stays in the footer only."
+    ],
+    [
+     "The Academy",
+     "DTA teaches how, Maxzz proves what. The piece never sells the course format."
+    ]
+   ]
+  },
+  {
+   "title": "Topics the trade is talking about",
+   "lead": "A bank of subjects for the next cycles, each with a ready hook. Review every quarter.",
+   "rows": [
+    [
+     "Shortage of diesel technicians",
+     "Training the team costs less than redoing the job. Hook for the Academy."
+    ],
+    [
+     "Fuel contamination",
+     "Water and particles are still the most common cause of a condemned injector. How to tell, in four screens."
+    ],
+    [
+     "Aftertreatment on the bench",
+     "DPF, SCR and NOx sensors weigh more on the shop's bill every year. Test the sensor before replacing it."
+    ],
+    [
+     "Lead time",
+     "When one manufacturer is late, the bench stops. More than one brand is the plan B already in place."
+    ],
+    [
+     "Quality aftermarket",
+     "The daily question at the counter: original or aftermarket? How Maxzz chooses what enters the stock."
+    ],
+    [
+     "Winter and cold start",
+     "From November to February the subject is back every week. A winter checklist to save."
+    ]
+   ]
+  }
+ ],
+ "dates": [
+  [
+   "Dec 18",
+   "Holiday shipping. The order-by date (Dec 21) still needs Mike's confirmation."
+  ],
+  [
+   "Dec 21",
+   "Section 179: equipment in use before the tax year ends. To confirm with the accountant before it goes out."
+  ],
+  [
+   "Dec 24 and 31",
+   "Christmas and New Year."
+  ],
+  [
+   "Jan 18 to 21",
+   "HDAW, Grapevine, Texas. Heavy Duty Aftermarket Week."
+  ],
+  [
+   "Mar 9 to 12",
+   "Work Truck Week, Indianapolis."
+  ],
+  [
+   "Mar 18 to 20",
+   "MATS, Louisville. Mid-America Trucking Show."
+  ]
+ ]
+}
