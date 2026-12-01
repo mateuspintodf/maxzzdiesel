@@ -554,6 +554,8 @@ A['segment-import'] = async (req, res) => {
   const w = await who(req, res); if (!w) return;
   if (!can(w, 'sales', 'marketing')) return res.status(403).json({ error: 'role' });
   const b = readBody(req), name = clean(b.name, 80), segId = clean(b.segment, 60);
+  // people ticked in Analytics > DTA courses arrive here too: a person is matched by e-mail only, never by a company with the same name
+  const dta = b.source === 'dta', src = dta ? 'dta' : 'csv_import';
   const rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 3000).map((r) => ({ code: clean(r.code, 60).toUpperCase(), email: clean(r.email, 160).toLowerCase(), company: clean(r.company, 120), contact: clean(r.contact, 120), phone: clean(r.phone, 40), city: clean(r.city, 80), state: clean(r.state, 40) })).filter((r) => r.code || r.email || r.company);
   if (!rows.length) return res.status(400).json({ error: 'No usable rows. The file needs a column with the customer code, the e-mail or the company name.' });
   let seg = segId ? (await db.select('segments', 'select=id,name&id=eq.' + segId + '&limit=1'))[0] : null;
@@ -570,10 +572,10 @@ A['segment-import'] = async (req, res) => {
     let id = (r.code && coByCode[r.code]) || (r.email && coByMail[r.email]) || null;
     const u = !id ? ((r.code && ulByCode[r.code]) || (r.email && ulByMail[r.email]) || null) : null;
     if (!id && u && coByCode[String(u.code).toUpperCase()]) id = coByCode[String(u.code).toUpperCase()];
-    if (!id && !u && r.company && coByName[r.company.toLowerCase()]) id = coByName[r.company.toLowerCase()];
+    if (!id && !u && !dta && r.company && coByName[r.company.toLowerCase()]) id = coByName[r.company.toLowerCase()];
     if (id) { ids.add(id); out.matched++; continue; }
     if (u) { const k = String(u.code).toUpperCase(); if (!needUl.has(k)) needUl.set(k, { u, r }); later.push(['ul', k]); out.matched++; continue; }
-    if (r.company && (!r.email || EMAIL.test(r.email))) { const k = r.company.toLowerCase(); if (!needNew.has(k)) needNew.set(k, r); later.push(['new', k]); out.matched++; continue; }
+    if (r.company && (dta ? EMAIL.test(r.email) : (!r.email || EMAIL.test(r.email)))) { const k = dta ? r.email : r.company.toLowerCase(); if (!needNew.has(k)) needNew.set(k, r); later.push(['new', k]); out.matched++; continue; }
     if (out.unmatched.length < 50) out.unmatched.push(r.code || r.email || r.company);
   }
   const ulList = [...needUl.values()], newList = [...needNew.entries()];
@@ -584,8 +586,8 @@ A['segment-import'] = async (req, res) => {
   }
   for (let i = 0; i < newList.length; i += 200) {
     const part = newList.slice(i, i + 200);
-    const made = await db.insert('companies', part.map(([, r]) => ({ name: r.company, status: 'prospect', source: 'csv_import', contact_email: r.email || null, contact_name: r.contact || null, contact_phone: r.phone || null, city: r.city || null, state: r.state || null })));
-    made.forEach((m) => { coByName[String(m.name).toLowerCase()] = m.id; }); out.created += made.length;
+    const made = await db.insert('companies', part.map(([, r]) => ({ name: r.company, status: 'prospect', source: src, contact_email: r.email || null, contact_name: r.contact || null, contact_phone: r.phone || null, city: r.city || null, state: r.state || null })));
+    made.forEach((m) => { coByName[dta ? String(m.contact_email).toLowerCase() : String(m.name).toLowerCase()] = m.id; }); out.created += made.length;
   }
   later.forEach(([t, k]) => { const id = t === 'ul' ? coByCode[k] : coByName[k]; if (id) ids.add(id); });
   const links = [...ids].map((c) => ({ company_id: c, segment_id: seg.id, added_by: w.email }));
@@ -1120,7 +1122,14 @@ A.events = async (req, res) => {
   const of = (t) => rows.filter((r) => r.type === t);
   const adds = {}; of('cart_add').forEach((r) => { if (r.code) adds[r.code] = (adds[r.code] || 0) + (r.qty || 1); });
   const src = {}; rows.forEach((r) => { const u = r.utm && r.utm.source; const k = u || (r.referrer ? 'ref:' + r.referrer : 'direct'); src[k] = (src[k] || 0) + 1; });
+  // one line per day (UTC) and how many different visitors got to each step, for the charts
+  const byDay = {}; rows.forEach((r) => { const k = String(r.at).slice(0, 10), d = byDay[k] || (byDay[k] = { v: new Set(), e: 0, s: 0, a: 0 }); d.v.add(r.visitor_id); d.e++; if (r.type === 'search' || r.type === 'search_empty') d.s++; if (r.type === 'cart_add') d.a++; });
+  const by_day = []; for (let i = days - 1; i >= 0; i--) { const k = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10), d = byDay[k]; by_day.push([k, d ? d.v.size : 0, d ? d.e : 0, d ? d.s : 0, d ? d.a : 0]); }
+  const reach = (types) => new Set(rows.filter((r) => types.includes(r.type)).map((r) => r.visitor_id)).size;
+  const emp = {}; rows.forEach((r) => { if (r.type === 'search_empty' && r.query) emp[r.query] = (emp[r.query] || 0) + 1; });
   return res.json({
+    by_day, funnel: [['Visited the store', new Set(rows.map((r) => r.visitor_id)).size], ['Searched or opened a part', reach(['search', 'search_empty', 'product'])], ['Added a part to the list', reach(['cart_add'])], ['Sent a quote or an order', reach(['quote', 'order'])]],
+    top_empty: Object.entries(emp).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, c]) => ({ k, c })),
     days, total: rows.length, sample: rows.length >= 5000,
     visitors: new Set(rows.map((r) => r.visitor_id)).size,
     by_type: top('type', 20), top_products: top('code'), top_searches: top('query'), top_pages: top('path'),
