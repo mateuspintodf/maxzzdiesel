@@ -22,6 +22,11 @@ const ROOT = path.resolve(__dirname, '..'), FONT = { 300: 'Light', 400: 'Regular
   await p.route('http://piece.local/', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><html><head><meta charset="utf-8"><style>' + style + '</style></head><body>' + body + '</body></html>' }));
   await p.goto('http://piece.local/'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
   const screens = await p.$$('.s'); fs.mkdirSync(out, { recursive: true }); const made = [];
-  for (let i = 0; i < screens.length; i++) { const f = path.join(out, id + '_' + String(i + 1).padStart(2, '0') + '.jpg'); await screens[i].screenshot({ path: f, type: 'jpeg', quality: 90 }); made.push(f); }
+  // a light film grain over every screen (close to Photoshop's Grain at amount 8, size 15, roughness 15): takes the digital flatness off
+  const sharp = require('sharp');
+  for (let i = 0; i < screens.length; i++) { const f = path.join(out, id + '_' + String(i + 1).padStart(2, '0') + '.jpg'); const png = await screens[i].screenshot({ type: 'png' });
+    const meta = await sharp(png).metadata();
+    const grain = await sharp({ create: { width: meta.width, height: meta.height, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 13 } } }).greyscale().blur(0.55).png().toBuffer();
+    await sharp(png).composite([{ input: grain, blend: 'overlay' }]).jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toFile(f); made.push(f); }
   await b.close(); console.log(JSON.stringify({ screens: made.length, files: made.map((f) => path.basename(f)), missingUploads: [...missing] }));
 })();

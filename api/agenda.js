@@ -10,7 +10,7 @@ const ID = /^[A-Za-z0-9_\-.:@+]{1,120}$/;
 async function readCol(c) {
   // head() hits the metadata API (always fresh); the cache-busting query makes get() skip stale CDN copies.
   const h = await head(`agenda/${c}.json`).catch((e) => {
-    if (e && /not ?found/i.test(String(e.name) + ' ' + String(e.message))) return null;
+    if (e && /not ?found|does not exist/i.test(String(e.name) + ' ' + String(e.message))) return null;
     throw e;
   });
   if (!h) return { docs: {}, etag: null };
@@ -84,3 +84,14 @@ module.exports = async (req, res) => {
 };
 module.exports.readCol = readCol;
 module.exports.mutate = mutate;
+// like mutate, but the new value is worked out from the current one; returning undefined removes the document
+async function mutateWith(c, id, fn) {
+  for (let i = 0; i < 4; i++) {
+    const { docs, etag } = await readCol(c), v = fn(docs[id]);
+    if (v === undefined) { if (!(id in docs)) return true; delete docs[id]; } else docs[id] = v;
+    try { await writeCol(c, docs, etag); return true; }
+    catch (e) { if (!(e && /precondition|etag|412/i.test(String(e.name) + ' ' + String(e.message)))) throw e; await new Promise((r) => setTimeout(r, 150 + Math.random() * 300)); }
+  }
+  throw new Error('busy');
+}
+module.exports.mutateWith = mutateWith;
