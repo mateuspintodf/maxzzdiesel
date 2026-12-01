@@ -492,7 +492,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
 <div id="app"><div class="app"><div class="skel" role="status" aria-busy="true" aria-label="Loading"><i style="height:52px;border-radius:999px"></i><i style="height:44px;width:min(260px,60%)"></i><i style="height:120px"></i><i style="height:220px"></i></div></div></div>
 <script src="/js/admin-subs.js?v=1"></script>
 <script src="/js/morphdom.min.js?v=1"></script>
-<script src="/js/datepick.js?v=2" defer></script>
+<script src="/js/datepick.js?v=3" defer></script>
 <script>
 (function () {
   var app = document.getElementById('app'), S = { me: null, tab: 'dash', data: null, err: '', lt: '', q: '', open: null, found: {}, busy: false, audit: null, sent: false, ex: {}, crmf: { per: '30' } };
@@ -2814,7 +2814,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   var lt = location.search.match(/[?&]lt=([^&]+)/);
   if (lt) { S.lt = decodeURIComponent(lt[1]); history.replaceState(null, '', location.pathname); draw(); S.ltT = setTimeout(function () { var b = document.querySelector('[data-act="confirm"]'); if (b && S.lt && !S.busy) b.click(); }, 5000); } else boot();
   window.MXA = { ec: ec, ECC: ECC, ecTip: ecTip, ecAx: ecAx, ecTipRow: ecTipRow, go: go, S: S, api: api, draw: draw, esc: esc, ic: ic, tbl: tbl, th: th, h0: h0, hr: hr, n0: n0, opt: opt, toast: toast, tile: tile, sortRows: sortRows, fmtAt: fmtAt, ld: ld };
-  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-dta.js?v=21'; sc.onload = function () { if (S.tab === 'dta' && S.me) { loadTab('dta'); } }; document.head.appendChild(sc); })();
+  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-dta.js?v=22'; sc.onload = function () { if (S.tab === 'dta' && S.me) { loadTab('dta'); } }; document.head.appendChild(sc); })();
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-social.js?v=9'; sc.onload = function () { if (S.tab === 'social' && S.me) { loadTab('social'); } }; document.head.appendChild(sc); })();
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-mail.js?v=15'; sc.onload = function () { if (S.tab === 'emails' && S.me) { loadTab('emails'); } }; document.head.appendChild(sc); })();
 })();
