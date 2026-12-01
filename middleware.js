@@ -21,5 +21,7 @@ export default function middleware(request) {
     const given = decoded.slice(decoded.indexOf(':') + 1);
     if (same(given, pass)) return;
   }
+  // the agenda now lives in the admin: someone who opens the old page without its password goes to the admin sign-in and lands on Social media
+  if (url.pathname === '/agenda' || url.pathname === '/agenda/') return Response.redirect(new URL('/admin?tab=social', request.url), 302);
   return new Response('Login required', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="Maxzz dashboard", charset="UTF-8"', 'Cache-Control': 'no-store' } });
 }

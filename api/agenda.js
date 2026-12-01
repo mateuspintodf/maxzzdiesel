@@ -10,7 +10,7 @@ const ID = /^[A-Za-z0-9_\-.:@+]{1,120}$/;
 async function readCol(c) {
   // head() hits the metadata API (always fresh); the cache-busting query makes get() skip stale CDN copies.
   const h = await head(`agenda/${c}.json`).catch((e) => {
-    if (e && /not ?found/i.test(String(e.name) + ' ' + String(e.message))) return null;
+    if (e && /not ?found|does not exist/i.test(String(e.name) + ' ' + String(e.message))) return null;
     throw e;
   });
   if (!h) return { docs: {}, etag: null };
