@@ -13,7 +13,7 @@
     '.mxdp-h{display:flex;align-items:center;gap:4px;margin-bottom:10px}.mxdp-h b{flex:1;font-size:15px;font-weight:600;letter-spacing:-.01em;padding-left:6px}' +
     '.mxdp-n{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#16191d;cursor:pointer;display:flex;align-items:center;justify-content:center}.mxdp-n:hover{background:#f1f2f4}' +
     '.mxdp-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.mxdp-w{font-size:11.5px;font-weight:500;color:#9aa1ab;text-align:center;padding:4px 0 6px}' +
-    '.mxdp-d{height:36px;border:0;border-radius:50%;background:transparent;font:inherit;font-size:13.5px;color:#16191d;cursor:pointer}.mxdp-d:hover{background:#f1f2f4}' +
+    '.mxdp-d{width:36px;height:36px;justify-self:center;padding:0;border:0;border-radius:50%;background:transparent;font:inherit;font-size:13.5px;color:#16191d;cursor:pointer}.mxdp-d:hover{background:#f1f2f4}' +
     '.mxdp-d.o{color:#c3c8cf}.mxdp-d.t{box-shadow:inset 0 0 0 1.5px #f08a24;font-weight:600}.mxdp-d.s,.mxdp-d.s:hover{background:#16191d;color:#fff;font-weight:600;box-shadow:none}' +
     '.mxdp-d:disabled{color:#dfe2e6;cursor:default;background:transparent}.mxdp-d:focus-visible,.mxdp-n:focus-visible,.mxdp-f button:focus-visible{outline:2px solid #f08a24;outline-offset:1px}' +
     '.mxdp-f{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #eef0f2}' +
