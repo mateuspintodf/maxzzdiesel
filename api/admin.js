@@ -216,7 +216,8 @@ A.list = async (req, res) => {
   const d = await PS.loadDb();
   const users = Object.values(d.users);
   const rank = (s) => (s === 'pending' ? 0 : 1);
-  const accounts = Object.values(d.accounts).map((a) => Object.assign({}, a, { users: users.filter((u) => u.account === a.id).map((u) => ({ email: u.email, name: u.name, phone: u.phone, role: u.role, status: u.status })) }))
+  // people who only bought a DTA course sit in the lists for e-mail campaigns; they are not portal companies, so they stay out of this screen
+  const accounts = Object.values(d.accounts).filter((a) => !(a.source === 'dta' && a.status === 'prospect' && !users.some((u) => u.account === a.id))).map((a) => Object.assign({}, a, { users: users.filter((u) => u.account === a.id).map((u) => ({ email: u.email, name: u.name, phone: u.phone, role: u.role, status: u.status })) }))
     .sort((a, b) => rank(a.status) - rank(b.status) || b.created - a.created);
   const live = await db.select('sessions', 'select=email,kind,last_seen_at&revoked_at=is.null&idle_expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&abs_expires_at=gt.' + encodeURIComponent(new Date().toISOString()));
   const open = {}; live.filter((x) => x.kind === 'customer').forEach((x) => { const e = String(x.email).toLowerCase(); open[e] = (open[e] || 0) + 1; });
