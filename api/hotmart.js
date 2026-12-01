@@ -1,8 +1,8 @@
 // Hotmart webhook (v2). Every sale event (approved, complete, refunded, chargeback, cancelled) is kept in the table
-// hotmart_sales for the DTA block of the admin. An approved DTA course sale also becomes a HubSpot contact,
-// a "course kit offer" deal owned by Leise and a follow-up task.
+// hotmart_sales for the DTA block of the admin. An approved DTA course sale also becomes a HubSpot contact with a note
+// about the purchase. It does not open a deal or a task: the kit offer list lives in the admin (DTA > students who are not customers).
 // Set HOTMART_HOTTOK in Vercel to the token shown in Hotmart > Tools > Webhook.
-const { hs, upsertContact, addNote, addTask, OWNER, esc } = require('../lib/hubspot');
+const { upsertContact, addNote, esc } = require('../lib/hubspot');
 const { EMAIL, clean, readBody } = require('../lib/validate');
 const dbm = require('../lib/db');
 const HM = require('../lib/hotmart');
@@ -48,18 +48,8 @@ module.exports = async (req, res) => {
   }
   try {
     const contactId = await upsertContact({ name: clean(buyer.name, 120), email, phone: clean(buyer.checkout_phone || buyer.phone, 40), source: 'Hotmart DTA' });
-    const deal = await hs('/crm/v3/objects/deals', 'POST', {
-      properties: {
-        dealname: `DTA kit offer · ${course} · ${clean(buyer.name, 80) || email}`,
-        pipeline: process.env.HUBSPOT_PIPELINE || '71230012',
-        dealstage: process.env.HUBSPOT_DEALSTAGE || '137533774',
-        hubspot_owner_id: OWNER(),
-        description: `Bought ${course} on Hotmart${tx ? ' (' + tx + ')' : ''}. Suggested kit: ${kit[1]} ${kit[2]}.`
-      },
-      associations: [{ to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 3 }] }]
-    });
-    await addNote(`<p><strong>Diesel Tech Academy purchase</strong> on Hotmart.</p><p>Course: ${esc(course)}${tx ? ' · Transaction ' + esc(tx) : ''}</p><p>Suggested kit: ${esc(kit[1])} ${esc(kit[2])}</p>`, [{ id: deal.id, type: 214 }, { id: contactId, type: 202 }]);
-    await addTask(`Send course kit offer · ${course}`, `${clean(buyer.name, 120)} · ${email}. Suggested kit: ${kit[1]} ${kit[2]}.`, [{ id: deal.id, type: 216 }, { id: contactId, type: 204 }], 24);
+    // the purchase stays on the contact as a note; no deal and no task are opened in HubSpot for a course sale
+    await addNote(`<p><strong>Diesel Tech Academy purchase</strong> on Hotmart.</p><p>Course: ${esc(course)}${tx ? ' · Transaction ' + esc(tx) : ''}</p><p>Suggested kit: ${esc(kit[1])} ${esc(kit[2])}</p>`, [{ id: contactId, type: 202 }]);
     return res.status(200).json({ ok: true });
   } catch (e) {
     console.error(e);
