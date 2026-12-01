@@ -554,6 +554,8 @@ A['segment-import'] = async (req, res) => {
   const w = await who(req, res); if (!w) return;
   if (!can(w, 'sales', 'marketing')) return res.status(403).json({ error: 'role' });
   const b = readBody(req), name = clean(b.name, 80), segId = clean(b.segment, 60);
+  // people ticked in Analytics > DTA courses arrive here too: a person is matched by e-mail only, never by a company with the same name
+  const dta = b.source === 'dta', src = dta ? 'dta' : 'csv_import';
   const rows = (Array.isArray(b.rows) ? b.rows : []).slice(0, 3000).map((r) => ({ code: clean(r.code, 60).toUpperCase(), email: clean(r.email, 160).toLowerCase(), company: clean(r.company, 120), contact: clean(r.contact, 120), phone: clean(r.phone, 40), city: clean(r.city, 80), state: clean(r.state, 40) })).filter((r) => r.code || r.email || r.company);
   if (!rows.length) return res.status(400).json({ error: 'No usable rows. The file needs a column with the customer code, the e-mail or the company name.' });
   let seg = segId ? (await db.select('segments', 'select=id,name&id=eq.' + segId + '&limit=1'))[0] : null;
@@ -570,10 +572,10 @@ A['segment-import'] = async (req, res) => {
     let id = (r.code && coByCode[r.code]) || (r.email && coByMail[r.email]) || null;
     const u = !id ? ((r.code && ulByCode[r.code]) || (r.email && ulByMail[r.email]) || null) : null;
     if (!id && u && coByCode[String(u.code).toUpperCase()]) id = coByCode[String(u.code).toUpperCase()];
-    if (!id && !u && r.company && coByName[r.company.toLowerCase()]) id = coByName[r.company.toLowerCase()];
+    if (!id && !u && !dta && r.company && coByName[r.company.toLowerCase()]) id = coByName[r.company.toLowerCase()];
     if (id) { ids.add(id); out.matched++; continue; }
     if (u) { const k = String(u.code).toUpperCase(); if (!needUl.has(k)) needUl.set(k, { u, r }); later.push(['ul', k]); out.matched++; continue; }
-    if (r.company && (!r.email || EMAIL.test(r.email))) { const k = r.company.toLowerCase(); if (!needNew.has(k)) needNew.set(k, r); later.push(['new', k]); out.matched++; continue; }
+    if (r.company && (dta ? EMAIL.test(r.email) : (!r.email || EMAIL.test(r.email)))) { const k = dta ? r.email : r.company.toLowerCase(); if (!needNew.has(k)) needNew.set(k, r); later.push(['new', k]); out.matched++; continue; }
     if (out.unmatched.length < 50) out.unmatched.push(r.code || r.email || r.company);
   }
   const ulList = [...needUl.values()], newList = [...needNew.entries()];
@@ -584,8 +586,8 @@ A['segment-import'] = async (req, res) => {
   }
   for (let i = 0; i < newList.length; i += 200) {
     const part = newList.slice(i, i + 200);
-    const made = await db.insert('companies', part.map(([, r]) => ({ name: r.company, status: 'prospect', source: 'csv_import', contact_email: r.email || null, contact_name: r.contact || null, contact_phone: r.phone || null, city: r.city || null, state: r.state || null })));
-    made.forEach((m) => { coByName[String(m.name).toLowerCase()] = m.id; }); out.created += made.length;
+    const made = await db.insert('companies', part.map(([, r]) => ({ name: r.company, status: 'prospect', source: src, contact_email: r.email || null, contact_name: r.contact || null, contact_phone: r.phone || null, city: r.city || null, state: r.state || null })));
+    made.forEach((m) => { coByName[dta ? String(m.contact_email).toLowerCase() : String(m.name).toLowerCase()] = m.id; }); out.created += made.length;
   }
   later.forEach(([t, k]) => { const id = t === 'ul' ? coByCode[k] : coByName[k]; if (id) ids.add(id); });
   const links = [...ids].map((c) => ({ company_id: c, segment_id: seg.id, added_by: w.email }));

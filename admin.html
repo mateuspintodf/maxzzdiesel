@@ -2194,7 +2194,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     if (!S.prospects.length) h += '<p class="muted">Nobody here yet.</p>';
     if (S.prospects.length) h += '<div class="row" style="margin:-6px 0 8px"><span class="muted">Removing takes them out of the admin only. Nothing changes in Unleashed.</span><span class="sp"></span><button class="btn ghost sm dang" data-act="p-rm-all">' + ic('trash', 14) + ' Remove all ' + S.prospects.length + '</button></div>';
     S.prospects.forEach(function (p) {
-      var SRC = { manual: 'Added by hand', unleashed_import: 'From Unleashed', access_request: 'Asked for access', csv: 'From a CSV' }, mailOff = S.me && S.me.mailOn === false;
+      var SRC = { manual: 'Added by hand', unleashed_import: 'From Unleashed', access_request: 'Asked for access', csv: 'From a CSV', csv_import: 'From a CSV', dta: 'DTA student or lead' }, mailOff = S.me && S.me.mailOn === false;
       h += '<div class="prow"><div class="pinf"><div><b>' + esc(p.company) + '</b> ' + st(p.status) + '</div><small>' + esc([SRC[p.source] || p.source, p.code, [p.city, p.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')) + '</small><small>' + (p.users.map(function (u) { return esc([u.name, u.email].filter(Boolean).join(' · ')); }).join(' · ') || esc(p.contact || '') || 'No contact yet') + '</small></div>' +
         '<div class="pact">' + (p.code && p.status !== 'active' ? '<button class="btn sm" data-act="invite" data-id="' + esc(p.id) + '" data-email="' + esc((p.users[0] || {}).email || '') + '"' + (mailOff ? ' disabled title="Customer e-mail is off"' : '') + '>' + (p.status === 'invited' ? 'Invite again' : 'Send invite') + '</button>' : '<span class="muted">Link to Unleashed first</span>') + '<button class="ib" data-act="p-rm" data-id="' + esc(p.id) + '" data-n="' + esc(p.company) + '" title="Remove from the admin" aria-label="Remove ' + esc(p.company) + '">' + ic('trash', 16) + '</button></div></div>';
     });
@@ -2814,7 +2814,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   var lt = location.search.match(/[?&]lt=([^&]+)/);
   if (lt) { S.lt = decodeURIComponent(lt[1]); history.replaceState(null, '', location.pathname); draw(); S.ltT = setTimeout(function () { var b = document.querySelector('[data-act="confirm"]'); if (b && S.lt && !S.busy) b.click(); }, 5000); } else boot();
   window.MXA = { ec: ec, ECC: ECC, ecTip: ecTip, ecAx: ecAx, ecTipRow: ecTipRow, go: go, S: S, api: api, draw: draw, esc: esc, ic: ic, tbl: tbl, th: th, h0: h0, hr: hr, n0: n0, opt: opt, toast: toast, tile: tile, sortRows: sortRows, fmtAt: fmtAt, ld: ld };
-  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-dta.js?v=20'; sc.onload = function () { if (S.tab === 'dta' && S.me) { loadTab('dta'); } }; document.head.appendChild(sc); })();
+  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-dta.js?v=21'; sc.onload = function () { if (S.tab === 'dta' && S.me) { loadTab('dta'); } }; document.head.appendChild(sc); })();
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-social.js?v=9'; sc.onload = function () { if (S.tab === 'social' && S.me) { loadTab('social'); } }; document.head.appendChild(sc); })();
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-mail.js?v=15'; sc.onload = function () { if (S.tab === 'emails' && S.me) { loadTab('emails'); } }; document.head.appendChild(sc); })();
 })();
