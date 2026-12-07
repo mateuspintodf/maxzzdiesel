@@ -81,9 +81,32 @@ function orderMail(o, team) {
 
 const A = {};
 
+// someone from the Maxzz team: signed in to the admin (both steps) and still active there
+async function teamMember(req) {
+  try { const s = await SDB.lookup(req, 'admin'); if (!s || !s.mfaAt) return false;
+    const r = await sdb.select('admins', 'select=active&email=eq.' + encodeURIComponent(s.email) + '&limit=1');
+    return r[0] ? !!r[0].active : admins().includes(String(s.email).toLowerCase());
+  } catch (e) { return false; }
+}
+// preview of a campaign that is not public yet (draft or waiting for approval), only for the team: /portal?preview=<slug>.
+// It carries the campaign prices on the Default list price, so the team sees the page as a customer on that price would.
+async function campaignPreview(req, out) {
+  const slug = String(req.query.preview || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
+  if (!slug) return null;
+  if (!(await teamMember(req))) return { denied: true };
+  const c = (await sdb.select('campaigns', 'select=*&slug=eq.' + encodeURIComponent(slug) + '&limit=1'))[0];
+  if (!c) return { missing: true };
+  c.items = await sdb.selectAll('campaign_products', 'select=code,value&campaign_id=eq.' + c.id);
+  const hid = await hiddenSet(), prod = await cached('portal/products.json', 10 * 60 * 1000), items = (prod && prod.items) || {};
+  const pub = { slug: c.slug, name: c.name, badge: c.badge || c.name, description: c.description || '', color: c.color || '#d32a37', banner: c.banner_url || '', starts_at: c.starts_at, ends_at: c.ends_at,
+    pct: c.kind === 'percent' ? Number(c.value) : null, vouchers: !!c.stack_vouchers, all: !!c.show_all, codes: c.items.map((i) => i.code).filter((x) => !hid.has(x)), preview: true, status: c.status };
+  out.campaigns = out.campaigns.filter((x) => x.slug !== c.slug).concat([pub]);
+  for (const code of pub.codes) { const p = items[code]; if (!p || !(p.d > 0)) continue; const deal = CAMP.bestFor([c], code, money(p.d)); if (deal) out.prices[code] = [deal.price, money(p.d)]; }
+  return { ok: true, hidden: c.items.length - pub.codes.length };
+}
 // public: live campaigns (name, badge, which parts), no prices
 A.campaigns = async (req, res) => {
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  res.setHeader('Cache-Control', req.query.preview ? 'private, no-store' : 'public, s-maxage=60, stale-while-revalidate=300');
   // A campaign marked "show to everyone" (Black Friday) shows its name and badge to visitors. Prices are only for
   // identified customers (their tier), so no price leaves here.
   const out = { campaigns: await CAMP.publicList(await hiddenSet()).catch(() => []), prices: {} };
@@ -98,6 +121,7 @@ A.campaigns = async (req, res) => {
       }
     }
   } catch (e) { console.error('public campaign prices', e.message); }
+  if (req.query.preview) { try { out.preview = await campaignPreview(req, out); } catch (e) { console.error('campaign preview', e.message); out.preview = { missing: true }; } }
   return res.json(out);
 };
 // public: product image URLs only (no prices), for the open storefront
