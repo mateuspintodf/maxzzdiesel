@@ -1085,8 +1085,13 @@ A['campaign-save'] = async (req, res) => {
   const below = await belowFloor(codes, kind, value, !!b.stack_vouchers);
   if (below.list.length && w.role === 'superadmin' && b.force && !clean(b.force_reason, 300)) return res.status(400).json({ error: 'Say why this campaign goes under the margin floor.' });
   if (below.list.length && !(w.role === 'superadmin' && b.force)) return res.status(409).json({ error: below.list.length + ' part' + (below.list.length === 1 ? '' : 's') + ' would sell under cost + ' + below.pct + '% on the lowest price tier' + (below.stacked ? ' with a ' + below.stacked + '% voucher on top (vouchers are allowed on this campaign)' : '') + ': ' + below.list.slice(0, 8).map((x) => x.code + ' (min $' + x.floor + ')').join(', ') + (below.list.length > 8 ? '...' : '') + '. Lower the discount on those parts or remove them' + (w.role === 'superadmin' ? ', or save anyway.' : '.'), below: below.list.slice(0, 200), canForce: w.role === 'superadmin' });
-  const rec = { name, slug: slugify(b.slug || name) || 'campaign', badge: clean(b.badge, 30) || name.slice(0, 30), description: String(b.description || '').slice(0, 1500) || null, kind, value: kind === 'price' ? 0 : value || 0,
-    color: /^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : '#d32a37', banner_url: BANNER_URL.test(String(b.banner_url || '')) ? String(b.banner_url) : null, starts_at: starts.toISOString(), ends_at: ends.toISOString(), active: b.active !== false, stack_vouchers: !!b.stack_vouchers, show_all: !!b.show_all, rules: b.rules && typeof b.rules === 'object' ? b.rules : null, updated_at: new Date().toISOString() };
+  // approval: a new campaign is a draft; a change made by someone who is not a superadmin to an approved campaign sends it
+  // back for approval. Anything that is not approved is kept off, so it cannot reach customers.
+  const prev = id ? (await db.select('campaigns', 'select=status,active&id=eq.' + id + '&limit=1'))[0] : null;
+  if (id && !prev) return res.status(404).json({ error: 'campaign' });
+  const status = !prev ? 'draft' : prev.status === 'approved' && w.role !== 'superadmin' ? 'review' : prev.status, demoted = !!prev && prev.status === 'approved' && status !== 'approved';
+  const rec = { status, ...(demoted ? { submitted_by: w.email, submitted_at: new Date().toISOString() } : {}), name, slug: slugify(b.slug || name) || 'campaign', badge: clean(b.badge, 30) || name.slice(0, 30), description: String(b.description || '').slice(0, 1500) || null, kind, value: kind === 'price' ? 0 : value || 0,
+    color: /^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : '#d32a37', banner_url: BANNER_URL.test(String(b.banner_url || '')) ? String(b.banner_url) : null, starts_at: starts.toISOString(), ends_at: ends.toISOString(), active: status === 'approved' && b.active !== false, stack_vouchers: !!b.stack_vouchers, show_all: !!b.show_all, rules: b.rules && typeof b.rules === 'object' ? b.rules : null, updated_at: new Date().toISOString() };
   let cid = id;
   try {
     if (cid) await db.update('campaigns', 'id=eq.' + cid, rec);
@@ -1095,8 +1100,41 @@ A['campaign-save'] = async (req, res) => {
   await db.remove('campaign_products', 'campaign_id=eq.' + cid);
   for (let i = 0; i < codes.length; i += 500) await db.insert('campaign_products', codes.slice(i, i + 500).map((x) => ({ campaign_id: cid, code: x[0], value: x[1] })));
   require('../lib/campaigns').reset();
-  await PS.audit(w.email, id ? 'campaign.update' : 'campaign.create', 'campaign', cid, null, { name, products: codes.length, ...(b.force ? { force: true, reason: clean(b.force_reason, 300) || null } : {}) });
-  return res.json({ ok: true, id: cid, slug: rec.slug });
+  await PS.audit(w.email, id ? 'campaign.update' : 'campaign.create', 'campaign', cid, null, { name, products: codes.length, status, ...(b.force ? { force: true, reason: clean(b.force_reason, 300) || null } : {}) });
+  if (demoted) await campaignMail(req, 'review', { id: cid, name }, w.email, 'Changed after approval, so it is off until approved again.');
+  return res.json({ ok: true, id: cid, slug: rec.slug, status, active: rec.active, demoted });
+};
+// who approves: the superadmins (admins table, plus the bootstrap list)
+async function superadmins() { const r = await db.select('admins', 'select=email&role=eq.superadmin&active=eq.true').catch(() => []); return [...new Set(r.map((x) => String(x.email).toLowerCase()).concat(envAdmins()))].filter(Boolean); }
+// team e-mail about a step of the approval (never to customers: only team addresses are used)
+async function campaignMail(req, step, c, by, note) {
+  try {
+    const cta = { url: base(req) + '/admin?tab=campaigns', label: 'Open Price campaigns' }, nm = esc(c.name || 'Campaign'), nt = note ? '<p><b>Note:</b> ' + esc(note) + '</p>' : '';
+    if (step === 'review') { const to = (await superadmins()).filter((e) => e !== by && internalTo(e)); if (to.length) await send(to, 'Campaign waiting for approval: ' + (c.name || ''), 'A price campaign is waiting for approval', '<p>' + esc(by) + ' sent <b>' + nm + '</b> for approval. It is not visible to customers until a superadmin approves it.</p>' + nt, cta, { internal: true }); }
+    else if (c.submitted_by && c.submitted_by !== by && internalTo(c.submitted_by)) await send(c.submitted_by, (step === 'approved' ? 'Campaign approved: ' : 'Campaign sent back: ') + (c.name || ''), step === 'approved' ? 'Your price campaign was approved' : 'Your price campaign needs changes', '<p>' + esc(by) + (step === 'approved' ? ' approved <b>' + nm + '</b>. Customers see it from its start date.' : ' sent <b>' + nm + '</b> back to draft.') + '</p>' + nt, cta, { internal: true });
+  } catch (e) { console.error('campaign mail', e.message); }
+}
+// the approval steps: draft -> review (anyone who can edit campaigns) -> approved (superadmin only); back to draft at any time
+A['campaign-status'] = async (req, res) => {
+  if (req.method !== 'POST' || !originOk(req)) return res.status(405).json({ error: 'method' });
+  const w = await who(req, res); if (!w) return;
+  if (!can(w, 'sales', 'marketing')) return res.status(403).json({ error: 'role' });
+  const b = readBody(req), id = clean(b.id, 60), to = String(b.to || ''), note = clean(b.note, 500);
+  if (!['draft', 'review', 'approved'].includes(to)) return res.status(400).json({ error: 'status' });
+  const c = (await db.select('campaigns', 'select=*&id=eq.' + id + '&limit=1'))[0];
+  if (!c) return res.status(404).json({ error: 'campaign' });
+  if (to === 'approved' && w.role !== 'superadmin') return res.status(403).json({ error: 'Only a superadmin can approve a campaign.' });
+  if (to === 'draft' && c.status === 'approved' && w.role !== 'superadmin') return res.status(403).json({ error: 'Only a superadmin can take an approved campaign back to draft.' });
+  if (to === c.status) return res.json({ ok: true, status: c.status, active: c.active });
+  const now = new Date().toISOString();
+  const rec = to === 'approved' ? { status: 'approved', active: true, approved_by: w.email, approved_at: now, review_note: null }
+    : to === 'review' ? { status: 'review', active: false, submitted_by: w.email, submitted_at: now, review_note: note || null }
+    : { status: 'draft', active: false, review_note: note || null };
+  await db.update('campaigns', 'id=eq.' + id, Object.assign(rec, { updated_at: now }));
+  require('../lib/campaigns').reset();
+  await PS.audit(w.email, 'campaign.' + (to === 'approved' ? 'approve' : to === 'review' ? 'submit' : 'to_draft'), 'campaign', id, null, { name: c.name, ...(note ? { note } : {}) });
+  await campaignMail(req, to === 'draft' ? 'back' : to, Object.assign({}, c, to === 'review' ? { submitted_by: w.email } : {}), w.email, note);
+  return res.json(Object.assign({ ok: true }, rec));
 };
 A['campaign-toggle'] = async (req, res) => {
   if (req.method !== 'POST' || !originOk(req)) return res.status(405).json({ error: 'method' });
@@ -1104,7 +1142,9 @@ A['campaign-toggle'] = async (req, res) => {
   if (!can(w, 'sales', 'marketing')) return res.status(403).json({ error: 'role' });
   const b = readBody(req), id = clean(b.id, 60);
   if (b.remove) { await db.remove('campaigns', 'id=eq.' + id); await PS.audit(w.email, 'campaign.delete', 'campaign', id); }
-  else { await db.update('campaigns', 'id=eq.' + id, { active: !!b.active, updated_at: new Date().toISOString() }); await PS.audit(w.email, b.active ? 'campaign.on' : 'campaign.off', 'campaign', id); }
+  else {
+    if (b.active) { const c = (await db.select('campaigns', 'select=status&id=eq.' + id + '&limit=1'))[0]; if (!c || c.status !== 'approved') return res.status(409).json({ error: 'This campaign is not approved yet. A superadmin has to approve it before it can be turned on.' }); }
+    await db.update('campaigns', 'id=eq.' + id, { active: !!b.active, updated_at: new Date().toISOString() }); await PS.audit(w.email, b.active ? 'campaign.on' : 'campaign.off', 'campaign', id); }
   require('../lib/campaigns').reset();
   return res.json({ ok: true });
 };
@@ -2495,7 +2535,7 @@ A.audit = async (req, res) => {
 const SCREENS = ['dash', 'dir', 'pipe', 'segments', 'clients', 'prospects', 'sa', 'crm', 'goals', 'campaigns', 'emails', 'social', 'vouchers', 'loyalty', 'products', 'events', 'bcomp', 'stream', 'terms', 'dta'];
 const API_SCREEN = { 'sales-data': ['sa', 'goals', 'dash'], 'sales-mix': ['sa'], 'sales-commission': ['sa', 'goals'], 'commission-close': ['sa', 'goals'], 'sales-program': ['goals', 'sa', 'dash'], 'sales-program-save': ['goals'],
   crm: ['crm'], 'crm-deal': ['crm', 'dir'], 'proposal-get': ['crm'], 'proposal-search': ['crm'], 'proposal-save': ['crm'], 'proposal-preview': ['crm'], 'crm-save': ['crm'], 'crm-ai': ['crm'], 'crm-contacts': ['crm'], 'contact-save': ['crm'], 'crm-cust': ['crm', 'dir'],
-  vouchers: ['vouchers'], 'voucher-save': ['vouchers'], 'voucher-toggle': ['vouchers'], campaigns: ['campaigns'], campaign: ['campaigns'], 'campaign-save': ['campaigns'], 'campaign-toggle': ['campaigns'], 'campaign-floors': ['campaigns'], 'campaign-banner': ['campaigns'], 'campaign-sample': ['campaigns'],
+  vouchers: ['vouchers'], 'voucher-save': ['vouchers'], 'voucher-toggle': ['vouchers'], campaigns: ['campaigns'], campaign: ['campaigns'], 'campaign-save': ['campaigns'], 'campaign-toggle': ['campaigns'], 'campaign-status': ['campaigns'], 'campaign-floors': ['campaigns'], 'campaign-banner': ['campaigns'], 'campaign-sample': ['campaigns'],
   'dta-sales': ['dta'], 'dta-sync': ['dta'], 'dta-student': ['dta'],
   'social-list': ['social'], 'social-save': ['social'], 'social-upload': ['social'], 'social-img': ['social'],
   'mail-list': ['emails'], 'mail-insights': ['emails'], 'mail-layout': ['emails'], 'mail-upload': ['emails'], 'mail-images': ['emails'], 'mail-image-save': ['emails'], 'mail-layout-save': ['emails'], 'mail-exceptions-save': ['emails'], 'mail-get': ['emails'], 'mail-save': ['emails'], 'mail-copy': ['emails'], 'mail-archive': ['emails'], 'mail-preview': ['emails'], 'mail-audience': ['emails'], 'mail-test': ['emails'], 'mail-send': ['emails'], 'mail-cancel': ['emails'], 'mail-continue': ['emails'], 'mail-report': ['emails'], 'mail-tx-save': ['emails'], 'mail-tx-preview': ['emails'], 'mail-seed': ['emails'], 'mail-products': ['emails'],
