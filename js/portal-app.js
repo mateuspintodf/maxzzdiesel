@@ -2516,6 +2516,7 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     // parts of a campaign that this customer can actually see (in the catalog, and in stock when out-of-stock parts are hidden)
     campN: function (c) { if (!c || !c.codes) return 0; var self = this, inCat = this._catSet && this._catSetN === this.cat.length ? this._catSet : (this._catSet = {}, this._catSetN = this.cat.length, this.cat.forEach(function (r) { self._catSet[r[0]] = 1; }), this._catSet); return c.codes.filter(function (k) { return inCat[k] && !(self.hideOut && self.hid(k)); }).length; },
     NOC: { codes: [], badge: '', name: '', description: '', color: '#d32a37', ends_at: '' },
+    pvw: null,
     get curCamp() { var a = this.arg; return (this.camps || []).filter(function (c) { return c.slug === a; })[0] || null; },
     // campaign background: the uploaded banner (darkened on the left so the text reads) or the campaign color
     campBg: function (c) { var u = c && c.banner; if (!u || !/^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//.test(u)) return { background: c.color }; return { background: 'linear-gradient(90deg, rgba(10,12,14,.78) 0%, rgba(10,12,14,.5) 42%, rgba(10,12,14,.05) 72%), url("' + u.replace(/["\\]/g, '') + '") center / cover no-repeat, ' + c.color }; },
@@ -3003,7 +3004,9 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
       fetch('/data/fitment.json?v=1').then(function (r) { return r.json(); }).then(function (f) { self.fit = f; }).catch(function () {});
       fetch('/data/specs.json?v=1').then(function (r) { return r.json(); }).then(function (d) { self.specs = d; }).catch(function () {});
       if (!self.buy) { self.buy = {}; api('related').then(function (j) { if (j && j.rel) { self.relMan = j.man || {}; self.relEx = j.ex || {}; self.buy = j.rel; } }).catch(function () {}); }
-      fetch('/api/portal/campaigns').then(function (r) { return r.json(); }).then(function (d) { if (d && d.campaigns) self.camps = d.campaigns; if (d && d.prices) self.pub = d.prices; }).catch(function () {});
+      // ?preview=<slug>: the Maxzz team opens a campaign that is not public yet (the server only answers to someone signed in to the admin)
+      var pvw = ''; try { pvw = (new URLSearchParams(MX_Q0 || '').get('preview') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 60); } catch (e) {}
+      fetch('/api/portal/campaigns' + (pvw ? '?preview=' + encodeURIComponent(pvw) : ''), pvw ? { credentials: 'same-origin', cache: 'no-store' } : undefined).then(function (r) { return r.json(); }).then(function (d) { if (d && d.campaigns) self.camps = d.campaigns; if (d && d.prices) self.pub = d.prices; if (pvw) self.pvw = d && d.preview ? d.preview : { missing: true }; }).catch(function () {});
       fetch('/api/instock').then(function (r) { return r.json(); }).then(function (d) { if (d && d.codes && d.codes.length) { var m = {}; d.codes.forEach(function (c, i) { m[c] = i; }); self.rank = m; } }).catch(function () {});
       fetch('/api/portal/images').then(function (r) { return r.json(); }).then(function (m) { self.imgs = m || {}; }).catch(function () {});
       api('me').then(function (me) {
