@@ -2523,7 +2523,9 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     campEnds: function (c) { if (!c || !c.ends_at) return ''; var d = Math.ceil((Date.parse(c.ends_at) - Date.now()) / 864e5); return d <= 1 ? 'Ends today' : 'Ends in ' + d + ' days'; },
     pubP: function (code) { var x = this.pub[code]; return x ? this.fmt(x[0]) : ''; },
     pubW: function (code) { var x = this.pub[code]; return x ? this.fmt(x[1]) : ''; },
-    was: function (code) { var p = this.book && this.book.items[code]; return p && p[4] ? p[4] : null; },
+    // team preview of a campaign that is not public yet: its parts show the campaign price over the list price
+    pvP: function (code) { return this.route === 'promo' && this.pvw && this.pvw.ok && this.pub[code] ? this.pub[code] : null; },
+    was: function (code) { var v = this.pvP(code); if (v) return v[1]; var p = this.book && this.book.items[code]; return p && p[4] ? p[4] : null; },
     get listTitle() {
       var r = this.route, a = this.arg, f = this.f;
       if ((r === 'c' || r === 'all') && f.cat.length === 1) { var c = CATS.filter(function (x) { return x.k === f.cat[0]; })[0]; return c ? c.label : f.cat[0]; }
@@ -3145,7 +3147,7 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     // has a photo on file (ignores load failures, so shelves do not reshuffle; failed photos show the placeholder)
     hasImg: function (code) { if (BENCH[code]) return true; var u = this.imgs[code] || (this.book && this.book.items[code] && this.book.items[code][2]); return !!(u && /^https:/.test(u)); },
     img: function (code) { if (this.bad[code]) return ''; if (BENCH[code]) return BENCH[code]; var u = this.imgs[code] || (this.book && this.book.items[code] && this.book.items[code][2]); return u && /^https:/.test(u) ? u : ''; },
-    price: function (code) { var p = this.book && this.book.items[code]; return p ? p[0] : null; },
+    price: function (code) { var v = this.pvP(code); if (v) return v[0]; var p = this.book && this.book.items[code]; return p ? p[0] : null; },
     get hideOut() { return false; },
     noBuy: function (code) { return this.hideOut && this.hid(code); },
     hid: function (code) { var n = this.qty(code); return n != null && n <= 0; },
