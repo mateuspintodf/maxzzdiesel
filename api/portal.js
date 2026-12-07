@@ -90,6 +90,8 @@ async function teamMember(req) {
 }
 // preview of a campaign that is not public yet (draft or waiting for approval), only for the team: /portal?preview=<slug>.
 // It carries the campaign prices on the Default list price, so the team sees the page as a customer on that price would.
+// categories whose list price is public (catalog category keys); PUBLIC_PRICE_CATS=off turns it off, or lists other keys
+function publicPriceCats() { const v = String(process.env.PUBLIC_PRICE_CATS || 'tool,fluids').toLowerCase(); return new Set(v === 'off' ? [] : v.split(',').map((x) => x.trim()).filter(Boolean)); }
 async function campaignPreview(req, out) {
   const slug = String(req.query.preview || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
   if (!slug) return null;
@@ -104,23 +106,25 @@ async function campaignPreview(req, out) {
   for (const code of pub.codes) { const p = items[code]; if (!p || !(p.d > 0)) continue; const deal = CAMP.bestFor([c], code, money(p.d)); if (deal) out.prices[code] = [deal.price, money(p.d)]; }
   return { ok: true, hidden: c.items.length - pub.codes.length };
 }
-// public: live campaigns (name, badge, which parts), no prices
+// public: live campaigns (name, badge, which parts) and the price of the parts in the public-price categories
 A.campaigns = async (req, res) => {
   res.setHeader('Cache-Control', req.query.preview ? 'private, no-store' : 'public, s-maxage=60, stale-while-revalidate=300');
-  // A campaign marked "show to everyone" (Black Friday) shows its name and badge to visitors. Prices are only for
-  // identified customers (their tier), so no price leaves here.
   const out = { campaigns: await CAMP.publicList(await hiddenSet()).catch(() => []), prices: {} };
   try {
-    const open = []; // visitors never get a price
-    if (open.length) {
-      const hid = await hiddenSet(), prod = await cached('portal/products.json', 10 * 60 * 1000);
-      for (const [code, p] of Object.entries((prod && prod.items) || {})) {
-        if (hid.has(code) || !(p.d > 0)) continue;
-        const deal = CAMP.bestFor(open, code, money(p.d));
-        if (deal) out.prices[code] = [deal.price, money(p.d)];
+    // Public price: only the categories in PUBLIC_PRICE_CATS (tool sets and fluids). Every other part keeps its price for
+    // identified customers. What goes out is the Default list price, with the live campaign price over it when there is one.
+    const pubCats = publicPriceCats();
+    if (pubCats.size) {
+      const hid = await hiddenSet(), prod = await cached('portal/products.json', 10 * 60 * 1000), items = (prod && prod.items) || {}, camps = await CAMP.live().catch(() => []);
+      const cat = (await require('../lib/catalog-live').rows()).rows || [];
+      for (const r of cat) {
+        const code = r[0]; if (!pubCats.has(String(r[2] || '').toLowerCase()) || hid.has(code)) continue;
+        const p = items[code]; if (!p || !(p.d > 0)) continue;
+        const d = money(p.d), deal = CAMP.bestFor(camps, code, d);
+        out.prices[code] = deal ? [deal.price, d] : [d, null];
       }
     }
-  } catch (e) { console.error('public campaign prices', e.message); }
+  } catch (e) { console.error('public prices', e.message); }
   if (req.query.preview) { try { out.preview = await campaignPreview(req, out); } catch (e) { console.error('campaign preview', e.message); out.preview = { missing: true }; } }
   return res.json(out);
 };

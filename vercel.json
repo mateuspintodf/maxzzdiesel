@@ -22,6 +22,7 @@
       "maxDuration": 300
     },
     "api/portal.js": {
+      "includeFiles": "data/catalog.json",
       "maxDuration": 60
     },
     "api/parts.js": {
