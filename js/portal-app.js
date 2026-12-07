@@ -3266,7 +3266,7 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
       this.quote.filter(function (q) { return !q.custom; }).forEach(function (q) { var l = self.cart.filter(function (x) { return x.code === q.id; })[0]; if (l) l.qty = Math.max(l.qty, q.qty || 1); else self.cart.push({ code: q.id, qty: q.qty || 1 }); }); this.quote.splice(0); write(QK, []); this.save(); if (this.route === 'quote') location.hash = '#/cart'; },
     // another tab changed a list: take its copy instead of overwriting it later with a stale one
     syncLists: function (e) { if (e && e.key && e.key !== CK && e.key !== QK) return; var c = read(CK, []), q = read(QK, []); if (JSON.stringify(c) !== JSON.stringify(this.cart)) this.cart = c; if (JSON.stringify(q) !== JSON.stringify(this.quote)) this.quote = q; },
-    get seeStock() { return !!(this.me && this.me.admin); },
+    get seeStock() { return !!(this.me && this.me.admin) && !(this.route === 'promo' && this.pvw && this.pvw.ok); }, // the team preview shows the page as a customer sees it: no stock
     copy: function (txt) { var self = this; try { navigator.clipboard.writeText(txt).then(function () { self.flash('Part number copied'); }); } catch (e) {} },
     pick: function (code) { return this.picks[code] || 1; },
     setPick: function (code, v) { this.picks[code] = Math.max(1, Math.min(9999, parseInt(v, 10) || 1)); },
