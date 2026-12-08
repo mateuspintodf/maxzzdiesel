@@ -1127,10 +1127,11 @@ A['campaign-status'] = async (req, res) => {
   if (to === 'draft' && c.status === 'approved' && w.role !== 'superadmin') return res.status(403).json({ error: 'Only a superadmin can take an approved campaign back to draft.' });
   if (to === c.status) return res.json({ ok: true, status: c.status, active: c.active });
   const now = new Date().toISOString();
-  const rec = to === 'approved' ? { status: 'approved', active: true, approved_by: w.email, approved_at: now, review_note: null, share_token: null }
+  const rec = to === 'approved' ? { status: 'approved', active: true, approved_by: w.email, approved_at: now, review_note: null }
     : to === 'review' ? { status: 'review', active: false, submitted_by: w.email, submitted_at: now, review_note: note || null }
     : { status: 'draft', active: false, review_note: note || null };
   await db.update('campaigns', 'id=eq.' + id, Object.assign(rec, { updated_at: now }));
+  if (to === 'approved' && c.share_token) { try { await db.update('campaigns', 'id=eq.' + id, { share_token: null }); } catch (e) {} }
   require('../lib/campaigns').reset();
   await PS.audit(w.email, 'campaign.' + (to === 'approved' ? 'approve' : to === 'review' ? 'submit' : 'to_draft'), 'campaign', id, null, { name: c.name, ...(note ? { note } : {}) });
   await campaignMail(req, to === 'draft' ? 'back' : to, Object.assign({}, c, to === 'review' ? { submitted_by: w.email } : {}), w.email, note);
