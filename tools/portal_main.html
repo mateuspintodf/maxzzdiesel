@@ -696,6 +696,12 @@ textarea.px-in{height:96px;padding:12px 14px;resize:vertical}
 .px-iw input[type=date].px-in{padding-left:42px}
 .px .px-qty input,.px-in{font-variant-numeric:tabular-nums}
 @media (max-width:760px){.px-in{font-size:16px}}
+/* campaign page: featured tool set, full width */
+.px .px-grid4>.sc.sc-lead{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:1fr auto}
+.sc-lead .sc-img{grid-row:1/3;aspect-ratio:16/10;border-bottom:0;border-right:1px solid #e6e8eb}.sc-lead .sc-cb{font-size:13px}
+.sc-lead .sc-body{padding:32px 32px 0;gap:10px;justify-content:center}.sc-lead .sc-t{font-size:26px;line-height:1.18;text-wrap:balance}.sc-lead .sc-app{font-size:15px;-webkit-line-clamp:4}
+.sc-lead .sc-buy{padding:20px 32px 32px;gap:16px}.sc-lead .sc-prc b{font-size:30px}.sc-lead .sc-was{font-size:17px}.sc-lead .sc-act .px-btn{height:46px}.sc-lead .sc-act .px-qty{height:46px}
+@media (max-width:760px){.px .px-grid4>.sc.sc-lead{display:flex}.sc-lead .sc-img{aspect-ratio:4/3;border-right:0;border-bottom:1px solid #e6e8eb}.sc-lead .sc-body{padding:18px 18px 0}.sc-lead .sc-t{font-size:21px}.sc-lead .sc-buy{padding:14px 18px 18px}.sc-lead .sc-prc b{font-size:26px}}
 </style>
 
 <div class="px" :class="lp ? 'is-lp' : ''" @vue:mounted="init">
@@ -861,7 +867,7 @@ textarea.px-in{height:96px;padding:12px 14px;resize:vertical}
 <div class="px-empty" v-if="cat.length && !results.length">Nothing found. Try the part number without dots, or <a href="/portal" style="color:#d32a37;font-weight:500">ask us for a quote</a>.</div>
 <div class="px-grid4" v-if="!cat.length"><div class="px-sk" v-for="i in 8"></div></div>
 <div class="px-grid4">
-<article class="sc" v-for="r in shown" :key="r[0]">
+<article class="sc" :class="campLead(r[0]) ? 'sc-lead' : ''" v-for="r in shown" :key="r[0]">
 <a class="sc-img" :href="'#/p/' + encodeURIComponent(r[0])" :aria-label="info(r).title"><span class="sc-pnb" v-text="r[0]"></span><img v-if="img(r[0])" :class="bench(r[0]) ? 'bench' : ''" :src="img(r[0])" alt="" loading="lazy"><span v-else class="sc-ph" v-text="r[3]"></span></a>
 <button type="button" class="sc-qa" v-if="canOrder" @click="addQuote(r[0])" title="Add to quote list" aria-label="Add to quote list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 10h6M9 14h4M16 15v4M14 17h4"/></svg></button>
 <div class="sc-body">
