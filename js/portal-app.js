@@ -2424,6 +2424,7 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
   // longest national number per country (digits after the country code), to tell a local number from a full one
   var NAT = { Brazil: 11, Mexico: 10, Colombia: 10, Chile: 9, Peru: 9, Ecuador: 9, Argentina: 11, Uruguay: 9, Paraguay: 9, Bolivia: 8, Venezuela: 10, Panama: 8, 'Costa Rica': 8, Guatemala: 8, Honduras: 8, 'El Salvador': 8, Nicaragua: 8 };
   var NANP = /United States|Puerto Rico|Canada|Dominican Republic/;
+  var CAMP_LEAD = 'RB.323.50.38'; // featured part on the campaign page
   var ROUTES = ['home', 'c', 's', 'g', 'all', 'promo', 'p', 'cart', 'checkout', 'orders', 'account', 'o', 'login', 'sent', 'request', 'requested', 'pending', 'admin', 'quote', 'rewards', 'proposal'];
   var T0 = Date.now();
 
@@ -2537,8 +2538,10 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     },
     // base set for the route; the sidebar filters stack on top of it
     get memoKey() { return [this.route, this.arg, this.cat.length, (this.camps || []).length, JSON.stringify(this.f), this.sortBy, this.book ? this.book.at : 0, Object.keys(this.imgs).length, this.rank ? 1 : 0, this.popRank ? 1 : 0, this.specs ? 1 : 0].join('|'); },
+    // the wide card that opens a campaign page (Suggested order only)
+    campLead: function (c) { return this.route === 'promo' && !this.sortBy && c === CAMP_LEAD; },
     get base() {
-      var k = this.route + '|' + this.arg + '|' + this.cat.length + '|' + (this.fit.tree.length) + '|' + (this.book ? this.book.at : 0) + '|' + this.hideOut;
+      var k = this.route + '|' + this.arg + '|' + this.cat.length + '|' + (this.fit.tree.length) + '|' + (this.book ? this.book.at : 0) + '|' + this.hideOut + '|' + (this.camps || []).map(function (c) { return c.slug + ':' + c.codes.length; }).join(',');
       if (MEMO.baseK === k) return MEMO.base;
       MEMO.baseK = k; MEMO.base = this.baseCalc(); return MEMO.base;
     },
@@ -2571,9 +2574,11 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
       if (!s) {
         // Suggested: photo first, then injectors, pumps and nozzles ahead of the rest; within each, hand-picked, then sales history and stock, Cummins a step up
         var CW = { Injector: 0, Pump: 1, Nozzle: 2, Rail: 3, Kit: 4, 'Repair part': 5, Tool: 6, Fluid: 7, 'Engine parts': 8 }, sp = this.specs || {};
+        // campaign page: the featured tool set opens the list, then the other Robiel 323.50 sets, then the rest
+        var campFirst = function (c) { return self.route !== 'promo' ? 0 : c === CAMP_LEAD ? -2e9 : /^RB\.323\.50\./.test(c) ? -1e9 : 0; };
         var key = function (r) {
           var c = r[0], w = CW[r[3]] != null ? CW[r[3]] : 9;
-          return (self.hasImg(c) ? 0 : 1e8) + w * 1e5 + (PICKS[c] ? -5000 : 0) + (String(r[6] || '').indexOf('c') >= 0 ? -300 : 0) + (self.pk(c) + self.rk(c)) / 2 + (sp[c] && sp[c].title ? 0 : 0.5);
+          return (self.hasImg(c) ? 0 : 1e8) + w * 1e5 + (PICKS[c] ? -5000 : 0) + (String(r[6] || '').indexOf('c') >= 0 ? -300 : 0) + (self.pk(c) + self.rk(c)) / 2 + (sp[c] && sp[c].title ? 0 : 0.5) + campFirst(c);
         };
         return out.map(function (r, i) { return [key(r), i, r]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
       }
