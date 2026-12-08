@@ -2524,7 +2524,7 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     pubP: function (code) { var x = this.pub[code]; return x ? this.fmt(x[0]) : ''; },
     pubW: function (code) { var x = this.pub[code]; return x && x[1] ? this.fmt(x[1]) : ''; },
     // team preview of a campaign that is not public yet: its parts show the campaign price over the list price
-    pvwOff: function () { try { sessionStorage.removeItem('mx_pvw'); } catch (e) {} location.href = '/portal#/'; location.reload(); },
+    pvwOff: function () { try { sessionStorage.removeItem('mx_pvw'); sessionStorage.removeItem('mx_pvk'); } catch (e) {} location.href = '/portal#/'; location.reload(); },
     pvP: function (code) { return this.pvw && this.pvw.ok && this.pub[code] ? this.pub[code] : null; },
     was: function (code) { var v = this.pvP(code); if (v) return v[1]; var p = this.book && this.book.items[code]; return p && p[4] ? p[4] : null; },
     get listTitle() {
@@ -3010,8 +3010,10 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
       // ?preview=<slug>: the Maxzz team opens a campaign that is not public yet (the server only answers to someone signed in to the admin)
       var pvw = ''; try { pvw = (new URLSearchParams(MX_Q0 || '').get('preview') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 60); } catch (e) {}
       // the preview stays on for this browser tab: the part pages (/parts/...) and the way back keep showing it
-      try { if (pvw) sessionStorage.setItem('mx_pvw', pvw); else pvw = (sessionStorage.getItem('mx_pvw') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 60); } catch (e) {}
-      fetch('/api/portal/campaigns' + (pvw ? '?preview=' + encodeURIComponent(pvw) : ''), pvw ? { credentials: 'same-origin', cache: 'no-store' } : undefined).then(function (r) { return r.json(); }).then(function (d) { if (d && d.campaigns) self.camps = d.campaigns; if (d && d.prices) self.pub = d.prices; if (pvw) self.pvw = d && d.preview ? d.preview : { missing: true }; }).catch(function () {});
+      var pvk = ''; try { pvk = (new URLSearchParams(MX_Q0 || '').get('k') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80); } catch (e) {}
+      try { if (pvw) { sessionStorage.setItem('mx_pvw', pvw); if (pvk) sessionStorage.setItem('mx_pvk', pvk); } else { pvw = (sessionStorage.getItem('mx_pvw') || '').replace(/[^a-z0-9-]/gi, '').slice(0, 60); pvk = (sessionStorage.getItem('mx_pvk') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80); } } catch (e) {}
+      if (pvw && pvk) { try { var mr = document.createElement('meta'); mr.name = 'robots'; mr.content = 'noindex,nofollow'; document.head.appendChild(mr); } catch (e) {} }
+      fetch('/api/portal/campaigns' + (pvw ? '?preview=' + encodeURIComponent(pvw) + (pvk ? '&k=' + encodeURIComponent(pvk) : '') : ''), pvw ? { credentials: 'same-origin', cache: 'no-store' } : undefined).then(function (r) { return r.json(); }).then(function (d) { if (d && d.campaigns) self.camps = d.campaigns; if (d && d.prices) self.pub = d.prices; if (pvw) self.pvw = d && d.preview ? d.preview : { missing: true }; }).catch(function () {});
       fetch('/api/instock').then(function (r) { return r.json(); }).then(function (d) { if (d && d.codes && d.codes.length) { var m = {}; d.codes.forEach(function (c, i) { m[c] = i; }); self.rank = m; } }).catch(function () {});
       fetch('/api/portal/images').then(function (r) { return r.json(); }).then(function (m) { self.imgs = m || {}; }).catch(function () {});
       api('me').then(function (me) {

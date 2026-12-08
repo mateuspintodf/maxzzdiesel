@@ -95,13 +95,17 @@ function publicPriceCats() { const v = String(process.env.PUBLIC_PRICE_CATS || '
 async function campaignPreview(req, out) {
   const slug = String(req.query.preview || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60);
   if (!slug) return null;
-  if (!(await teamMember(req))) return { denied: true };
   const c = (await sdb.select('campaigns', 'select=*&slug=eq.' + encodeURIComponent(slug) + '&limit=1'))[0];
+  // open with the team sign-in, or with the secret share link (?k=) a superadmin turned on for this campaign
+  const k = String(req.query.k || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
+  let shared = false;
+  if (c && c.share_token && k && k.length === String(c.share_token).length) { try { shared = crypto.timingSafeEqual(Buffer.from(k), Buffer.from(String(c.share_token))); } catch (e) {} }
+  if (!shared && !(await teamMember(req))) return { denied: true };
   if (!c) return { missing: true };
   c.items = await sdb.selectAll('campaign_products', 'select=code,value&campaign_id=eq.' + c.id);
   const hid = await hiddenSet(), prod = await cached('portal/products.json', 10 * 60 * 1000), items = (prod && prod.items) || {};
   const pub = { slug: c.slug, name: c.name, badge: c.badge || c.name, description: c.description || '', color: c.color || '#d32a37', banner: c.banner_url || '', starts_at: c.starts_at, ends_at: c.ends_at,
-    pct: c.kind === 'percent' ? Number(c.value) : null, vouchers: !!c.stack_vouchers, all: !!c.show_all, codes: c.items.map((i) => i.code).filter((x) => !hid.has(x)), preview: true, status: c.status };
+    pct: c.kind === 'percent' ? Number(c.value) : null, vouchers: !!c.stack_vouchers, all: !!c.show_all, codes: c.items.map((i) => i.code).filter((x) => !hid.has(x)), preview: true, shared: shared, status: c.status };
   out.campaigns = out.campaigns.filter((x) => x.slug !== c.slug).concat([pub]);
   for (const code of pub.codes) { const p = items[code]; if (!p || !(p.d > 0)) continue; const deal = CAMP.bestFor([c], code, money(p.d)); if (deal) out.prices[code] = [deal.price, money(p.d)]; }
   return { ok: true, hidden: c.items.length - pub.codes.length };

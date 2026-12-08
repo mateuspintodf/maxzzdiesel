@@ -1127,7 +1127,7 @@ A['campaign-status'] = async (req, res) => {
   if (to === 'draft' && c.status === 'approved' && w.role !== 'superadmin') return res.status(403).json({ error: 'Only a superadmin can take an approved campaign back to draft.' });
   if (to === c.status) return res.json({ ok: true, status: c.status, active: c.active });
   const now = new Date().toISOString();
-  const rec = to === 'approved' ? { status: 'approved', active: true, approved_by: w.email, approved_at: now, review_note: null }
+  const rec = to === 'approved' ? { status: 'approved', active: true, approved_by: w.email, approved_at: now, review_note: null, share_token: null }
     : to === 'review' ? { status: 'review', active: false, submitted_by: w.email, submitted_at: now, review_note: note || null }
     : { status: 'draft', active: false, review_note: note || null };
   await db.update('campaigns', 'id=eq.' + id, Object.assign(rec, { updated_at: now }));
@@ -1135,6 +1135,20 @@ A['campaign-status'] = async (req, res) => {
   await PS.audit(w.email, 'campaign.' + (to === 'approved' ? 'approve' : to === 'review' ? 'submit' : 'to_draft'), 'campaign', id, null, { name: c.name, ...(note ? { note } : {}) });
   await campaignMail(req, to === 'draft' ? 'back' : to, Object.assign({}, c, to === 'review' ? { submitted_by: w.email } : {}), w.email, note);
   return res.json(Object.assign({ ok: true }, rec));
+};
+// superadmin: turn the secret preview link on (new token) or off. Anyone with the link sees the campaign page and its prices, signed in or not.
+A['campaign-share'] = async (req, res) => {
+  if (req.method !== 'POST' || !originOk(req)) return res.status(405).json({ error: 'method' });
+  const w = await who(req, res); if (!w) return;
+  if (w.role !== 'superadmin') return res.status(403).json({ error: 'Only a superadmin can share a campaign preview.' });
+  const b = readBody(req), id = clean(b.id, 60);
+  const c = (await db.select('campaigns', 'select=id,name,status,slug&id=eq.' + id + '&limit=1'))[0];
+  if (!c) return res.status(404).json({ error: 'campaign' });
+  if (c.status === 'approved' && !b.off) return res.status(409).json({ error: 'This campaign is already approved and public. No preview link needed.' });
+  const token = b.off ? null : crypto.randomBytes(18).toString('base64url');
+  await db.update('campaigns', 'id=eq.' + id, { share_token: token, updated_at: new Date().toISOString() });
+  await PS.audit(w.email, b.off ? 'campaign.share_off' : 'campaign.share_on', 'campaign', id, null, { name: c.name });
+  return res.json({ ok: true, token: token });
 };
 A['campaign-toggle'] = async (req, res) => {
   if (req.method !== 'POST' || !originOk(req)) return res.status(405).json({ error: 'method' });
@@ -2535,7 +2549,7 @@ A.audit = async (req, res) => {
 const SCREENS = ['dash', 'dir', 'pipe', 'segments', 'clients', 'prospects', 'sa', 'crm', 'goals', 'campaigns', 'emails', 'social', 'vouchers', 'loyalty', 'products', 'events', 'bcomp', 'stream', 'terms', 'dta'];
 const API_SCREEN = { 'sales-data': ['sa', 'goals', 'dash'], 'sales-mix': ['sa'], 'sales-commission': ['sa', 'goals'], 'commission-close': ['sa', 'goals'], 'sales-program': ['goals', 'sa', 'dash'], 'sales-program-save': ['goals'],
   crm: ['crm'], 'crm-deal': ['crm', 'dir'], 'proposal-get': ['crm'], 'proposal-search': ['crm'], 'proposal-save': ['crm'], 'proposal-preview': ['crm'], 'crm-save': ['crm'], 'crm-ai': ['crm'], 'crm-contacts': ['crm'], 'contact-save': ['crm'], 'crm-cust': ['crm', 'dir'],
-  vouchers: ['vouchers'], 'voucher-save': ['vouchers'], 'voucher-toggle': ['vouchers'], campaigns: ['campaigns'], campaign: ['campaigns'], 'campaign-save': ['campaigns'], 'campaign-toggle': ['campaigns'], 'campaign-status': ['campaigns'], 'campaign-floors': ['campaigns'], 'campaign-banner': ['campaigns'], 'campaign-sample': ['campaigns'],
+  vouchers: ['vouchers'], 'voucher-save': ['vouchers'], 'voucher-toggle': ['vouchers'], campaigns: ['campaigns'], campaign: ['campaigns'], 'campaign-save': ['campaigns'], 'campaign-toggle': ['campaigns'], 'campaign-status': ['campaigns'], 'campaign-share': ['campaigns'], 'campaign-floors': ['campaigns'], 'campaign-banner': ['campaigns'], 'campaign-sample': ['campaigns'],
   'dta-sales': ['dta'], 'dta-sync': ['dta'], 'dta-student': ['dta'],
   'social-list': ['social'], 'social-save': ['social'], 'social-upload': ['social'], 'social-img': ['social'],
   'mail-list': ['emails'], 'mail-insights': ['emails'], 'mail-layout': ['emails'], 'mail-upload': ['emails'], 'mail-images': ['emails'], 'mail-image-save': ['emails'], 'mail-layout-save': ['emails'], 'mail-exceptions-save': ['emails'], 'mail-get': ['emails'], 'mail-save': ['emails'], 'mail-copy': ['emails'], 'mail-archive': ['emails'], 'mail-preview': ['emails'], 'mail-audience': ['emails'], 'mail-test': ['emails'], 'mail-send': ['emails'], 'mail-cancel': ['emails'], 'mail-continue': ['emails'], 'mail-report': ['emails'], 'mail-tx-save': ['emails'], 'mail-tx-preview': ['emails'], 'mail-seed': ['emails'], 'mail-products': ['emails'],
