@@ -63,7 +63,10 @@ module.exports = async (req, res) => {
       if (s) { const now = new Date().toISOString();
         await db.update('email_sends', 'id=eq.' + id, { clicked_at: s.clicked_at || now, click_count: (s.click_count || 0) + 1, opened_at: s.opened_at || now }).catch(() => {});
         await db.insert('email_clicks', [{ send_id: id, campaign_id: s.campaign_id, url: url.slice(0, 600), code: q.p ? String(q.p).slice(0, 60) : null }]).catch(() => {}); }
-      res.setHeader('Cache-Control', 'no-store'); return res.redirect(302, url);
+      // our own pages get the recipient's signed mark, so the visit after the click is tied to this e-mail (js/attrib.js, js/portal-app.js)
+      let dest = url;
+      if (s) { try { const u = new URL(url); if (/(^|\.)maxzzdiesel\.com$|^maxzzdiesel[a-z0-9-]*\.vercel\.app$/i.test(u.hostname)) { u.searchParams.set('mx_r', E.tok(id)); dest = u.toString(); } } catch (e) { /* keep the address as it was */ } }
+      res.setHeader('Cache-Control', 'no-store'); return res.redirect(302, dest);
     }
     if (q.u) {
       if (q.u === 'preview') return html(res, 200, page('This is a preview', '<p>The unsubscribe link works in the e-mails that are actually sent.</p>'));

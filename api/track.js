@@ -22,6 +22,9 @@ module.exports = async (req, res) => {
     let uid = null, cid = null, who = null;
     const s = await SDB.lookup(req, 'customer').catch(() => null);
     if (s) { const u = (await db.select('users', 'select=id,company_id&email=eq.' + encodeURIComponent(s.email) + '&limit=1'))[0]; if (u) { uid = u.id; cid = u.company_id; } else if (s.email) who = String(s.email).slice(0, 120); }
+    // a visit that came from a marketing e-mail click: the signed mark names the recipient (api/e.js adds it to the link)
+    let sid = null; if (b.r) { try { sid = require('../lib/email-engine').untok(clean(b.r, 80)); } catch (e) { sid = null; } }
+    if (sid && !uid && !who) { const r = (await db.select('email_sends', 'select=email&id=eq.' + sid + '&limit=1').catch(() => []))[0]; if (r && r.email) who = String(r.email).toLowerCase().slice(0, 120); }
     const ua = String(req.headers['user-agent'] || '');
     if (/bot|crawl|spider|headless|preview/i.test(ua)) return res.status(204).end();
     const geo = { country: clean(req.headers['x-vercel-ip-country'], 4) || null, region: clean(dec(req.headers['x-vercel-ip-country-region']), 60) || null, city: clean(dec(req.headers['x-vercel-ip-city']), 80) || null };
@@ -32,7 +35,7 @@ module.exports = async (req, res) => {
       qty: Number.isFinite(+e.qty) ? Math.min(99999, Math.max(0, Math.floor(+e.qty))) : null,
       value: Number.isFinite(+e.value) ? Math.round(+e.value * 100) / 100 : null,
       query: clean(e.query, 120) || null, props: e.props && typeof e.props === 'object' ? JSON.parse(JSON.stringify(e.props).slice(0, 800)) : {},
-      utm: utm && Object.keys(utm).length ? utm : null, referrer: clean(b.referrer, 120) || null, device: device(ua), ...geo, who,
+      utm: utm && Object.keys(utm).length ? utm : null, referrer: clean(b.referrer, 120) || null, device: device(ua), ...geo, who, send_id: sid,
     }));
     if (rows.length) await db.insert('events', rows);
     // signed in now: the same browser's earlier anonymous events belong to this person too

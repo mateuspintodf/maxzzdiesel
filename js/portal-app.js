@@ -38,7 +38,11 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
           if (L && Date.now() - (L.t || 0) < 30 * 864e5) { ['source', 'medium', 'campaign', 'term', 'content', 'gclid', 'fbclid', 'msclkid', 'ttclid'].forEach(function (k) { if (L[k]) u[k] = String(L[k]).slice(0, 100); }); if (!vis.ref && L.ref) vis.ref = L.ref; if (L.landing && Object.keys(u).length) u.landing = String(L.landing).slice(0, 120); } }
         else u.landing = location.pathname.slice(0, 120);
         vis.src = Object.keys(u).length ? u : 'none'; put('mx-vis', JSON.stringify(vis), sessionStorage); }
-      ids = { visitor: v, session: vis.id, referrer: vis.ref && vis.ref !== location.host ? vis.ref : '', utm: vis.src && vis.src !== 'none' ? vis.src : null };
+      // the recipient's signed mark from an e-mail click (api/e.js); attrib.js may have stored it already on the site
+      var mr = ''; try { mr = (new URLSearchParams(MX_Q0 || '').get('mx_r') || '').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 80); } catch (e) {}
+      if (mr) put('mx-r', JSON.stringify({ r: mr, t: now }));
+      var mx = null; try { mx = JSON.parse(get('mx-r') || 'null'); } catch (e) {}
+      ids = { visitor: v, session: vis.id, referrer: vis.ref && vis.ref !== location.host ? vis.ref : '', utm: vis.src && vis.src !== 'none' ? vis.src : null, r: mx && now - mx.t < 30 * 864e5 ? mx.r : undefined };
       return ids;
     }
     function flush() {
