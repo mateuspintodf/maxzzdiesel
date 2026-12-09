@@ -16,6 +16,10 @@
     '.ml-chip{transition:background .18s,border-color .18s,color .18s,transform .18s cubic-bezier(.3,1.4,.5,1)}.ml-chip:active{transform:scale(.95)}.ml-sum{transition:background .25s}' +
     '.ml-chips{display:flex;flex-wrap:wrap;gap:6px}.ml-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9ced3;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff;user-select:none}.ml-chip.on{background:#1d2126;border-color:#1d2126;color:#fff}.ml-chip small{opacity:.7}' +
     '.ml-res{border:1px solid #e3e6e9;border-radius:12px;margin:6px 0 0;max-height:220px;overflow:auto}.ml-res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef0f2;background:#fff;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}.ml-res button:hover{background:#f7f8f9}.ml-res button b{font-family:ui-monospace,Menlo,monospace}' +
+    '.ml-rp.on td{background:var(--soft,#f4f5f6)}.ml-cv{display:inline-block;width:14px;color:#8a9097;font-size:11px}.ml-det td{background:#fafbfb;padding:6px 16px 16px 30px}' +
+    '.ml-pc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}.ml-pc span{background:#fff;border:1px solid #e3e6e9;border-radius:999px;padding:3px 10px;font-size:12px;color:#3a4048}' +
+    '.ml-pd{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a9097;margin:12px 0 4px}.ml-pi{display:flex;gap:14px;padding:5px 0;border-left:2px solid #e3e6e9;padding-left:12px;font-size:13px}' +
+    '.ml-pi .t{flex:none;width:92px;color:#5f656c;font-variant-numeric:tabular-nums}.ml-pi .h small{display:block;color:#8a9097;font-size:11.5px}.ml-pi.bot{opacity:.5}.ml-pi.key{border-left-color:#d32a37}' +
     '.ml-note{font-size:12.5px;color:#5f656c;line-height:1.5;margin:6px 0 0}.ml-warn{background:#fff4e5;border:1px solid #f3d3a4;color:#7a3d00;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin:0 0 12px}.ml-good{background:#eaf6ee;border:1px solid #b9e0c6;color:#136c33;border-radius:12px;padding:10px 12px;font-size:13px;margin:0 0 12px}' +
     '.ml-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:6px 16px 18px}.ml-pick button{text-align:left;border:1px solid #e3e6e9;border-radius:16px;background:#fff;padding:16px;cursor:pointer;font:inherit}.ml-pick button:hover{border-color:#1d2126}.ml-pick b{display:block;font-size:15px;margin:0 0 4px}.ml-pick small{color:#5f656c;font-size:12.5px;line-height:1.4;display:block}' +
     '.ml-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ml-row .sp{flex:1}.ml-st{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#eef0f2;color:#5f656c}.ml-st.sent{background:#eaf6ee;color:#136c33}.ml-st.sending,.ml-st.scheduled{background:#fff4e5;color:#9a4b00}.ml-st.failed,.ml-st.bounced,.ml-st.complained,.ml-st.cancelled{background:#fdecee;color:#b71f2b}.ml-st.held{background:#eef0f2;color:#5f656c}';
@@ -239,18 +243,68 @@
     var R = M().rep; if (R.loading) return A.ld();
     var s = R.stats, c = R.campaign, base = s.reached || 0;
     var h = '<div class="ml-row" style="margin:0 0 14px"><button class="btn ghost sm" data-ml="back">← All e-mails</button><b>' + esc(c.name) + '</b><span class="ml-st ' + c.status + '">' + c.status + '</span><span class="sp"></span>' + (c.status === 'sending' ? '<button class="btn sm" data-ml="cont"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Sending' : 'Keep sending') + '</button><button class="btn ghost sm" data-ml="cancel" data-id="' + c.id + '">Cancel the rest</button>' : '') + '<button class="btn ghost sm" data-ml="rep-refresh">Refresh</button></div>';
-    h += '<div class="kpis">' + A.tile('Sent', n0(base), n0(s.total) + ' on the list' + (s.queued ? ', ' + n0(s.queued) + ' still to go' : ''), '', 'dark') + A.tile('Opened', n0(s.opened), pct(s.opened, base) + ' of sent') + A.tile('Clicked', n0(s.clicked), pct(s.clicked, base) + ' of sent', '', s.clicked ? 'acc' : '') + A.tile('Unsubscribed', n0(s.unsubscribed), pct(s.unsubscribed, base)) + '</div>';
+    h += '<div class="kpis">' + A.tile('Sent', n0(base), n0(s.total) + ' on the list' + (s.queued ? ', ' + n0(s.queued) + ' still to go' : ''), '', 'dark') + A.tile('Opened', n0(s.opened), pct(s.opened, base) + ' of sent') + A.tile('Clicked', n0(s.humanClicked != null ? s.humanClicked : s.clicked), pct(s.humanClicked != null ? s.humanClicked : s.clicked, base) + ' of sent' + (s.humanClicked != null && s.clicked > s.humanClicked ? ', ' + n0(s.clicked - s.humanClicked) + ' only robots' : ''), '', s.clicked ? 'acc' : '') + A.tile('Unsubscribed', n0(s.unsubscribed), pct(s.unsubscribed, base)) + '</div>';
     h += '<div class="kpis">' + A.tile('Delivered', n0(s.delivered), s.delivered ? pct(s.delivered, base) + ' of sent' : 'press Refresh a few minutes after sending') + A.tile('Bounced', n0(s.bounced), 'address does not exist') + A.tile('Spam reports', n0(s.complained), '') + A.tile('Not sent', n0(s.held + s.failed), n0(s.held) + ' held, ' + n0(s.failed) + ' failed') + '</div>';
-    h += '<p class="ml-note" style="margin:0 0 14px">Opens are only a hint: Apple Mail opens everything by itself and other programs hide it. Clicks are the number to trust.</p>';
+    h += '<p class="ml-note" style="margin:0 0 14px">Opens are only a hint: Apple Mail opens everything by itself and other programs hide it. Clicks are the number to trust, without the robots: company mail filters (Microsoft, Mimecast and others) open every link seconds after the e-mail arrives, and those clicks are left out of the counts.</p>';
     if (R.sales) { var SL = R.sales, m$ = function (n) { return '$' + n0(n); }; h += '<section class="card flush"><div class="fbar"><h2>Orders after this e-mail</h2></div>' + A.tbl([A.h0('Who'), A.hr('Customers'), A.hr('Orders in 7 days'), A.hr('Revenue in 7 days'), A.hr('Orders in 30 days'), A.hr('Revenue in 30 days')], [['Customers who clicked', SL.clickers, SL.click7, SL.click30], ['All customers who received', SL.customers, SL.all7, SL.all30]].map(function (x) { return '<tr><td><b>' + x[0] + '</b></td><td class="r">' + n0(x[1]) + '</td><td class="r">' + n0(x[2].orders) + '</td><td class="r">' + m$(x[2].revenue) + '</td><td class="r">' + n0(x[3].orders) + '</td><td class="r">' + m$(x[3].revenue) + '</td></tr>'; })) + '<p class="ml-note" style="padding:0 16px 14px">Invoiced orders in Unleashed since ' + esc(SL.since) + ', from the customers matched by e-mail. It shows what happened after the e-mail, not that the e-mail caused it.</p></section>'; }
-    if (R.links.length) h += '<section class="card flush"><div class="fbar"><h2>What was clicked</h2></div>' + A.tbl([A.h0('Link or part'), A.hr('People'), A.hr('Clicks')], R.links.map(function (l) { return '<tr><td>' + (l.code ? '<b class="mono">' + esc(l.code) + '</b>' : esc(l.key.replace(/^https?:\/\/(www\.)?/, '').slice(0, 90))) + '</td><td class="r">' + n0(l.people) + '</td><td class="r">' + n0(l.clicks) + '</td></tr>'; })) + '</section>';
+    if (R.links.length) h += '<section class="card flush"><div class="fbar"><h2>What was clicked</h2></div>' + A.tbl([A.h0('Link or part'), A.hr('People'), A.hr('Clicks'), A.hr('Robot clicks')], R.links.map(function (l) { var hp = l.hpeople != null ? l.hpeople : l.people, hc = l.hclicks != null ? l.hclicks : l.clicks; return '<tr><td>' + (l.code ? '<b class="mono">' + esc(l.code) + '</b>' : esc(l.key.replace(/^https?:\/\/(www\.)?/, '').slice(0, 90))) + '</td><td class="r">' + (hp ? n0(hp) : '-') + '</td><td class="r">' + (hc ? n0(hc) : '-') + '</td><td class="r mut">' + (l.clicks - hc ? n0(l.clicks - hc) : '-') + '</td></tr>'; })) + '</section>';
     var q = String(R.q || '').toLowerCase(), rows = R.sends.filter(function (x) { return !q || (x.email + ' ' + (x.name || '') + ' ' + (x.company || '') + ' ' + x.status).toLowerCase().indexOf(q) >= 0; });
-    rows.forEach(function (x) { x.op = x.opened_at ? 1 : 0; x.cl = x.click_count || 0; }); S.mlrs = S.mlrs || { k: 'cl', d: -1 }; rows = A.sortRows(rows, 'mlrs');
+    rows.forEach(function (x) { x.op = x.opened_at ? 1 : 0; x.cl = x.hc != null ? x.hc : (x.click_count || 0); }); S.mlrs = S.mlrs || { k: 'cl', d: -1 }; rows = A.sortRows(rows, 'mlrs');
     h += '<section class="card flush"><div class="fbar"><h2>Recipients <span class="cnt">' + n0(rows.length) + '</span></h2><span class="sp"></span><label class="srch">' + ic('search', 16) + '<input type="search" data-mf="r.q" data-redraw="1" value="' + esc(R.q || '') + '" placeholder="E-mail, company or status"></label></div>' +
-      A.tbl([A.th('email', 'Person', 'mlrs'), A.th('company', 'Company', 'mlrs'), A.th('status', 'Status', 'mlrs'), A.th('op', 'Opened', 'mlrs', 1), A.th('cl', 'Clicks', 'mlrs', 1)], rows.slice(0, 300).map(function (x) { return '<tr><td><b>' + esc(x.email) + '</b><small>' + esc(x.name || '') + '</small></td><td>' + esc(x.company || '') + '</td><td><span class="ml-st ' + x.status + '">' + x.status + '</span>' + (x.unsubscribed_at ? ' <span class="ml-st cancelled">unsubscribed</span>' : '') + (x.error && x.status !== 'sent' ? '<small>' + esc(x.error) + '</small>' : '') + '</td><td class="r">' + (x.opened_at ? 'Yes' : '-') + '</td><td class="r">' + (x.click_count || '-') + '</td></tr>'; })) +
+      A.tbl([A.th('email', 'Person', 'mlrs'), A.th('company', 'Company', 'mlrs'), A.th('status', 'Status', 'mlrs'), A.th('op', 'Opened', 'mlrs', 1), A.th('cl', 'Clicks', 'mlrs', 1)], rows.slice(0, 300).map(function (x) { var on = R.open === x.k; return '<tr data-ml="rp" data-k="' + esc(x.k || '') + '" class="ml-rp' + (on ? ' on' : '') + '" style="cursor:pointer"><td><span class="ml-cv">' + (on ? '▾' : '▸') + '</span><b>' + esc(x.email) + '</b><small>' + esc(x.name || '') + '</small></td><td>' + esc(x.company || '') + '</td><td><span class="ml-st ' + x.status + '">' + x.status + '</span>' + (x.unsubscribed_at ? ' <span class="ml-st cancelled">unsubscribed</span>' : '') + (x.error && x.status !== 'sent' ? '<small>' + esc(x.error) + '</small>' : '') + '</td><td class="r">' + (x.opened_at ? 'Yes' : '-') + '</td><td class="r">' + (x.cl || '-') + (x.bc ? '<small>+' + n0(x.bc) + ' robot</small>' : '') + '</td></tr>' + (on ? '<tr class="ml-det"><td colspan="5">' + viewPerson(R.det && R.det[x.k]) + '</td></tr>' : ''); })) +
       (rows.length > 300 ? '<p class="ml-note" style="padding:0 16px 14px">First 300 of ' + n0(rows.length) + '. Use the search to find one person.</p>' : '') + '</section>';
     return h;
   }
+
+  // one recipient's trail, newest day first is confusing: it reads top to bottom, in Eastern time
+  var TF = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', second: '2-digit' }), DF = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  function tm(d) { try { return TF.format(new Date(d)); } catch (e) { return ''; } }
+  function dy(d) { try { return DF.format(new Date(d)); } catch (e) { return ''; } }
+  function evLabel(e) {
+    var c = e.code ? '<b class="mono">' + esc(e.code) + '</b>' : '';
+    switch (e.type) {
+      case 'campaign_click': return 'Arrived on ' + esc(e.path && e.path !== '/' ? e.path : 'the site') + ' from the e-mail';
+      case 'page': return 'Viewed ' + esc(e.path || 'a page');
+      case 'product': return 'Viewed the part ' + c;
+      case 'search': return 'Searched “' + esc(e.query || '') + '”';
+      case 'search_empty': return 'Searched “' + esc(e.query || '') + '” and found nothing';
+      case 'cart_add': return (e.list === 'quote' ? 'Added ' + c + ' to the quote list' : 'Added ' + c + ' to the cart') + (e.qty ? ' (' + n0(e.qty) + ')' : '');
+      case 'cart_remove': case 'quote_remove': return 'Removed ' + (c || 'a part') + ' from the list';
+      case 'qty_change': return 'Changed the quantity of ' + (c || 'a part') + (e.qty ? ' to ' + n0(e.qty) : '');
+      case 'cart_view': return 'Opened the cart';
+      case 'checkout': return 'Started the checkout';
+      case 'quote_abandon': return 'Left the site with ' + (e.items ? n0(e.items) + ' ' : '') + 'parts in the list, without sending';
+      case 'quote': return '<b>Sent a quote request</b>';
+      case 'order': return '<b>Placed an order</b>';
+      case 'login': return 'Signed in to the portal';
+      default: return esc(e.type) + (c ? ' ' + c : '');
+    }
+  }
+  function viewPerson(D) {
+    if (!D) return '<p class="ml-note" style="margin:8px 0">Loading…</p>';
+    if (D.error) return '<p class="ml-note" style="margin:8px 0">' + esc(D.error) + '</p>';
+    var S0 = D.send, it = [];
+    if (S0.sent_at) it.push({ at: S0.sent_at, h: 'E-mail sent' });
+    if (S0.delivered_at) it.push({ at: S0.delivered_at, h: 'Delivered' });
+    if (S0.opened_at) it.push({ at: S0.opened_at, h: 'Opened' + (S0.open_count > 1 ? ' (' + n0(S0.open_count) + ' times in total)' : '') });
+    D.clicks.forEach(function (k) { it.push({ at: k.at, bot: k.bot, h: 'Clicked ' + (k.code ? 'the part <b class="mono">' + esc(k.code) + '</b>' : esc(k.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 80))) }); });
+    D.events.forEach(function (e) { if (e.type === 'campaign_click' && D.clicks.length) return; it.push({ at: e.at, bot: e.bot, h: evLabel(e), sub: [e.device, e.place, e.via === 'account' ? 'signed in' : ''].filter(Boolean).join(' · ') }); });
+    (D.quotes || []).forEach(function (q) { it.push({ at: q.created_at, h: '<b>Quote ' + esc(q.number || '') + '</b> ' + esc(q.status || '') + (q.unleashed_number ? ' · Unleashed ' + esc(q.unleashed_number) : ''), key: 1 }); });
+    (D.proposals || []).forEach(function (q) { it.push({ at: q.created_at, h: '<b>Proposal ' + esc(q.number || '') + '</b> ' + esc(q.status || ''), key: 1 }); });
+    (D.orders || []).forEach(function (o) { it.push({ at: o.date + 'T12:00:00Z', day: 1, h: '<b>Order ' + esc(o.number) + ' in Unleashed</b> · $' + n0(o.total), key: 1 }); });
+    if (S0.unsubscribed_at) it.push({ at: S0.unsubscribed_at, h: 'Unsubscribed' });
+    it.sort(function (a, z) { return Date.parse(a.at) - Date.parse(z.at); });
+    var hum = it.filter(function (x) { return !x.bot; }), nb = it.length - hum.length, bots = M().rep.showBots;
+    var chips = [S0.opened_at ? 'Opened' : 'Not opened', n0(D.clicks.filter(function (k) { return !k.bot; }).length) + ' real clicks', D.events.filter(function (e) { return !e.bot && (e.type === 'product' || e.type === 'page'); }).length + ' pages seen', D.events.filter(function (e) { return !e.bot && e.type === 'cart_add'; }).length + ' added to a list', (D.quotes || []).length + (D.proposals || []).length + ' quotes', (D.orders || []).length + ' orders in 30 days'];
+    var h = '<div class="ml-pt"><div class="ml-pc">' + chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + (nb ? '<button class="btn ghost sm" data-ml="rp-bots">' + (bots ? 'Hide' : 'Show') + ' ' + n0(nb) + ' robot steps</button>' : '') + '</div>';
+    var last = '', list = bots ? it : hum;
+    if (!list.length) h += '<p class="ml-note" style="margin:8px 0">' + (nb ? 'Only robots touched this e-mail: a company mail filter opened the links seconds after it arrived. No sign of the person yet.' : 'Nothing after the e-mail yet.') + '</p>';
+    list.forEach(function (x) { var d = dy(x.at); if (d !== last) { h += '<div class="ml-pd">' + esc(d) + '</div>'; last = d; } h += '<div class="ml-pi' + (x.bot ? ' bot' : '') + (x.key ? ' key' : '') + '"><span class="t">' + (x.day ? '' : esc(tm(x.at))) + '</span><span class="h">' + x.h + (x.bot ? ' <span class="ml-st">robot</span>' : '') + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span></div>'; });
+    if (!D.tracked && D.clicks.length) h += '<p class="ml-note" style="margin:10px 0 0">Pages, parts seen and lists are tied to the person from this campaign on, and before that only when they were signed in to the portal.</p>';
+    return h + '</div>';
+  }
+  function openPerson(k) { var R = M().rep; if (!k) return; if (R.open === k) { R.open = null; return A.draw(); } R.open = k; R.det = R.det || {}; A.draw(); if (R.det[k]) return;
+    A.api('mail-person', null, '&k=' + encodeURIComponent(k)).then(function (r) { var R2 = M().rep; if (!R2) return; R2.det = R2.det || {}; R2.det[k] = r._status === 200 ? r : { error: r.error || 'Could not load this person.' }; A.draw(); }); }
 
   function viewTx() { var T = M().tx, t = T.t;
     var left = '<section class="card"><div class="ml-row" style="margin:0 0 14px"><button class="btn ghost sm" data-ml="back">← All e-mails</button><b>' + esc(t.name) + '</b><span class="sp"></span>' + (t.saved ? '<button class="btn ghost sm" data-ml="tx-reset">Restore the built-in text</button>' : '') + '<button class="btn sm" data-ml="tx-save"' + (T.saving ? ' disabled' : '') + '>Save</button></div>' +
@@ -341,6 +395,8 @@
     if (act === 'arch') { if (!confirm('Archive this e-mail? It leaves the lists; the results are kept.')) return; return A.api('mail-archive', { id: id }).then(function (r) { if (r._status === 200) load(); else A.toast(r.error || 'Could not archive.'); }); }
     if (act === 'cancel') { if (!confirm('Cancel this sending? People who already received it are not affected.')) return; return A.api('mail-cancel', { id: id }).then(function (r) { if (r._status === 200) { A.toast('Cancelled.', true); if (m.rep) loadRep(); load(); } else A.toast(r.error || 'Could not cancel.'); }); }
     if (act === 'back') { if (E && E.dirty && !E.lock && !confirm('Leave without saving the changes?')) return; if (m.rep && m.insBack) return go('back', function () { m.rep = null; m.insBack = false; A.draw(); }); return go('back', function () { m.ed = null; m.rep = null; m.tx = null; m.lay = null; m.ins = null; if (!m.list) load(); A.draw(); }); }
+    if (act === 'rp') return openPerson(t.dataset.k);
+    if (act === 'rp-bots') { m.rep.showBots = !m.rep.showBots; return A.draw(); }
     if (act === 'rep-refresh') { m.rep.busy2 = true; A.toast('Checking the delivery of the last e-mails…', true); return loadRep(true); }
     if (act === 'cont') { m.rep.busy = true; A.draw(); return A.api('mail-continue', { id: m.rep.id }).then(function () { loadRep(); }); }
     if (act === 'set' && m.lay) { setPath(t.dataset.p, t.dataset.v); A.draw(); return layPrev(0); }
