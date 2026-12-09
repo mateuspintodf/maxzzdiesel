@@ -16,6 +16,7 @@
     '.ml-chip{transition:background .18s,border-color .18s,color .18s,transform .18s cubic-bezier(.3,1.4,.5,1)}.ml-chip:active{transform:scale(.95)}.ml-sum{transition:background .25s}' +
     '.ml-chips{display:flex;flex-wrap:wrap;gap:6px}.ml-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9ced3;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff;user-select:none}.ml-chip.on{background:#1d2126;border-color:#1d2126;color:#fff}.ml-chip small{opacity:.7}' +
     '.ml-res{border:1px solid #e3e6e9;border-radius:12px;margin:6px 0 0;max-height:220px;overflow:auto}.ml-res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef0f2;background:#fff;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}.ml-res button:hover{background:#f7f8f9}.ml-res button b{font-family:ui-monospace,Menlo,monospace}' +
+    '.ml-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 16px}' +
     '.ml-rp.on td{background:var(--soft,#f4f5f6)}.ml-cv{display:inline-block;width:14px;color:#8a9097;font-size:11px}.ml-det td{background:#fafbfb;padding:6px 16px 16px 30px}' +
     '.ml-pc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}.ml-pc span{background:#fff;border:1px solid #e3e6e9;border-radius:999px;padding:3px 10px;font-size:12px;color:#3a4048}' +
     '.ml-pd{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a9097;margin:12px 0 4px}.ml-pi{display:flex;gap:14px;padding:5px 0;border-left:2px solid #e3e6e9;padding-left:12px;font-size:13px}' +
@@ -66,9 +67,43 @@
     return '<label class="ml-f"><span>' + label + '</span>' + (o.area ? '<textarea' + at + (o.mono ? ' class="mono"' : '') + ' rows="' + (o.rows || 4) + '">' + esc(val || '') + '</textarea>' : o.sel ? '<select' + at + '>' + o.sel.map(function (x) { return A.opt(x[0], x[1], val); }).join('') + '</select>' : '<input type="' + (o.type || 'text') + '"' + at + ' value="' + esc(val == null ? '' : val) + '">') + (o.note ? '<small class="ml-note">' + o.note + '</small>' : '') + '</label>'; }
   function seg(path, val, opts) { return '<div class="ml-seg">' + opts.map(function (x) { return '<button type="button" data-ml="set" data-p="' + path + '" data-v="' + x[0] + '" class="' + (val === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
 
+  // ------------------------------------------------------------------ follow-ups
+  function loadFu() { var m = M(); m.fu = m.fu || {}; m.fu.loading = true; A.api('mail-fu-list').then(function (r) { var F = M().fu; if (r._status !== 200) { F.loading = false; F.error = r.error || 'Could not load the follow-ups.'; return A.draw(); } Object.assign(F, r, { loading: false, error: null }); A.draw(); }); }
+  var FU_NEW = { name: '', rule: 'viewed_no_quote', source_id: '', wait_days: 3, template_id: '', max_parts: 6 };
+  function viewFu() {
+    var m = M(), F = m.fu; if (!F || (F.loading && !F.rules)) { if (!F) setTimeout(loadFu, 0); return '<div style="padding:20px">' + A.ld() + '</div>'; }
+    if (F.error) return '<p class="ml-note" style="padding:0 20px 16px">' + esc(F.error) + '</p>';
+    var tn = {}, cn = {}, rn = {}; (F.templates || []).forEach(function (t) { tn[t.id] = t.name || t.subject || 'Template'; }); (F.campaigns || []).forEach(function (c) { cn[c.id] = c.name; }); (F.rulesInfo || []).forEach(function (r) { rn[r.key] = r.name; });
+    var h = '<p class="ml-note" style="padding:0 20px 6px">A few days after a campaign, a follow-up goes by itself to the people who did something with it and sent no quote. In the template, put <b class="mono">{{viewed}}</b> as the part code of a products block: each person gets the parts they clicked or looked at. Marketing writes the rules; a superadmin switches each one on, and any change switches it off again.</p>';
+    h += '<div class="ml-row" style="padding:6px 20px 12px"><span class="sp"></span><button class="btn ghost sm" data-ml="fu-std">Create the standard follow-up template</button><button class="btn acc sm" data-ml="fu-new">' + ic('plus', 16) + ' New follow-up</button></div>';
+    if (F.form) { var x = F.form;
+      h += '<div class="card" style="margin:0 20px 16px;padding:16px"><div class="ml-grid2">' + f('Name', 'u.name', x.name, { max: 120, ph: 'Parts seen, no quote, after 3 days' }) +
+        f('Who gets it', 'u.rule', x.rule, { sel: (F.rulesInfo || []).map(function (r) { return [r.key, r.name]; }) }) +
+        f('After which campaign', 'u.source_id', x.source_id || '', { sel: [['', 'Every campaign sent from now on']].concat((F.campaigns || []).map(function (c) { return [c.id, c.name + (c.started_at ? ' · ' + fmt(c.started_at) : '')]; })) }) +
+        f('Days to wait after the campaign', 'u.wait_days', x.wait_days, { type: 'number', note: 'Between 1 and 21. People who reached the end of the wait more than 7 days ago are skipped.' }) +
+        f('Template', 'u.template_id', x.template_id || '', { sel: [['', 'Pick a template']].concat((F.templates || []).map(function (t) { return [t.id, (t.name || 'Template') + (t.subject ? ' · ' + t.subject : '')]; })), note: 'Templates are in the Templates tab: open one to change the design.' }) +
+        f('Parts per e-mail, at most', 'u.max_parts', x.max_parts, { type: 'number' }) + '</div>' +
+        '<div class="ml-row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost sm" data-ml="fu-cancel">Cancel</button><button class="btn sm" data-ml="fu-save"' + (F.saving ? ' disabled' : '') + '>Save</button></div></div>'; }
+    var rows = F.rules || [];
+    if (!rows.length && !F.form) h += '<p class="ml-note" style="padding:0 20px 16px">No follow-up yet. Start with the standard template, then create a follow-up that uses it.</p>';
+    if (rows.length) h += A.tbl([A.h0('Follow-up'), A.h0('Who'), A.h0('After'), A.hr('Sent'), A.hr('Opened'), A.hr('Clicked'), A.h0('Status'), A.h0('')], rows.map(function (r) { var st = r.stats || {};
+      return '<tr><td><b>' + esc(r.name) + '</b><small>' + esc(tn[r.template_id] || 'no template') + '</small></td><td>' + esc(rn[r.rule] || r.rule) + '<small>' + n0(r.wait_days) + ' days later, up to ' + n0(r.max_parts) + ' parts</small></td><td>' + esc(r.source_id ? (cn[r.source_id] || 'one campaign') : 'every new campaign') + '</td>' +
+        '<td class="r">' + n0(st.sent || 0) + (st.queued ? '<small>' + n0(st.queued) + ' to go</small>' : '') + '</td><td class="r">' + n0(st.opened || 0) + '</td><td class="r">' + n0(st.clicked || 0) + '</td>' +
+        '<td>' + (r.active ? '<span class="ml-st sent">on</span><small>by ' + esc(String(r.approved_by || '').split('@')[0]) + '</small>' : '<span class="ml-st">off</span>' + (F.canApprove ? '' : '<small>a superadmin switches it on</small>')) + '</td>' +
+        '<td class="nw r"><button class="btn ghost sm" data-ml="fu-pv" data-id="' + r.id + '">Who gets it</button> <button class="btn ghost sm" data-ml="fu-edit" data-id="' + r.id + '">Edit</button>' + (F.canApprove ? ' <button class="btn ' + (r.active ? 'ghost ' : '') + 'sm" data-ml="fu-toggle" data-id="' + r.id + '" data-v="' + (r.active ? '0' : '1') + '">' + (r.active ? 'Switch off' : 'Switch on') + '</button>' : '') + '</td></tr>' +
+        (F.pv && F.pv.id === r.id ? '<tr class="ml-det"><td colspan="8">' + viewFuPv(F.pv) + '</td></tr>' : ''); }));
+    return h;
+  }
+  function viewFuPv(P) {
+    if (P.loading) return '<p class="ml-note" style="margin:8px 0">Looking for the people…</p>';
+    if (P.error) return '<p class="ml-note" style="margin:8px 0">' + esc(P.error) + '</p>';
+    if (!P.people.length) return '<p class="ml-note" style="margin:8px 0">Nobody fits this follow-up right now.</p>';
+    return '<p class="ml-note" style="margin:6px 0 8px">' + n0(P.total) + ' people fit now. "Waiting" means the days have not passed yet; the rest go out at the next run once the follow-up is on.</p>' + A.tbl([A.h0('Person'), A.h0('Campaign'), A.h0('Parts in the e-mail'), A.h0('')], P.people.map(function (p) { return '<tr><td><b>' + esc(p.company || p.email) + '</b><small>' + esc(p.email) + '</small></td><td>' + esc(p.campaign) + '<small>' + esc(fmt(p.sent_at)) + '</small></td><td>' + (p.parts.length ? p.parts.map(function (x) { return '<b class="mono">' + esc(x.code) + '</b>' + (x.t ? '<small>' + esc(x.t.slice(0, 60)) + '</small>' : ''); }).join('') : '<small>none</small>') + '</td><td>' + (p.waiting ? '<span class="ml-st">waiting</span>' : '<span class="ml-st sending">due</span>') + '</td></tr>'; }));
+  }
+
   // ------------------------------------------------------------------ list
   function load() { A.api('mail-list').then(function (r) { if (r._status === 200) { M().list = r; S.tabErr = null; A.draw(); } else { S.tabErr = 'emails'; A.draw(); } }); }
-  var TABS = [['draft', 'Drafts'], ['scheduled', 'Scheduled'], ['sent', 'Sending and sent'], ['tpl', 'Templates'], ['tx', 'Portal e-mails']];
+  var TABS = [['draft', 'Drafts'], ['scheduled', 'Scheduled'], ['sent', 'Sending and sent'], ['tpl', 'Templates'], ['fu', 'Follow-ups'], ['tx', 'Portal e-mails']];
   function inTab(c, t) { return t === 'tpl' ? c.is_template : c.is_template ? false : t === 'draft' ? c.status === 'draft' : t === 'scheduled' ? c.status === 'scheduled' : ['sending', 'sent', 'cancelled'].indexOf(c.status) >= 0; }
   function viewList() {
     var m = M(), L = m.list; if (!L) return A.ld();
@@ -78,8 +113,9 @@
     if (m.pick) return h + viewPick(L);
     var rows = L.campaigns.filter(function (c) { return inTab(c, m.tab); }).map(function (c) { var s = c.stats || {}; c.rec = s.total || 0; c.op = s.opened || 0; c.cl = s.clicked || 0; c.when = c.sent_at || c.scheduled_at || c.updated_at; return c; });
     S.mlso = S.mlso || { k: 'when', d: -1 }; rows = A.sortRows(rows, 'mlso');
-    var cnt = function (t) { return t === 'tx' ? (L.templates || []).length : L.campaigns.filter(function (c) { return inTab(c, t); }).length; };
+    var cnt = function (t) { return t === 'fu' ? (m.fu && m.fu.rules ? m.fu.rules.length : '') : t === 'tx' ? (L.templates || []).length : L.campaigns.filter(function (c) { return inTab(c, t); }).length; };
     h += '<section class="card flush"><div class="fbar"><div class="seg" style="background:var(--soft)">' + TABS.map(function (t) { return '<button data-ml="tab" data-v="' + t[0] + '" class="' + (m.tab === t[0] ? 'on' : '') + '">' + t[1] + ' ' + cnt(t[0]) + '</button>'; }).join('') + '</div><span class="sp"></span><button class="btn ghost sm" data-ml="ins">Results</button><button class="btn ghost sm" data-ml="lay">Header and footer</button><button class="btn acc" data-ml="pick">' + ic('plus', 16) + ' New e-mail</button></div>';
+    if (m.tab === 'fu') return h + viewFu() + '</section>';
     if (m.tab === 'tx') return h + '<p class="ml-note" style="padding:0 20px 6px">These go out by themselves when something happens in the portal. You can change the subject, the title, the button and add a note on top. The details (order lines, links, amounts) are written by the system and cannot be removed.</p>' +
       A.tbl([A.h0('E-mail'), A.h0('Subject'), A.h0('Wording'), A.h0('')], (L.templates || []).map(function (t) { var sv = t.saved; return '<tr data-ml="tx" data-id="' + t.key + '" style="cursor:pointer"><td><b>' + esc(t.name) + '</b></td><td>' + esc((sv && sv.subject) || t.subject) + '</td><td>' + (sv ? '<span class="ml-st sending">changed</span><small>' + esc(String(sv.updated_by || '').split('@')[0]) + ' · ' + esc(fmt(sv.updated_at)) + '</small>' : '<span class="ml-st">built-in</span>') + '</td><td class="r"><button class="btn ghost sm" data-ml="tx" data-id="' + t.key + '">Edit</button></td></tr>'; })) + '</section>';
     var sent = m.tab === 'sent';
@@ -355,6 +391,7 @@
     if (k[0] === 'p') { m.pv[k[1]] = v; return 0; }
     if (k[0] === 'x') { m.tx.f[k[1]] = v; return 3; }
     if (k[0] === 'y') { if (k[1] === 'dev') { m.lay.dev = v; return 0; } var o = m.lay.L; for (var i = 1; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; return 4; }
+    if (k[0] === 'u') { m.fu.form[k[1]] = v; return 0; }
     if (k[0] === 'e') { E[k[1]] = v; return 0; } if (k[0] === 'r') { m.rep[k[1]] = v; return 0; }
     if (k[0] === 'b') { var b = E.c.content.blocks[+k[1]]; if (b) { b[k[2]] = k[2] === 'h' ? parseInt(v, 10) || 20 : v; E.dirty = true; } return 1; } return 0; }
   function keep(sel) { A.draw(); var n = app.querySelector(sel); if (n) { n.focus(); try { var l = n.value.length; n.setSelectionRange(l, l); } catch (x) {} } }
@@ -363,7 +400,7 @@
     if (!d.mf) return; var r = setPath(d.mf, e.target.value); if (d.redraw) return keep('[data-mf="' + d.mf + '"]'); if (r === 1) preview(); if (r === 3) txPrev(); if (r === 4) layPrev(); });
   app.addEventListener('change', function (e) { var d = e.target.dataset || {}; if (S.tab !== 'emails') return;
     if (d.mlchk === 'tpl') { M().ed.c.is_template = e.target.checked; M().ed.dirty = true; return A.draw(); }
-    if (d.mf && e.target.tagName === 'SELECT') { setPath(d.mf, e.target.value); A.draw(); preview(0); } });
+    if (d.mf && e.target.tagName === 'SELECT') { setPath(d.mf, e.target.value); A.draw(); if (d.mf.indexOf('u.') !== 0) preview(0); } });
   function save(then) { var E = M().ed; if (!E || E.lock) return then && then(); E.saving = true; A.draw();
     A.api('mail-save', payload()).then(function (r) { E.saving = false; if (r._status === 200 && r.campaign) { E.c.id = r.campaign.id; E.c.status = r.campaign.status; E.dirty = false; M().list = null; A.draw(); if (then) then(); else A.toast('Saved.', true); } else { A.draw(); A.toast(r.error || 'Could not save.'); } }); }
   app.addEventListener('click', function (e) {
@@ -399,6 +436,16 @@
     if (act === 'cancel') { if (!confirm('Cancel this sending? People who already received it are not affected.')) return; return A.api('mail-cancel', { id: id }).then(function (r) { if (r._status === 200) { A.toast('Cancelled.', true); if (m.rep) loadRep(); load(); } else A.toast(r.error || 'Could not cancel.'); }); }
     if (act === 'back') { if (E && E.dirty && !E.lock && !confirm('Leave without saving the changes?')) return; if (m.rep && m.insBack) return go('back', function () { m.rep = null; m.insBack = false; A.draw(); }); return go('back', function () { m.ed = null; m.rep = null; m.tx = null; m.lay = null; m.ins = null; if (!m.list) load(); A.draw(); }); }
     if (act === 'rp') return openPerson(t.dataset.k);
+    if (act === 'fu-new') { m.fu.form = Object.assign({}, FU_NEW); return A.draw(); }
+    if (act === 'fu-cancel') { m.fu.form = null; return A.draw(); }
+    if (act === 'fu-edit') { var rr = (m.fu.rules || []).filter(function (x) { return x.id === id; })[0]; if (!rr) return; m.fu.form = { id: rr.id, name: rr.name, rule: rr.rule, source_id: rr.source_id || '', wait_days: rr.wait_days, template_id: rr.template_id || '', max_parts: rr.max_parts }; return A.draw(); }
+    if (act === 'fu-save') { var fm = m.fu.form; if (fm.id && (m.fu.rules || []).some(function (x) { return x.id === fm.id && x.active; }) && !confirm('Saving switches this follow-up off until a superadmin switches it on again. Go ahead?')) return; m.fu.saving = true; A.draw();
+      return A.api('mail-fu-save', fm).then(function (r) { m.fu.saving = false; if (r._status === 200) { m.fu.form = null; A.toast('Saved.' + (m.fu.canApprove ? ' Switch it on when it is ready.' : ' A superadmin switches it on.'), true); loadFu(); } else { A.draw(); A.toast(r.error || 'Could not save.'); } }); }
+    if (act === 'fu-toggle') { var on = t.dataset.v === '1'; if (on && !confirm('Switch this follow-up on? From the next run it sends by itself to the people who fit, as shown in "Who gets it".')) return;
+      return A.api('mail-fu-toggle', { id: id, on: on }).then(function (r) { if (r._status === 200) { A.toast(on ? 'Switched on.' : 'Switched off.', true); loadFu(); } else A.toast(r.error || 'Could not change it.'); }); }
+    if (act === 'fu-pv') { if (m.fu.pv && m.fu.pv.id === id) { m.fu.pv = null; return A.draw(); } m.fu.pv = { id: id, loading: true }; A.draw();
+      return A.api('mail-fu-preview', null, '&id=' + id).then(function (r) { if (!m.fu.pv || m.fu.pv.id !== id) return; m.fu.pv = r._status === 200 ? Object.assign({ id: id }, r) : { id: id, error: r.error || 'Could not load.' }; A.draw(); }); }
+    if (act === 'fu-std') return A.api('mail-fu-template', {}).then(function (r) { if (r._status === 200) { m.list = null; load(); A.toast('Template created. It is in the Templates tab: open it to change the design.', true); loadFu(); if (m.fu.form) m.fu.form.template_id = r.campaign.id; } else A.toast(r.error || 'Could not create it.'); });
     if (act === 'rp-bots') { m.rep.showBots = !m.rep.showBots; return A.draw(); }
     if (act === 'rep-refresh') { m.rep.busy2 = true; A.toast('Checking the delivery of the last e-mails…', true); return loadRep(true); }
     if (act === 'cont') { m.rep.busy = true; A.draw(); return A.api('mail-continue', { id: m.rep.id }).then(function () { loadRep(); }); }
