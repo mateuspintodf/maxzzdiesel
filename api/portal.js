@@ -443,7 +443,11 @@ A.quotes = async (req, res) => {
         if (sq && sq.QuoteExpiryDate) q.expires = sq.QuoteExpiryDate;
         q.checked = Date.now(); changed = true;
         if (PS.on()) await PS.updateQuoteStatus(q.id, q.ulStatus || 'Sent').catch((e2) => console.error('quote status save', e2.message));
-      } catch (e) { console.error('quote status', e.message); }
+      } catch (e) {
+        // gone from Unleashed as both order and quote (deleted there): close it here so it is not asked again on every visit
+        if (/\b404\b/.test(e.message)) { q.ulStatus = 'Deleted'; q.history = (q.history || []).concat([{ s: 'Deleted', at: Date.now() }]); q.checked = Date.now(); changed = true; if (PS.on()) await PS.updateQuoteStatus(q.id, 'Deleted').catch(() => {}); }
+        else console.error('quote status', e.message);
+      }
     }))]);
     if (changed && !PS.on()) await writeJson(key, list).catch(() => {});
   }
