@@ -3204,6 +3204,13 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
         }
       });
       window.addEventListener('hashchange', function () { self.readHash(); });
+      // lists load the next 24 parts by themselves when the "Show more" button comes near the screen (the button stays as a fallback)
+      var moreBusy = false, moreCheck = function () {
+        if (moreBusy) return; moreBusy = true;
+        requestAnimationFrame(function () { moreBusy = false; var b = document.querySelector('.px-more'); if (!b || !b.offsetParent) return;
+          if (b.getBoundingClientRect().top < window.innerHeight + 600) self.limit += 24; });
+      };
+      window.addEventListener('scroll', moreCheck, { passive: true }); window.addEventListener('resize', moreCheck);
       window.addEventListener('storage', function (e) { self.syncLists(e); });
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') self.syncLists(); });
       // account menu: close on a click outside it, on Escape and on navigation
