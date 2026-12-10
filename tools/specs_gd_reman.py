@@ -108,19 +108,35 @@ TITLE = {'GD.A4710700387': 'Detroit A4710700387 Reman Fuel Injector for DD13 12.
  'GD.9022706138': 'Volvo 9022706138 Reman Common Rail Injector for D4J / D6J (Bosch 0445120424)'}
 
 CF = 'https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/'
-# studio photos made 10 Dec 2026 from the supplier's own product photos (g2dieselproducts.com), one per injector family
-NEW = {
- 'g2-reman-delphi-f2p-fuel-injector-paccar-mx13': 'hf_20261210_193549_b1125028-9650-4c59-8000-ea75a40851d1.png',
- 'g2-reman-delphi-smart-f2p-fuel-injector-paccar-mx13-2017': 'hf_20261210_193552_47c30fa8-c30d-4d7a-a84f-cab48d4cdbcd.png',
- 'g2-reman-delphi-eui-fuel-injector-volvo-mack-d11-d13': 'hf_20261210_193550_d36480a1-5ed2-4aa7-b808-25af0794566c.png',
- 'g2-reman-delphi-eui-fuel-injector-volvo-construction-equipment': 'hf_20261210_193550_9c124c6f-f10a-4df6-bf90-4b7028275811.png',
- 'g2-reman-bosch-common-rail-injector-volvo-deutz-tcd2013': 'hf_20261210_193725_a59c82e0-7061-4025-90e9-1954a6762e97.png',
- 'g2-reman-bosch-common-rail-injector-volvo-d4j-d6j': 'hf_20261210_193551_e8cfce87-74a8-47b9-af7f-e218601f70dd.png',
+# one studio photo per code (10 Dec 2026): made from the supplier's own product photos (g2dieselproducts.com), or for Detroit from
+# the studio photo of the same Bosch injector; the same injector family is shown at a different angle on each code
+IMG = {
+ "GD.A4710700387": "hf_20261210_194306_03d1cfdd-ff61-4874-ae24-d919c3948b0c.png",
+ "GD.0.445.120.270": "hf_20261210_194303_a339f1ce-1f77-42bf-9174-952219a2f177.png",
+ "GD.A4720700887": "hf_20261210_194308_71549304-cbd6-4820-921b-5fa9160d7974.png",
+ "GD.A4720701187": "hf_20261210_194309_1b41499b-a360-49fc-a0a6-44517b3de34f.png",
+ "GD.1925657": "hf_20261210_194306_14bc1cb0-61e9-4e64-b52b-e3242f8d2120.png",
+ "GD.1993389": "hf_20261210_194304_8ccd6b72-655d-4394-8924-b4b6b1bf567e.png",
+ "GD.20582430": "hf_20261210_194307_4723073e-bf03-4e1e-8e45-793b98bff8e9.png",
+ "GD.21172430": "hf_20261210_194307_f030c34f-cab6-47c9-a72d-40d0d0d2c4eb.png",
+ "GD.21092434": "hf_20261210_194304_effb734b-9167-44d3-82bf-403abba23d24.png",
+ "GD.1480740012": "hf_20261210_194308_de45e233-eabb-4c08-afe9-bfb5a0603e12.png",
+ "GD.22015763": "hf_20261210_194303_3ccb9975-2dba-430a-b554-210a83c88d25.png",
+ "GD.9022782870": "hf_20261210_194305_ed39e668-193e-4309-83dc-1f474096a90b.png",
+ "GD.9022340639": "hf_20261210_194317_b9a0ca06-14ca-4d6c-9074-b90fc9390c25.png",
+ "GD.9022782871": "hf_20261210_194314_45a89b8e-c3c2-4c6d-8e95-5834b9351b21.png",
+ "GD.9020929906": "hf_20261210_194313_0fe5ebf4-3c95-48cc-9a2b-26eb8657d3a5.png",
+ "GD.9022172535": "hf_20261210_194325_25874ad4-406c-424d-bd2e-8ec9f74a3d2d.png",
+ "GD.9022222025": "hf_20261210_194319_f8a63df2-cc91-43b8-9a20-4f387bf2fbfa.png",
+ "GD.9020798683": "hf_20261210_194318_94998360-b707-4ca5-89de-d5b4398e9344.png",
+ "GD.9022706138": "hf_20261210_194319_9edefdec-e5c3-4f6e-be67-9aa40665f779.png",
+ "GD.1825900": "hf_20261210_193549_b1125028-9650-4c59-8000-ea75a40851d1.png",
+ "GD.2047600": "hf_20261210_193552_47c30fa8-c30d-4d7a-a84f-cab48d4cdbcd.png",
+ "GD.20833111": "hf_20261210_193550_d36480a1-5ed2-4aa7-b808-25af0794566c.png",
+ "GD.9022340652": "hf_20261210_193550_9c124c6f-f10a-4df6-bf90-4b7028275811.png",
+ "GD.9020798114": "hf_20261210_193725_a59c82e0-7061-4025-90e9-1954a6762e97.png",
+ "GD.9021773130": "hf_20261210_193551_e8cfce87-74a8-47b9-af7f-e218601f70dd.png"
 }
-FAMILY = {'GD.1825900': 0, 'GD.1925657': 0, 'GD.1993389': 0, 'GD.2047600': 1,
-          'GD.20833111': 2, 'GD.20582430': 2, 'GD.21172430': 2, 'GD.21092434': 2, 'GD.1480740012': 2, 'GD.22015763': 2,
-          'GD.9022340652': 3, 'GD.9022782870': 3, 'GD.9022340639': 3, 'GD.9022782871': 3, 'GD.9020929906': 3, 'GD.9022172535': 3, 'GD.9022222025': 3,
-          'GD.9020798114': 4, 'GD.9020798683': 4, 'GD.9021773130': 5, 'GD.9022706138': 5}
 
 EXACT = {'GD.A4710700387', 'GD.0.445.120.270', 'GD.A4720700887', 'GD.A4720701187', 'GD.1825900', 'GD.2047600', 'GD.20833111', 'GD.20582430',
          'GD.21092434', 'GD.9022340652', 'GD.9020929906', 'GD.9022172535', 'GD.9020798114', 'GD.9020798683', 'GD.9021773130'}
@@ -163,12 +179,12 @@ def main():
     p = ROOT / 'data/specs.json'
     specs = json.load(open(p, encoding='utf-8'))
     photos = json.load(open(ROOT / 'data/photos.json', encoding='utf-8'))
-    slugs = list(NEW)
-    for i, slug in enumerate(slugs):
-        photos[slug] = {'code': [c for c, f in FAMILY.items() if f == i][0], 'url': CF + NEW[slug], 'ext': 'png'}
+    for code in D:
+        slug = re.sub(r'[^a-z0-9]+', '-', TITLE[code].lower()).strip('-')[:80].rstrip('-')
+        photos[slug] = {'code': code, 'url': CF + IMG[code], 'ext': 'png'}
+        D[code] = D[code][:5] + (slug,)
+    for k in [k for k, v in photos.items() if k.startswith('g2-reman-')]: del photos[k]  # the first family photos, replaced by one per code
     json.dump(photos, open(ROOT / 'data/photos.json', 'w', encoding='utf-8'), indent=0)
-    for code, f in FAMILY.items():
-        D[code] = D[code][:5] + (slugs[f],)
     for code, v in D.items():
         specs[code] = sheet(code, v)
         assert v[5] in photos, v[5]
@@ -188,11 +204,11 @@ def main():
     a = s.index('var BENCH = {'); b = s.index('\n  };', a)
     body = s[a:b]
     body = re.sub(r"\n    // G2 reman injector offer \(GD\.\*\).*?(?=\n    //|\Z)", '', body, flags=re.S)
-    lines = '\n    // G2 reman injector offer (GD.*): photo of the same injector or of its family (tools/specs_gd_reman.py)\n' + '\n'.join(
+    lines = '\n    // G2 reman injector offer (GD.*): one studio photo per code (tools/specs_gd_reman.py)\n' + '\n'.join(
         f"    '{c}': '/img/p/{v[5]}.{photos[v[5]]['ext']}'," for c, v in D.items())
     body = body.rstrip() + ('' if body.rstrip().endswith(',') else ',') + lines.rstrip(',')
     js.write_text(s[:a] + body + s[b:], encoding='utf-8')
-    print(len(D), 'sheets;', len(EXACT), 'with the photo of the same injector')
+    print(len(D), 'sheets, one photo each')
 
 
 if __name__ == '__main__':

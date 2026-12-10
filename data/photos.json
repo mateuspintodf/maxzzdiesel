@@ -10874,34 +10874,129 @@
 "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261116_022714_03108e28-f784-437d-b507-a2ed71aad49b.webp",
 "ext": "webp"
 },
-"g2-reman-delphi-f2p-fuel-injector-paccar-mx13": {
+"detroit-a4710700387-reman-fuel-injector-for-dd13-12-8l-bosch-crin-4-2": {
+"code": "GD.A4710700387",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194306_03d1cfdd-ff61-4874-ae24-d919c3948b0c.png",
+"ext": "png"
+},
+"bosch-0445120270-reman-fuel-injector-for-detroit-dd13-12-8l": {
+"code": "GD.0.445.120.270",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194303_a339f1ce-1f77-42bf-9174-952219a2f177.png",
+"ext": "png"
+},
+"detroit-a4720700887-reman-fuel-injector-for-dd15-dd16-bosch-crin-4-2": {
+"code": "GD.A4720700887",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194308_71549304-cbd6-4820-921b-5fa9160d7974.png",
+"ext": "png"
+},
+"detroit-a4720701187-reman-fuel-injector-for-dd15-dd16-bosch-crin-4-2": {
+"code": "GD.A4720701187",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194309_1b41499b-a360-49fc-a0a6-44517b3de34f.png",
+"ext": "png"
+},
+"paccar-1825900-reman-f2p-fuel-injector-for-mx-13-epa10-mx-10": {
 "code": "GD.1825900",
 "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_193549_b1125028-9650-4c59-8000-ea75a40851d1.png",
 "ext": "png"
 },
-"g2-reman-delphi-smart-f2p-fuel-injector-paccar-mx13-2017": {
+"paccar-1925657-reman-smart-f2p-fuel-injector-for-mx-13-epa13-mx-10": {
+"code": "GD.1925657",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194306_14bc1cb0-61e9-4e64-b52b-e3242f8d2120.png",
+"ext": "png"
+},
+"paccar-1993389-reman-smart-f2p-fuel-injector-for-mx-13-2015": {
+"code": "GD.1993389",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194304_8ccd6b72-655d-4394-8924-b4b6b1bf567e.png",
+"ext": "png"
+},
+"paccar-2047600-reman-smart-f2p-fuel-injector-for-mx-13-2017": {
 "code": "GD.2047600",
 "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_193552_47c30fa8-c30d-4d7a-a84f-cab48d4cdbcd.png",
 "ext": "png"
 },
-"g2-reman-delphi-eui-fuel-injector-volvo-mack-d11-d13": {
+"volvo-20833111-reman-e3-3-fuel-injector-for-d11f-mack-mp7": {
 "code": "GD.20833111",
 "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_193550_d36480a1-5ed2-4aa7-b808-25af0794566c.png",
 "ext": "png"
 },
-"g2-reman-delphi-eui-fuel-injector-volvo-construction-equipment": {
+"volvo-20582430-reman-e3-3-fuel-injector-for-d13f-mack-mp8": {
+"code": "GD.20582430",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194307_4723073e-bf03-4e1e-8e45-793b98bff8e9.png",
+"ext": "png"
+},
+"volvo-21172430-reman-e3-5-fuel-injector-for-d11h-mack-mp7": {
+"code": "GD.21172430",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194307_f030c34f-cab6-47c9-a72d-40d0d0d2c4eb.png",
+"ext": "png"
+},
+"volvo-21092434-reman-e3-5-fuel-injector-for-d13h-mack-mp8": {
+"code": "GD.21092434",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194304_effb734b-9167-44d3-82bf-403abba23d24.png",
+"ext": "png"
+},
+"volvo-22012829-reman-fuel-injector-for-d13-12-8l-mack-mp8-delphi-bebe4l16001": {
+"code": "GD.1480740012",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194308_de45e233-eabb-4c08-afe9-bfb5a0603e12.png",
+"ext": "png"
+},
+"volvo-22015763-reman-fuel-injector-for-d11-mack-mp7-delphi-bebe4l09001": {
+"code": "GD.22015763",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194303_3ccb9975-2dba-430a-b554-210a83c88d25.png",
+"ext": "png"
+},
+"volvo-9022340652-reman-fuel-injector-for-d13-construction-equipment": {
 "code": "GD.9022340652",
 "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_193550_9c124c6f-f10a-4df6-bf90-4b7028275811.png",
 "ext": "png"
 },
-"g2-reman-bosch-common-rail-injector-volvo-deutz-tcd2013": {
+"volvo-9022782870-reman-fuel-injector-for-d13-construction-equipment": {
+"code": "GD.9022782870",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194305_ed39e668-193e-4309-83dc-1f474096a90b.png",
+"ext": "png"
+},
+"volvo-9022340639-reman-fuel-injector-for-d13-construction-equipment": {
+"code": "GD.9022340639",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194317_b9a0ca06-14ca-4d6c-9074-b90fc9390c25.png",
+"ext": "png"
+},
+"volvo-9022782871-reman-fuel-injector-for-d16-construction-equipment": {
+"code": "GD.9022782871",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194314_45a89b8e-c3c2-4c6d-8e95-5834b9351b21.png",
+"ext": "png"
+},
+"volvo-9020929906-reman-fuel-injector-for-d16-construction-equipment": {
+"code": "GD.9020929906",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194313_0fe5ebf4-3c95-48cc-9a2b-26eb8657d3a5.png",
+"ext": "png"
+},
+"volvo-9022172535-reman-fuel-injector-for-d12-construction-equipment": {
+"code": "GD.9022172535",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194325_25874ad4-406c-424d-bd2e-8ec9f74a3d2d.png",
+"ext": "png"
+},
+"volvo-9022222025-reman-fuel-injector-for-d11-construction-equipment": {
+"code": "GD.9022222025",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194319_f8a63df2-cc91-43b8-9a20-4f387bf2fbfa.png",
+"ext": "png"
+},
+"volvo-9020798114-reman-common-rail-injector-for-d7e-bosch-0445120066": {
 "code": "GD.9020798114",
 "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_193725_a59c82e0-7061-4025-90e9-1954a6762e97.png",
 "ext": "png"
 },
-"g2-reman-bosch-common-rail-injector-volvo-d4j-d6j": {
+"volvo-9020798683-reman-common-rail-injector-for-deutz-tcd2013-4-8l-bosch-0445120": {
+"code": "GD.9020798683",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194318_94998360-b707-4ca5-89de-d5b4398e9344.png",
+"ext": "png"
+},
+"volvo-9021773130-reman-common-rail-injector-bosch-0445120246": {
 "code": "GD.9021773130",
 "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_193551_e8cfce87-74a8-47b9-af7f-e218601f70dd.png",
+"ext": "png"
+},
+"volvo-9022706138-reman-common-rail-injector-for-d4j-d6j-bosch-0445120424": {
+"code": "GD.9022706138",
+"url": "https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/hf_20261210_194319_9edefdec-e5c3-4f6e-be67-9aa40665f779.png",
 "ext": "png"
 }
 }
