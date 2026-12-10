@@ -107,6 +107,21 @@ TITLE = {'GD.A4710700387': 'Detroit A4710700387 Reman Fuel Injector for DD13 12.
  'GD.9021773130': 'Volvo 9021773130 Reman Common Rail Injector (Bosch 0445120246)',
  'GD.9022706138': 'Volvo 9022706138 Reman Common Rail Injector for D4J / D6J (Bosch 0445120424)'}
 
+CF = 'https://d8j0ntlcm91z4.cloudfront.net/user_3H0oOAtHplz8jxDIim1TQJWBSuO/'
+# studio photos made 10 Dec 2026 from the supplier's own product photos (g2dieselproducts.com), one per injector family
+NEW = {
+ 'g2-reman-delphi-f2p-fuel-injector-paccar-mx13': 'hf_20261210_193549_b1125028-9650-4c59-8000-ea75a40851d1.png',
+ 'g2-reman-delphi-smart-f2p-fuel-injector-paccar-mx13-2017': 'hf_20261210_193552_47c30fa8-c30d-4d7a-a84f-cab48d4cdbcd.png',
+ 'g2-reman-delphi-eui-fuel-injector-volvo-mack-d11-d13': 'hf_20261210_193550_d36480a1-5ed2-4aa7-b808-25af0794566c.png',
+ 'g2-reman-delphi-eui-fuel-injector-volvo-construction-equipment': 'hf_20261210_193550_9c124c6f-f10a-4df6-bf90-4b7028275811.png',
+ 'g2-reman-bosch-common-rail-injector-volvo-deutz-tcd2013': 'hf_20261210_193725_a59c82e0-7061-4025-90e9-1954a6762e97.png',
+ 'g2-reman-bosch-common-rail-injector-volvo-d4j-d6j': 'hf_20261210_193551_e8cfce87-74a8-47b9-af7f-e218601f70dd.png',
+}
+FAMILY = {'GD.1825900': 0, 'GD.1925657': 0, 'GD.1993389': 0, 'GD.2047600': 1,
+          'GD.20833111': 2, 'GD.20582430': 2, 'GD.21172430': 2, 'GD.21092434': 2, 'GD.1480740012': 2, 'GD.22015763': 2,
+          'GD.9022340652': 3, 'GD.9022782870': 3, 'GD.9022340639': 3, 'GD.9022782871': 3, 'GD.9020929906': 3, 'GD.9022172535': 3, 'GD.9022222025': 3,
+          'GD.9020798114': 4, 'GD.9020798683': 4, 'GD.9021773130': 5, 'GD.9022706138': 5}
+
 EXACT = {'GD.A4710700387', 'GD.0.445.120.270', 'GD.A4720700887', 'GD.A4720701187', 'GD.1825900', 'GD.2047600', 'GD.20833111', 'GD.20582430',
          'GD.21092434', 'GD.9022340652', 'GD.9020929906', 'GD.9022172535', 'GD.9020798114', 'GD.9020798683', 'GD.9021773130'}
 
@@ -148,6 +163,12 @@ def main():
     p = ROOT / 'data/specs.json'
     specs = json.load(open(p, encoding='utf-8'))
     photos = json.load(open(ROOT / 'data/photos.json', encoding='utf-8'))
+    slugs = list(NEW)
+    for i, slug in enumerate(slugs):
+        photos[slug] = {'code': [c for c, f in FAMILY.items() if f == i][0], 'url': CF + NEW[slug], 'ext': 'png'}
+    json.dump(photos, open(ROOT / 'data/photos.json', 'w', encoding='utf-8'), indent=0)
+    for code, f in FAMILY.items():
+        D[code] = D[code][:5] + (slugs[f],)
     for code, v in D.items():
         specs[code] = sheet(code, v)
         assert v[5] in photos, v[5]
