@@ -44,7 +44,7 @@ function build(all) {
   const specs = SPECS || (SPECS = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'specs.json'), 'utf8')));
   const bySlug = {}, byPath = {}, byCode = {}, cats = {}, makes = {}, engs = {}, oem = {};
   const clean = (sp) => {
-    if (!sp) return null;
+    if (!sp || sp.portal) return null; // a sheet marked portal-only stays in the B2B portal until it is released to the public site
     sp = Object.assign({}, sp);
     sp.desc = String(sp.desc || '').replace(/<p>\s*Unleashed reference:[^<]*<\/p>/gi, '').replace(/for the Bench \/ shop use/g, 'for bench and shop use');
     sp.faq = String(sp.faq || '').replace(/A:\s*\.\s*/g, 'A: ');

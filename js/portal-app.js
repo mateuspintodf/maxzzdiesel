@@ -2374,7 +2374,33 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     'JV.50.802.001': '/img/p/jv-diesel-50802001-repair-kit-uis-volvo-d12-a-c-for-delphi-inj.webp',
     'JV.50.802.003': '/img/p/jv-diesel-50802003-fuel-injector-eui-volvo-d12d-d13a-fh12.webp',
     'JV.81.801.394': '/img/p/jv-diesel-81801394-repair-kit-eui-cat-c15-c32.webp',
-    'RB.410.61.015': '/img/p/robiel-41061015-diesel-part-external-repair-parts-cat-c13-c15.webp'
+    'RB.410.61.015': '/img/p/robiel-41061015-diesel-part-external-repair-parts-cat-c13-c15.webp',
+    // G2 reman injector offer (GD.*): photo of the same injector or of its family (tools/specs_gd_reman.py)
+    'GD.A4710700387': '/img/p/bosch-0986435642-fuel-injector-detroit-dd13.webp',
+    'GD.0.445.120.270': '/img/p/bosch-0986435598-fuel-injector-dd13-12-8l.webp',
+    'GD.A4720700887': '/img/p/bosch-0986435539-fuel-injector-dd15-dd16-detroit.webp',
+    'GD.A4720701187': '/img/p/bosch-0445120302-fuel-injector-i-dd15-dd16.webp',
+    'GD.1825900': '/img/p/1825900-fuel-injector-paccar-mx13-mx10-2008-2013.webp',
+    'GD.1925657': '/img/p/delphi-ex631145-fuel-injector-f2p-series-fuel-injector-for.webp',
+    'GD.1993389': '/img/p/delphi-ex631145-fuel-injector-f2p-series-fuel-injector-for.webp',
+    'GD.2047600': '/img/p/paccar-2047600-fuel-injector-paccar-mx13-mx10.webp',
+    'GD.20833111': '/img/p/delphi-ex631028-fuel-injector-delphi-volvo-d11f-d13f-d16f-e3-3.webp',
+    'GD.20582430': '/img/p/delphi-ex631029-fuel-injector-volvo-d11f-d13f-d16f-e3-3-eui.webp',
+    'GD.21172430': '/img/p/delphi-ex631079-fuel-injector-volvo-e3-5-10-0-mm.webp',
+    'GD.21092434': '/img/p/volvo-85013611-fuel-injector-volvo-d13h-fuel-injector-2011.webp',
+    'GD.1480740012': '/img/p/delphi-ex631079-fuel-injector-volvo-e3-5-10-0-mm.webp',
+    'GD.22015763': '/img/p/delphi-ex631079-fuel-injector-volvo-e3-5-10-0-mm.webp',
+    'GD.9022340652': '/img/p/volvo-9022340652-fuel-injector-d13-bebe4l07001.webp',
+    'GD.9022782870': '/img/p/volvo-9022340652-fuel-injector-d13-bebe4l07001.webp',
+    'GD.9022340639': '/img/p/volvo-9022340652-fuel-injector-d13-bebe4l07001.webp',
+    'GD.9022782871': '/img/p/volvo-9022340652-fuel-injector-d13-bebe4l07001.webp',
+    'GD.9020929906': '/img/p/volvo-9020929906-fuel-injector-volvo-d16-eui-fuel-injector.webp',
+    'GD.9022172535': '/img/p/delphi-bebe4d3401-fuel-injector-eui-volvo-oe-reference-number.webp',
+    'GD.9022222025': '/img/p/volvo-9022340652-fuel-injector-d13-bebe4l07001.webp',
+    'GD.9020798114': '/img/p/bosch-0445120066-fuel-injector-deutz-volvo.webp',
+    'GD.9020798683': '/img/p/bosch-0445120067-fuel-injector-deutz-renault-mwm-khd-volvo.webp',
+    'GD.9021773130': '/img/p/bosch-0445120246-fuel-injector-deutz-tcd6-1l6.webp',
+    'GD.9022706138': '/img/p/bosch-0445120246-fuel-injector-deutz-tcd6-1l6.webp'
   };
   // search index per row: normalized code (with and without the 2-letter brand prefix) + normalized cross refs
   var SIX = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
