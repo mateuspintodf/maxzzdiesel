@@ -2678,6 +2678,12 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     get curCamp() { var a = this.arg; return (this.camps || []).filter(function (c) { return c.slug === a; })[0] || null; },
     // campaign background: the uploaded banner (darkened on the left so the text reads) or the campaign color
     campBg: function (c) { var u = c && c.banner; if (!u || !/^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//.test(u)) return { background: c.color }; return { background: 'linear-gradient(90deg, rgba(10,12,14,.78) 0%, rgba(10,12,14,.5) 42%, rgba(10,12,14,.05) 72%), url("' + u.replace(/["\\]/g, '') + '") center / cover no-repeat, ' + c.color }; },
+    // the line on a part page: how much this part is off, and until when
+    campLine: function (code) { var c = this.campOf[code]; if (!c) return ''; var x = this.pub[code], off = '';
+      if (x && x[1] > 0 && x[0] < x[1]) off = Math.round((1 - x[0] / x[1]) * 100) + '% off this part';
+      else if (this.was && this.was(code) && this.price(code) != null) off = Math.round((1 - this.price(code) / this.was(code)) * 100) + '% off this part';
+      else if (c.pct) off = (c.upto ? 'Up to ' : '') + c.pct + '% off';
+      var e = this.campEnds(c); return [off, e ? e.toLowerCase().replace(/^ends/, 'ends') : ''].filter(Boolean).join(', '); },
     campEnds: function (c) { if (!c || !c.ends_at) return ''; var d = Math.ceil((Date.parse(c.ends_at) - Date.now()) / 864e5); return d <= 1 ? 'Ends today' : 'Ends in ' + d + ' days'; },
     pubP: function (code) { var x = this.pub[code]; return x ? this.fmt(x[0]) : ''; },
     pubW: function (code) { var x = this.pub[code]; return x && x[1] ? this.fmt(x[1]) : ''; },

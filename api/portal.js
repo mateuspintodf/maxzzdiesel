@@ -134,8 +134,11 @@ A.campaigns = async (req, res) => {
       const hid = await hiddenSet(), prod = await cached('portal/products.json', 10 * 60 * 1000), items = (prod && prod.items) || {}, camps = await CAMP.live().catch(() => []);
       for (const c of openCamps) for (const i of c.items) {
         const code = i.code; if (out.prices[code] || hid.has(code)) continue;
-        const p = items[code]; if (!p || !(p.d > 0)) continue;
-        const d = money(p.d), deal = CAMP.bestFor(camps, code, d);
+        const p = items[code]; if (!p) continue;
+        // list price = Default Sell Price; a part without one falls back to its highest tier price (never below a tier)
+        const list = p.d > 0 ? p.d : Math.max(0, ...(p.t || []).filter((v) => v > 0));
+        if (!(list > 0)) continue;
+        const d = money(list), deal = CAMP.bestFor(camps, code, d);
         out.prices[code] = deal ? [deal.price, d] : [d, null];
       }
     }
