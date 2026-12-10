@@ -6,7 +6,6 @@ record of each GD code, and the supplier catalog (g2dieselproducts.com) for the 
 Vehicle or machine lines only where at least two sources agree; anything less stays out. All sheets "A revisar".
 Photos: the studio photo of the same injector already in the catalog, or of the same injector family (BENCH map in
 js/portal-app.js). No price, core or cost here: the portal shows each customer's tier price from Unleashed.
-Marked portal: 1, so the public /parts pages ignore these sheets until they are released (delete the flag).
 Run: python3 tools/specs_gd_reman.py   (rewrites only these 25 codes)"""
 import json, re
 from pathlib import Path
@@ -82,6 +81,32 @@ D = {
     ['Volvo 9022706138', 'VOE22706138', '22706138', 'replaces 22341622', 'Bosch 0 445 120 424'], 'bosch-0445120246-fuel-injector-deutz-tcd6-1l6'),
 }
 
+TITLE = {'GD.A4710700387': 'Detroit A4710700387 Reman Fuel Injector for DD13 12.8L (Bosch CRIN 4.2)',
+ 'GD.0.445.120.270': 'Bosch 0445120270 Reman Fuel Injector for Detroit DD13 12.8L',
+ 'GD.A4720700887': 'Detroit A4720700887 Reman Fuel Injector for DD15 / DD16 (Bosch CRIN 4.2)',
+ 'GD.A4720701187': 'Detroit A4720701187 Reman Fuel Injector for DD15 / DD16 (Bosch CRIN 4.2)',
+ 'GD.1825900': 'PACCAR 1825900 Reman F2P Fuel Injector for MX-13 EPA10 / MX-10',
+ 'GD.1925657': 'PACCAR 1925657 Reman SMART F2P Fuel Injector for MX-13 EPA13 / MX-10',
+ 'GD.1993389': 'PACCAR 1993389 Reman SMART F2P Fuel Injector for MX-13 (2015)',
+ 'GD.2047600': 'PACCAR 2047600 Reman SMART F2P Fuel Injector for MX-13 (2017+)',
+ 'GD.20833111': 'Volvo 20833111 Reman E3.3 Fuel Injector for D11F / Mack MP7',
+ 'GD.20582430': 'Volvo 20582430 Reman E3.3 Fuel Injector for D13F / Mack MP8',
+ 'GD.21172430': 'Volvo 21172430 Reman E3.5 Fuel Injector for D11H / Mack MP7',
+ 'GD.21092434': 'Volvo 21092434 Reman E3.5 Fuel Injector for D13H / Mack MP8',
+ 'GD.1480740012': 'Volvo 22012829 Reman Fuel Injector for D13 12.8L / Mack MP8 (Delphi BEBE4L16001)',
+ 'GD.22015763': 'Volvo 22015763 Reman Fuel Injector for D11 / Mack MP7 (Delphi BEBE4L09001)',
+ 'GD.9022340652': 'Volvo 9022340652 Reman Fuel Injector for D13 Construction Equipment',
+ 'GD.9022782870': 'Volvo 9022782870 Reman Fuel Injector for D13 Construction Equipment',
+ 'GD.9022340639': 'Volvo 9022340639 Reman Fuel Injector for D13 Construction Equipment',
+ 'GD.9022782871': 'Volvo 9022782871 Reman Fuel Injector for D16 Construction Equipment',
+ 'GD.9020929906': 'Volvo 9020929906 Reman Fuel Injector for D16 Construction Equipment',
+ 'GD.9022172535': 'Volvo 9022172535 Reman Fuel Injector for D12 Construction Equipment',
+ 'GD.9022222025': 'Volvo 9022222025 Reman Fuel Injector for D11 Construction Equipment',
+ 'GD.9020798114': 'Volvo 9020798114 Reman Common Rail Injector for D7E (Bosch 0445120066)',
+ 'GD.9020798683': 'Volvo 9020798683 Reman Common Rail Injector for Deutz TCD2013 4.8L (Bosch 0445120067)',
+ 'GD.9021773130': 'Volvo 9021773130 Reman Common Rail Injector (Bosch 0445120246)',
+ 'GD.9022706138': 'Volvo 9022706138 Reman Common Rail Injector for D4J / D6J (Bosch 0445120424)'}
+
 EXACT = {'GD.A4710700387', 'GD.0.445.120.270', 'GD.A4720700887', 'GD.A4720701187', 'GD.1825900', 'GD.2047600', 'GD.20833111', 'GD.20582430',
          'GD.21092434', 'GD.9022340652', 'GD.9020929906', 'GD.9022172535', 'GD.9020798114', 'GD.9020798683', 'GD.9021773130'}
 
@@ -95,13 +120,12 @@ def sheet(code, v):
     engines = [e.strip() for e in eng.split(';')]
     short = ' / '.join(engines)
     num = pn(code)
-    title = f'Remanufactured {sysname.split(" common rail")[0].split(" electronic")[0]} Fuel Injector {num} for {short}'
-    title = title.replace('Bosch Bosch', 'Bosch')
+    title = TITLE[code]  # make and OE number first: what buyers type in search; the number becomes the page address
     fit = engines + ([veh] if veh else [])
     ul = lambda xs: '<ul>' + ''.join(f'<li>{x}</li>' for x in xs) + '</ul>'
     kind = 'common rail injector' if 'common rail' in sysname else 'electronic unit injector (EUI)'
     desc = (f'<p>Remanufactured {sysname} {"injector" if "common rail" in sysname else ""}'.replace('  ', ' ').replace(' </p>', '</p>').strip()
-            + f' for the {short}, part number {num}. Remanufactured and tested before it ships.</p>'
+            + f' for the {short}, part number {num}. Replaces ' + ', '.join(refs[1:5]) + '. Tested before it ships.</p>'
             + '<h3>Signs the injectors need attention</h3>'
             + ul(['Hard starting or long crank time', 'Rough idle, misfire or a knock', 'Black or white smoke, loss of power, higher fuel use',
                   'Injector balance, trim or cylinder cut-out codes on the scan tool'])
@@ -117,7 +141,7 @@ def sheet(code, v):
            + ('Yes. Enter the trim or calibration code printed on the injector into the engine ECU with the OEM software.' if ('common rail' in sysname or 'SMART' in sysname or 'E3' in sysname)
               else 'Check the engine maker procedure: most electronic unit injectors need their calibration code entered in the ECU.'))
     return {'type': 'Fuel Injector', 'cond': 'Remanufactured', 'eng': short, 'make': make, 'models': veh, 'fit': '; '.join(fit), 'title': title,
-            'desc': desc, 'faq': faq, 'rel': ', '.join(refs[:6]), 'ok': 'A revisar', 'src': SRC, 'portal': 1}
+            'desc': desc, 'faq': faq, 'rel': ', '.join(refs[:6]), 'ok': 'A revisar', 'src': SRC}
 
 
 def main():
