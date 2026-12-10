@@ -24,6 +24,13 @@
     '.ml-note{font-size:12.5px;color:#5f656c;line-height:1.5;margin:6px 0 0}.ml-warn{background:#fff4e5;border:1px solid #f3d3a4;color:#7a3d00;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin:0 0 12px}.ml-good{background:#eaf6ee;border:1px solid #b9e0c6;color:#136c33;border-radius:12px;padding:10px 12px;font-size:13px;margin:0 0 12px}' +
     '.ml-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:6px 16px 18px}.ml-pick button{text-align:left;border:1px solid #e3e6e9;border-radius:16px;background:#fff;padding:16px;cursor:pointer;font:inherit}.ml-pick button:hover{border-color:#1d2126}.ml-pick b{display:block;font-size:15px;margin:0 0 4px}.ml-pick small{color:#5f656c;font-size:12.5px;line-height:1.4;display:block}' +
     '.ml-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ml-row .sp{flex:1}.ml-st{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:#eef0f2;color:#5f656c}.ml-st.sent{background:#eaf6ee;color:#136c33}.ml-st.sending,.ml-st.scheduled{background:#fff4e5;color:#9a4b00}.ml-st.failed,.ml-st.bounced,.ml-st.complained,.ml-st.cancelled{background:#fdecee;color:#b71f2b}.ml-st.held{background:#eef0f2;color:#5f656c}';
+  css += '.ml-pg{padding:28px 28px 24px}.ml-pgh{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}.ml-pgn{font-size:60px;font-weight:700;letter-spacing:-.03em;line-height:.9;font-variant-numeric:tabular-nums}.ml-pgs{font-size:14px;color:#5f656c;line-height:1.5;padding-bottom:4px}.ml-pgs b{color:#1d2126}' +
+    '.ml-bar{height:14px;border-radius:999px;background:#eef0f2;overflow:hidden;margin:20px 0 6px}.ml-bar i{display:block;height:100%;background:#d32a37;border-radius:999px;transition:width .8s cubic-bezier(.2,.8,.2,1);min-width:14px}.ml-bar.live i{background-image:linear-gradient(45deg,rgba(255,255,255,.22) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.22) 75%,transparent 75%);background-size:28px 28px;animation:mlstripe 1s linear infinite}.ml-bar.ok i{background:#1f8a4c}@keyframes mlstripe{to{background-position:28px 0}}' +
+    '.ml-k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0}@media(max-width:700px){.ml-k4{grid-template-columns:repeat(2,minmax(0,1fr))}}.ml-k4 div{background:#f6f7f8;border-radius:14px;padding:12px 14px}.ml-k4 b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.ml-k4 span{font-size:12px;color:#5f656c}.ml-k4 .g b{color:#136c33}.ml-k4 .r b{color:#b71f2b}' +
+    '.ml-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d32a37;margin-right:8px;animation:mlpulse 1.2s ease-in-out infinite;vertical-align:middle}@keyframes mlpulse{50%{opacity:.25;transform:scale(.8)}}' +
+    '.ml-lv{list-style:none;margin:0;padding:0}.ml-lv li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid #eef0f2;font-size:13px;animation:mlin .4s ease both}.ml-lv li:last-child{border:0}.ml-lv .t{color:#8a9097;font-variant-numeric:tabular-nums;width:70px;flex:none}.ml-lv small{color:#8a9097;margin-left:6px}@keyframes mlin{from{opacity:0;transform:translateY(-4px)}}' +
+    '.ml-fx{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px 14px;font-size:14px;margin:0 0 6px}.ml-fx>span{color:#5f656c;font-size:13px}.ml-big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1}.ml-cf{display:flex;gap:10px;align-items:flex-start;border:1px solid #e3e6e9;border-radius:14px;padding:12px 14px;margin:0 0 14px;cursor:pointer;font-size:14px;line-height:1.45}.ml-cf input{margin-top:3px}' +
+    '.ml-mb{display:inline-block;width:56px;height:6px;border-radius:999px;background:#f3d3a4;vertical-align:middle;margin-left:8px;overflow:hidden}.ml-mb i{display:block;height:100%;background:#9a4b00;border-radius:999px;transition:width .6s}.ml-st.sent.warn{background:#fff4e5;color:#9a4b00}';
   css += '.ml-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:16px;padding:8px 20px 24px}.ml-card{border:1px solid #e3e6e9;border-radius:20px;background:#fff;padding:10px 10px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;font:inherit;color:inherit;transition:border-color .15s,transform .15s,box-shadow .15s}.ml-card:hover{border-color:#1d2126;transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,24,28,.10)}.ml-card b{font-size:15px;margin:12px 4px 3px;display:block}.ml-card small{font-size:12.5px;line-height:1.45;color:#5f656c;margin:0 4px;display:block}.ml-card em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c2410c;margin:0 4px;display:block}' +
     '.ml-th{height:236px;border-radius:12px;background:#e9ebee;overflow:hidden;padding:14px 22px 0;display:block}.ml-wf{display:block;background:#fff;border-radius:8px 8px 0 0;height:100%;overflow:hidden;box-shadow:0 2px 12px rgba(20,24,28,.10)}.ml-th.real{padding:0;position:relative}.ml-th.real iframe{width:680px;height:800px;border:0;transform:scale(.34);transform-origin:0 0;pointer-events:none;display:block;position:absolute;left:50%;margin-left:-116px;top:0}' +
     '.ml-gh{padding:4px 20px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ml-gt{padding:14px 20px 0;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5f656c}.ml-lk{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin:0 0 8px}.ml-lk input{font:inherit;border:1px solid #c9ced3;border-radius:12px;padding:9px 12px;width:100%;box-sizing:border-box;background:#fff}.ml-h4{margin:18px 0 10px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5f656c}';
@@ -102,7 +109,7 @@
   }
 
   // ------------------------------------------------------------------ list
-  function load() { A.api('mail-list').then(function (r) { if (r._status === 200) { M().list = r; S.tabErr = null; A.draw(); } else { S.tabErr = 'emails'; A.draw(); } }); }
+  function load() { A.api('mail-list').then(function (r) { if (r._status === 200) { var m = M(); m.list = r; m.canSend = !!r.canSend; S.tabErr = null; if (r.canSend) r.campaigns.forEach(function (c) { if (c.status === 'sending') pump(c.id); }); A.draw(); listRefresh(); } else { S.tabErr = 'emails'; A.draw(); } }); }
   var TABS = [['draft', 'Drafts'], ['scheduled', 'Scheduled'], ['sent', 'Sending and sent'], ['tpl', 'Templates'], ['fu', 'Follow-ups'], ['tx', 'Portal e-mails']];
   function inTab(c, t) { return t === 'tpl' ? c.is_template : c.is_template ? false : t === 'draft' ? c.status === 'draft' : t === 'scheduled' ? c.status === 'scheduled' : ['sending', 'sent', 'cancelled'].indexOf(c.status) >= 0; }
   function viewList() {
@@ -121,7 +128,7 @@
     var sent = m.tab === 'sent';
     h += A.tbl([A.th('name', 'E-mail', 'mlso'), A.th('status', 'Status', 'mlso'), A.th('when', sent ? 'Sent' : m.tab === 'scheduled' ? 'Goes out' : 'Changed', 'mlso')].concat(sent ? [A.th('rec', 'Recipients', 'mlso', 1), A.th('op', 'Opened', 'mlso', 1), A.th('cl', 'Clicked', 'mlso', 1)] : [A.th('created_by', 'By', 'mlso')]).concat([A.h0('')]),
       rows.map(function (c) { var s = c.stats || {};
-        return '<tr data-ml="' + (sent ? 'rep' : 'open') + '" data-id="' + c.id + '" style="cursor:pointer"><td><b>' + esc(c.name) + '</b><small>' + esc(c.subject || 'No subject yet') + '</small></td><td><span class="ml-st ' + c.status + '">' + (c.is_template ? 'template' : c.status) + '</span></td><td class="nw">' + esc(fmt(c.when)) + '</td>' +
+        return '<tr data-ml="' + (sent ? (c.status === 'sending' ? 'prog' : 'rep') : 'open') + '" data-id="' + c.id + '" style="cursor:pointer"><td><b>' + esc(c.name) + '</b><small>' + esc(c.subject || 'No subject yet') + '</small></td><td class="nw">' + stBadge(c) + '</td><td class="nw">' + esc(fmt(c.when)) + '</td>' +
           (sent ? '<td class="r">' + n0(s.total) + (s.held ? '<small>' + n0(s.held) + ' held</small>' : '') + '</td><td class="r">' + n0(s.opened) + '<small>' + pct(s.opened, s.reached) + '</small></td><td class="r">' + n0(s.clicked) + '<small>' + pct(s.clicked, s.reached) + '</small></td>' : '<td>' + esc(String(c.created_by || '').split('@')[0]) + '</td>') +
           '<td class="nw r"><button class="btn ghost sm" data-ml="copy" data-id="' + c.id + '">Duplicate</button> ' + (c.status === 'scheduled' ? '<button class="btn ghost sm" data-ml="cancel" data-id="' + c.id + '">Cancel</button>' : c.status === 'sending' ? '' : '<button class="btn ghost sm" data-ml="arch" data-id="' + c.id + '">Archive</button>') + '</td></tr>'; }));
     return h + '</section>';
@@ -266,10 +273,63 @@
     if (!c.is_template) {
       send = '<section class="card">' + audPanel(E) + '</section><section class="card"><h3 style="margin:0 0 10px">Test</h3><div class="ml-row"><input type="text" data-mf="e.test" value="' + esc(E.test) + '" placeholder="one or more e-mails" style="flex:1;min-width:220px;border:1px solid #c9ced3;border-radius:999px;padding:9px 14px;font:inherit"><button class="btn sm" data-ml="test"' + (E.testing ? ' disabled' : '') + '>Send test</button></div>' + (E.testMsg ? '<p class="ml-note">' + esc(E.testMsg) + '</p>' : '') + '</section>';
       if (!lock && !E.canSend) send += '<section class="card"><h3 style="margin:0 0 10px">Send</h3><p class="ml-note" style="margin:0">Only a superadmin can send or schedule a campaign. Save it and ask one to review and send.</p></section>';
-      if (!lock && E.canSend) send += '<section class="card"><h3 style="margin:0 0 10px">Send</h3><p class="ml-note" style="margin:0 0 10px">From ' + esc(E.from || '') + '. Save first: what goes out is the saved version.</p><div class="ml-row"><input type="datetime-local" data-mf="e.when" value="' + esc(E.when) + '" style="border:1px solid #c9ced3;border-radius:999px;padding:8px 14px;font:inherit"><button class="btn ghost sm" data-ml="sched"' + (E.sending ? ' disabled' : '') + '>Schedule</button><span class="sp"></span><button class="btn acc" data-ml="now"' + (E.sending ? ' disabled' : '') + '>' + (E.sending ? 'Sending' : 'Send now') + '</button></div>' + (E.sendMsg ? '<p class="ml-note">' + esc(E.sendMsg) + '</p>' : '') + '</section>';
+      if (!lock && E.canSend) send += '<section class="card"><h3 style="margin:0 0 10px">Send</h3><p class="ml-note" style="margin:0 0 10px">From ' + esc(E.from || '') + '. Save first: what goes out is the saved version.</p><div class="ml-row"><input type="datetime-local" data-mf="e.when" value="' + esc(E.when) + '" style="border:1px solid #c9ced3;border-radius:999px;padding:8px 14px;font:inherit"><button class="btn ghost sm" data-ml="sched"' + (E.prep ? ' disabled' : '') + '>Schedule</button><span class="sp"></span><button class="btn acc" data-ml="now"' + (E.prep ? ' disabled' : '') + '>' + (E.prep ? SPN + ' Preparing' : 'Review and send') + '</button></div>' + (E.sendMsg ? '<p class="ml-note">' + esc(E.sendMsg) + '</p>' : '') + '</section>';
     }
     left += (lock ? '' : '<section class="card"><div class="ml-row"><label class="mck" style="margin:0"><input type="checkbox" class="ck" data-mlchk="tpl"' + (c.is_template ? ' checked' : '') + '> Keep as a template (it is never sent, only copied)</label></div></section>') + send;
     return '<div class="ml-grid"><div>' + left + '</div>' + right + '</div>';
+  }
+
+  // ------------------------------------------------------------------ status words, review before sending, the sending as it happens
+  function stLabel(st, pc) { return { draft: 'Draft', scheduled: 'Scheduled', sending: 'Sending' + (pc != null ? ' ' + pc + '%' : ''), sent: 'Sent', cancelled: 'Cancelled', template: 'Template' }[st] || st; }
+  function stBadge(c) { if (c.is_template) return '<span class="ml-st">Template</span>'; var s = c.stats || {}, tot = s.total || 0, pc = tot ? Math.round((tot - (s.queued || 0)) * 100 / tot) : 0;
+    if (c.status === 'sending') return '<span class="ml-st sending"><i class="ml-dot" style="width:7px;height:7px;margin-right:6px"></i>' + stLabel('sending', pc) + '</span><span class="ml-mb"><i style="width:' + pc + '%"></i></span>';
+    if (c.status === 'sent' && s.failed) return '<span class="ml-st sent warn">Sent · ' + n0(s.failed) + ' failed</span>';
+    return '<span class="ml-st ' + c.status + '">' + stLabel(c.status) + '</span>'; }
+  // the screen keeps a sending going in short steps while the admin is open; the cron finishes it on the server if everything is closed
+  var PUMP = {}, progT = null, listT = null;
+  function pump(id) { if (PUMP[id]) return; PUMP[id] = 1;
+    (function step() { A.api('mail-continue', { id: id, budget: 20000 }).then(function (r) { if (r._status === 403) { PUMP[id] = 'no'; return; } if (r._status !== 200 || r.done) { delete PUMP[id]; var P = M().prog; if (P && P.id === id) pollProg(); return; } step(); }); })(); }
+  function pollProg() { clearTimeout(progT); var P = M().prog; if (!P) return; var id = P.id;
+    A.api('mail-progress', null, '&id=' + id).then(function (r) { var P2 = M().prog; if (!P2 || P2.id !== id) return;
+      if (r._status !== 200) { P2.loading = false; P2.error = r.error || 'Could not read the sending.'; return A.draw(); }
+      var done = r.stats.sent + r.stats.held + r.stats.failed; P2.hist = (P2.hist || []).concat([[Date.now(), done]]).slice(-10); Object.assign(P2, r, { loading: false, error: null });
+      if (S.tab === 'emails') A.draw();
+      if (r.campaign.status === 'sending') { if (M().canSend && !PUMP[id]) pump(id); progT = setTimeout(pollProg, 2500); } }); }
+  function openProg(id) { var m = M(); m.prog = { id: id, loading: true }; m.rep = null; A.draw(); pollProg(); }
+  function listRefresh() { clearTimeout(listT); var m = M(), L = m.list; if (!L || !L.campaigns.some(function (c) { return c.status === 'sending'; })) return;
+    listT = setTimeout(function () { var m2 = M(); if (S.tab === 'emails' && !m2.ed && !m2.prog && !m2.rep && !m2.ins) load(); else listRefresh(); }, 5000); }
+  function viewConf() {
+    var m = M(), C = m.conf, E = m.ed, c = E.c, I = C.aud.info, n = I.count, dl = I.deliverable != null ? I.deliverable : n, when = C.when;
+    var out = [['skipped', 'on the exception list'], ['unsubscribed', 'unsubscribed'], ['bounced', 'bounced before'], ['noOptin', 'no consent to marketing e-mail'], ['capped', 'already got the weekly limit'], ['excludedList', 'in an excluded list'], ['invalid', 'invalid address']].filter(function (x) { return I[x[0]]; });
+    var tested = E.testMsg && /^Test sent/.test(E.testMsg), tTo = String(E.test || '').split(/[\s,;]+/)[0];
+    var left = '<section class="card"><div class="ml-row" style="margin:0 0 18px"><button class="btn ghost sm" data-ml="conf-x">← Back to editing</button><span class="sp"></span><span class="ml-st scheduled">Review before sending</span></div>' +
+      '<p class="ml-note" style="margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:11.5px">' + (when ? 'Scheduled for ' + esc(new Date(when).toLocaleString()) : 'Goes out now') + '</p>' +
+      '<div class="ml-big">' + n0(n) + ' <span style="font-size:20px;font-weight:600;color:#5f656c">' + (n === 1 ? 'person' : 'people') + '</span></div>' +
+      (I.matched && I.matched !== n ? '<p class="ml-note">' + n0(I.matched) + ' on the chosen lists' + (out.length ? '; left out: ' + out.map(function (x) { return n0(I[x[0]]) + ' ' + x[1]; }).join(', ') : '') + '.</p>' : '') +
+      (dl < n ? '<div class="ml-warn" style="margin:12px 0 0"><b>Customer e-mail is switched off.</b> Only ' + n0(dl) + ' (team and pilot addresses) go out now; the other ' + n0(n - dl) + ' are kept as "held".</div>' : '') +
+      '<div class="ml-fx" style="margin:20px 0 0"><span>From</span><b>' + esc(E.from || '') + '</b><span>Subject</span><b>' + esc(c.subject) + '</b>' + (c.preheader ? '<span>Preview text</span><span style="color:#1d2126;font-size:14px">' + esc(c.preheader) + '</span>' : '') +
+      '<span>Test</span>' + (tested ? '<span style="color:#136c33;font-size:14px">✓ ' + esc(E.testMsg) + '</span>' : '<span style="font-size:14px">None sent from this screen yet' + (tTo ? ' <button class="btn ghost sm" data-ml="test" style="margin-left:6px"' + (E.testing ? ' disabled' : '') + '>Send a test to ' + esc(tTo) + '</button>' : '') + '</span>') + '</div></section>';
+    left += '<section class="card"><h3 style="margin:0 0 8px">Who receives it <span class="ml-note" style="font-weight:400">first ' + Math.min(8, (C.aud.sample || []).length) + ' of ' + n0(n) + '</span></h3><ul class="ml-lv">' + (C.aud.sample || []).map(function (p) { return '<li><b>' + esc(p.company || p.name || p.email) + '</b><small>' + esc(p.email) + (p.tier ? ' · ' + esc(p.tier) : '') + '</small></li>'; }).join('') + '</ul></section>';
+    left += '<section class="card"><label class="ml-cf"><input type="checkbox" class="ck" data-mlchk="conf"' + (C.ok ? ' checked' : '') + '> <span>I checked the test, the subject and the list. ' + (when ? 'It goes out by itself at the time above; it can be cancelled until then.' : 'Once it starts it cannot be undone; I can only cancel the people still waiting.') + '</span></label>' +
+      '<div class="ml-row"><button class="btn ghost" data-ml="conf-x">Back</button><span class="sp"></span><button class="btn acc" data-ml="conf-go"' + (!C.ok || C.busy ? ' disabled' : '') + '>' + (C.busy ? SPN + ' Starting' : (when ? 'Schedule for ' : 'Send to ') + n0(n) + (n === 1 ? ' person' : ' people') + (when ? '' : ' now')) + '</button></div>' + (C.err ? '<div class="ml-warn" style="margin:12px 0 0">' + esc(C.err) + '</div>' : '') + '</section>';
+    var right = '<div class="ml-prev"><section class="card"><div class="ml-row" style="margin:0 0 12px"><h3 style="margin:0">What goes out</h3><span class="sp"></span>' + seg('e.dev', E.dev, [['d', 'Desktop'], ['m', 'Phone']]) + '</div><iframe id="ml-fr" class="ml-fr' + (E.dev === 'm' ? ' m' : '') + '" title="E-mail preview" sandbox=""></iframe><p class="ml-note">Shown with a sample contact; each person gets their own name, company and prices.</p></section></div>';
+    return '<div class="ml-grid"><div>' + left + '</div>' + right + '</div>';
+  }
+  function viewProg() {
+    var m = M(), P = m.prog; if (P.loading) return A.ld();
+    if (P.error && !P.stats) return '<div class="ml-row" style="margin:0 0 14px"><button class="btn ghost sm" data-ml="prog-list">← Sending and sent</button></div><div class="ml-warn">' + esc(P.error) + '</div>';
+    var s = P.stats, c = P.campaign, done = s.sent + s.held + s.failed, pc = s.total ? Math.round(done * 100 / s.total) : 0, live = c.status === 'sending', fin = c.status === 'sent', canc = c.status === 'cancelled';
+    var eta = ''; if (live && P.hist && P.hist.length > 2) { var a = P.hist[0], b = P.hist[P.hist.length - 1], rate = (b[1] - a[1]) / Math.max(1, (b[0] - a[0]) / 1000); if (rate > 0) { var sec = Math.round(s.queued / rate); eta = sec < 60 ? 'less than a minute to go' : 'about ' + Math.ceil(sec / 60) + ' min to go'; } }
+    var mins = c.started_at ? Math.max(0, Math.round(((fin && c.sent_at ? new Date(c.sent_at) : new Date(P.now || Date.now())) - new Date(c.started_at)) / 60000)) : 0;
+    var h = '<div class="ml-row" style="margin:0 0 14px"><button class="btn ghost sm" data-ml="prog-list">← Sending and sent</button><b>' + esc(c.name) + '</b><span class="sp"></span>' + (live && m.canSend ? '<button class="btn ghost sm" data-ml="cancel" data-id="' + c.id + '">Cancel the rest</button>' : '') + '</div>';
+    h += '<section class="card ml-pg"><p class="ml-note" style="margin:0 0 12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:11.5px">' + (live ? '<i class="ml-dot"></i>Sending now' : fin ? '<span style="color:#136c33">✓ Sending finished' + (mins ? ' in ' + mins + ' min' : '') + '</span>' : canc ? '<span style="color:#b71f2b">Cancelled</span>' : esc(stLabel(c.status))) + '</p>' +
+      '<div class="ml-pgh"><div class="ml-pgn">' + pc + '%</div><div class="ml-pgs"><b>' + n0(done) + '</b> of <b>' + n0(s.total) + '</b> processed' + (eta ? ' · ' + eta : '') + '<br>' + esc(c.subject || '') + '</div></div>' +
+      '<div class="ml-bar' + (live ? ' live' : fin ? ' ok' : '') + '"><i style="width:' + pc + '%"></i></div>' +
+      '<div class="ml-k4"><div class="g"><b>' + n0(s.sent) + '</b><span>sent</span></div><div><b>' + n0(s.queued) + '</b><span>' + (canc ? 'not sent' : 'still to go') + '</span></div><div><b>' + n0(s.held) + '</b><span>held (not allowed now)</span></div><div class="' + (s.failed ? 'r' : '') + '"><b>' + n0(s.failed) + '</b><span>failed</span></div></div>' +
+      ((P.errors || []).length ? '<div class="ml-warn" style="margin:16px 0 0"><b>Why some did not go:</b> ' + P.errors.map(function (x) { return esc(x.error) + ' (' + n0(x.n) + ')'; }).join('; ') + '</div>' : '') + '</section>';
+    h += '<div class="ml-grid"><section class="card"><h3 style="margin:0 0 6px">Just went out</h3>' + ((P.recent || []).length ? '<ul class="ml-lv">' + P.recent.map(function (x) { return '<li><span class="t">' + esc(new Date(x.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })) + '</span><span><b>' + esc(x.company || x.email) + '</b><small>' + esc(x.email) + '</small></span></li>'; }).join('') + '</ul>' : '<p class="ml-note">The first e-mails go out in a few seconds.</p>') + '</section>' +
+      '<section class="card"><h3 style="margin:0 0 6px">' + (fin || canc ? 'Next' : 'You can leave this screen') + '</h3><p class="ml-note" style="margin:0 0 14px">' + (fin ? 'Opens and clicks come in over the next hours; delivery confirmations in a few minutes.' : canc ? 'The people still waiting were not sent. The ones already reached stay in the results.' : 'The sending keeps going while the admin is open, and the server picks it up every few minutes even if everything is closed. The list shows the progress.') + '</p><div class="ml-row">' + (fin || canc ? '<button class="btn acc" data-ml="rep" data-id="' + c.id + '">See the results</button>' : '') + '<button class="btn ghost" data-ml="prog-list">Go to Sending and sent</button></div></section></div>';
+    return h;
   }
 
   // ------------------------------------------------------------------ report
@@ -381,7 +441,7 @@
       h += '<section class="card flush"><div class="fbar"><h2>By price tier</h2></div>' + A.tbl([A.h0('Tier'), A.hr('Sent'), A.hr('Opened'), A.hr('Clicked')], I.tiers.map(function (t) { return '<tr><td><b>' + esc(t.tier) + '</b></td><td class="r">' + n0(t.reached) + '</td><td class="r">' + pct(t.opened, t.reached) + '</td><td class="r"><b>' + pct(t.clicked, t.reached) + '</b><small>' + n0(t.clicked) + '</small></td></tr>'; })) + '</section>'; }
     return h;
   }
-  function view() { var m = M(); var h = m.lay ? viewLay() : m.tx ? viewTx() : m.rep ? viewRep() : m.ins ? viewIns() : m.ed ? viewEd() : viewList(); setTimeout(setFrame, 0); return h; }
+  function view() { var m = M(); var h = m.lay ? viewLay() : m.tx ? viewTx() : m.prog ? viewProg() : m.rep ? viewRep() : m.ins ? viewIns() : m.ed && m.conf ? viewConf() : m.ed ? viewEd() : viewList(); setTimeout(setFrame, 0); return h; }
 
   // ------------------------------------------------------------------ events
   function setPath(path, v) { var m = M(), E = m.ed, k = path.split('.');
@@ -399,10 +459,11 @@
     if (d.mlfind != null) { M().ed.find[d.mlfind] = e.target.value; return keep('[data-mlfind="' + d.mlfind + '"]'); }
     if (!d.mf) return; var r = setPath(d.mf, e.target.value); if (d.redraw) return keep('[data-mf="' + d.mf + '"]'); if (r === 1) preview(); if (r === 3) txPrev(); if (r === 4) layPrev(); });
   app.addEventListener('change', function (e) { var d = e.target.dataset || {}; if (S.tab !== 'emails') return;
+    if (d.mlchk === 'conf') { M().conf.ok = e.target.checked; return A.draw(); }
     if (d.mlchk === 'tpl') { M().ed.c.is_template = e.target.checked; M().ed.dirty = true; return A.draw(); }
     if (d.mf && e.target.tagName === 'SELECT') { setPath(d.mf, e.target.value); A.draw(); if (d.mf.indexOf('u.') !== 0) preview(0); } });
   function save(then) { var E = M().ed; if (!E || E.lock) return then && then(); E.saving = true; A.draw();
-    A.api('mail-save', payload()).then(function (r) { E.saving = false; if (r._status === 200 && r.campaign) { E.c.id = r.campaign.id; E.c.status = r.campaign.status; E.dirty = false; M().list = null; A.draw(); if (then) then(); else A.toast('Saved.', true); } else { A.draw(); A.toast(r.error || 'Could not save.'); } }); }
+    A.api('mail-save', payload()).then(function (r) { E.saving = false; if (r._status === 200 && r.campaign) { E.c.id = r.campaign.id; E.c.status = r.campaign.status; E.dirty = false; M().list = null; A.draw(); if (then) then(); else A.toast('Saved.', true); } else { E.prep = false; A.draw(); A.toast(r.error || 'Could not save.'); } }); }
   app.addEventListener('click', function (e) {
     if (S.tab !== 'emails') return; var t = e.target.closest && e.target.closest('[data-ml]'); if (!t) return;
     var m = M(), act = t.dataset.ml, E = m.ed, id = t.dataset.id;
@@ -433,8 +494,8 @@
     if (act === 'ins-days') return openIns(+t.dataset.v);
     if (act === 'ins-tab') { m.ins.tab = t.dataset.v; return A.draw(); }
     if (act === 'arch') { if (!confirm('Archive this e-mail? It leaves the lists; the results are kept.')) return; return A.api('mail-archive', { id: id }).then(function (r) { if (r._status === 200) load(); else A.toast(r.error || 'Could not archive.'); }); }
-    if (act === 'cancel') { if (!confirm('Cancel this sending? People who already received it are not affected.')) return; return A.api('mail-cancel', { id: id }).then(function (r) { if (r._status === 200) { A.toast('Cancelled.', true); if (m.rep) loadRep(); load(); } else A.toast(r.error || 'Could not cancel.'); }); }
-    if (act === 'back') { if (E && E.dirty && !E.lock && !confirm('Leave without saving the changes?')) return; if (m.rep && m.insBack) return go('back', function () { m.rep = null; m.insBack = false; A.draw(); }); return go('back', function () { m.ed = null; m.rep = null; m.tx = null; m.lay = null; m.ins = null; if (!m.list) load(); A.draw(); }); }
+    if (act === 'cancel') { if (!confirm('Cancel this sending? People who already received it are not affected.')) return; return A.api('mail-cancel', { id: id }).then(function (r) { if (r._status === 200) { A.toast('Cancelled.', true); if (m.rep) loadRep(); if (m.prog) { delete PUMP[id]; pollProg(); } load(); } else A.toast(r.error || 'Could not cancel.'); }); }
+    if (act === 'back') { if (E && E.dirty && !E.lock && !confirm('Leave without saving the changes?')) return; if (m.rep && m.insBack) return go('back', function () { m.rep = null; m.insBack = false; A.draw(); }); return go('back', function () { m.ed = null; m.rep = null; m.tx = null; m.lay = null; m.ins = null; m.conf = null; m.prog = null; if (!m.list) load(); A.draw(); }); }
     if (act === 'rp') return openPerson(t.dataset.k);
     if (act === 'fu-new') { m.fu.form = Object.assign({}, FU_NEW); return A.draw(); }
     if (act === 'fu-cancel') { m.fu.form = null; return A.draw(); }
@@ -468,13 +529,19 @@
     if (act === 'test') { E.testing = true; E.testMsg = ''; A.draw(); return A.api('mail-test', Object.assign(payload(), { emails: E.test })).then(function (r) { E.testing = false; E.testMsg = r.error ? r.error : 'Test sent to ' + r.sent + (r.sent === 1 ? ' address' : ' addresses') + (r.blocked && r.blocked.length ? '. Not sent (customer e-mail is off): ' + r.blocked.join(', ') : '') + '.'; A.draw(); }); }
     if (act === 'now' || act === 'sched') {
       var when = act === 'sched' ? E.when : ''; if (act === 'sched' && !when) { E.sendMsg = 'Pick the date and time first.'; return A.draw(); }
-      save(function () { A.api('mail-audience', { audience: E.c.audience }).then(function (a2) {
+      E.prep = true; A.draw(); save(function () { A.api('mail-audience', { audience: E.c.audience }).then(function (a2) { E.prep = false;
         var n = a2 && a2.info ? a2.info.count : 0; if (!n) { E.aud = a2 && a2.info ? a2 : null; E.sendMsg = 'Nobody would receive it. Check the lists and the consent rule.'; return A.draw(); }
-        if (!confirm((when ? 'Schedule "' : 'Send "') + E.c.name + '" to ' + n + (n === 1 ? ' person' : ' people') + (when ? ' on ' + new Date(when).toLocaleString() : ' now') + '?')) return;
-        E.sending = true; E.sendMsg = ''; A.draw();
-        A.api('mail-send', { id: E.c.id, when: when ? new Date(when).toISOString() : null }).then(function (r) { E.sending = false; if (r._status !== 200) { E.sendMsg = r.error || 'Could not send.'; return A.draw(); } m.list = null; var cid = E.c.id; m.ed = null; if (when) { m.tab = 'scheduled'; A.toast('Scheduled for ' + new Date(when).toLocaleString() + '.', true); load(); } else { A.toast(r.done ? 'Sent to ' + r.sent + '.' + (r.held ? ' ' + r.held + ' held.' : '') : 'Sending started.', true); openRep(cid); } }); }); });
+        E.sendMsg = ''; go('fwd', function () { m.conf = { when: when, aud: a2, ok: false }; A.draw(); window.scrollTo(0, 0); }); }); });
     }
+    if (act === 'conf-x') return go('back', function () { m.conf = null; A.draw(); });
+    if (act === 'conf-go') { var C = m.conf; if (!C || !C.ok || C.busy) return; C.busy = true; C.err = ''; A.draw();
+      return A.api('mail-send', { id: E.c.id, when: C.when ? new Date(C.when).toISOString() : null, start: true }).then(function (r) { if (r._status !== 200) { C.busy = false; C.err = r.error || 'Could not send.'; return A.draw(); }
+        var cid = E.c.id; m.list = null; m.conf = null; m.ed = null;
+        if (C.when) { m.tab = 'scheduled'; A.toast('Scheduled for ' + new Date(C.when).toLocaleString() + '.', true); load(); return; }
+        m.tab = 'sent'; m.canSend = true; go('fwd', function () { openProg(cid); pump(cid); }); }); }
+    if (act === 'prog') return go('fwd', function () { openProg(id); });
+    if (act === 'prog-list') { clearTimeout(progT); return go('back', function () { m.prog = null; m.tab = 'sent'; load(); A.draw(); }); }
   });
 
-  window.MXMail = { compose: function (seed) { openEd(null, seed || {}); }, view: view, load: function () { var m = M(); m.ed = null; m.rep = null; m.tx = null; m.lay = null; m.pick = false; load(); } };
+  window.MXMail = { compose: function (seed) { openEd(null, seed || {}); }, view: view, load: function () { var m = M(); m.ed = null; m.rep = null; m.tx = null; m.lay = null; m.pick = false; m.conf = null; m.prog = null; load(); } };
 })();
