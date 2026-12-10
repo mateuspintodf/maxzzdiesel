@@ -152,6 +152,15 @@ def main():
         specs[code] = sheet(code, v)
         assert v[5] in photos, v[5]
     json.dump(specs, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # Shop by vehicle (portal): the engine node each injector belongs to; Volvo CE common rail (Deutz-built, D4J/D6J/D7E) has no node yet
+    fp = ROOT / 'data/fitment.json'
+    raw = fp.read_text(encoding='utf-8'); fit = json.loads(raw)
+    for code, v in D.items():
+        e = v[1]
+        node = 'DD' if 'Detroit' in e else 'MX13' if 'PACCAR' in e else 'VOLVO' if re.search(r'Volvo D1[1236]|Volvo D13', e) else None
+        if node: fit['items'][code] = [[node], 'Injectors', 0]
+    ind = 1 if raw.startswith('{\n ') else None
+    fp.write_text(json.dumps(fit, ensure_ascii=False, indent=ind, separators=None if ind else (',', ':')) + ('\n' if raw.endswith('\n') else ''), encoding='utf-8')
     # photos: one BENCH line per code, pointing at the existing studio photo
     js = ROOT / 'js/portal-app.js'
     s = js.read_text(encoding='utf-8')
