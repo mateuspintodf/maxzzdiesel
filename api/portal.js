@@ -105,7 +105,7 @@ async function campaignPreview(req, out) {
   c.items = await sdb.selectAll('campaign_products', 'select=code,value&campaign_id=eq.' + c.id);
   const hid = await hiddenSet(), prod = await cached('portal/products.json', 10 * 60 * 1000), items = (prod && prod.items) || {};
   const pub = { slug: c.slug, name: c.name, badge: c.badge || c.name, description: c.description || '', color: c.color || '#d32a37', banner: c.banner_url || '', starts_at: c.starts_at, ends_at: c.ends_at,
-    pct: c.kind === 'percent' ? Number(c.value) : null, vouchers: !!c.stack_vouchers, all: !!c.show_all, codes: c.items.map((i) => i.code).filter((x) => !hid.has(x)), preview: true, shared: shared, status: c.status };
+    pct: CAMP.topPct(c), upto: CAMP.mixed(c), vouchers: !!c.stack_vouchers, all: !!c.show_all, codes: c.items.map((i) => i.code).filter((x) => !hid.has(x)), preview: true, shared: shared, status: c.status };
   out.campaigns = out.campaigns.filter((x) => x.slug !== c.slug).concat([pub]);
   for (const code of pub.codes) { const p = items[code]; if (!p || !(p.d > 0)) continue; const deal = CAMP.bestFor([c], code, money(p.d)); if (deal) out.prices[code] = [deal.price, money(p.d)]; }
   return { ok: true, hidden: c.items.length - pub.codes.length };
