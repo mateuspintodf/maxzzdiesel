@@ -66,7 +66,7 @@ A.confirm = async (req, res) => {
   if (!link || link.kind !== 'admin' || !(await adminRole(link.email))) return res.status(400).json({ error: 'link' });
   // a computer the person chose to trust in the last 30 days skips the second step
   const skip = await MFA.trusted(req, link.email).catch(() => false);
-  await SDB.create(req, res, 'admin', link.email, null, skip ? { mfa_at: new Date().toISOString() } : {});
+  await SDB.create(req, res, 'admin', link.email, null, skip ? { mfa_at: new Date().toISOString() } : {}, skip);
   await PS.audit(link.email, 'admin.login', 'admin', link.email, null, { second_step: skip ? 'trusted computer' : 'pending' });
   return res.json({ ok: true });
 };
@@ -76,7 +76,11 @@ const nowIso = () => new Date().toISOString();
 const origins = (req) => { const r = MFA.rp(req); return r.id === 'maxzzdiesel.com' ? ['https://www.maxzzdiesel.com', 'https://maxzzdiesel.com'] : [r.origin]; };
 async function passed(req, res, w, method, wantTrust) {
   await db.update('sessions', 'id=eq.' + w.sid, { mfa_at: nowIso(), mfa_challenge: null, mfa_challenge_at: null });
-  if (wantTrust) res.setHeader('Set-Cookie', await MFA.trust(req, res, w.email));
+  if (wantTrust) {
+    const c = [await MFA.trust(req, res, w.email)], s2 = await SDB.extend(req, 'admin', w.sid).catch(() => null);
+    if (s2) c.push(s2);
+    res.setHeader('Set-Cookie', c);
+  }
   await PS.audit(w.email, 'admin.second_step', 'admin', w.email, null, { method, trusted: !!wantTrust });
 }
 async function freshRecovery(email) { const r = MFA.newRecovery(); await MFA.saveRow(email, { recovery: r.hashes }); return r.codes; }
