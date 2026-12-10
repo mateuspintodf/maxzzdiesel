@@ -122,7 +122,7 @@
       ]
     },
     {
-      "source": "/api/(.*)",
+      "source": "/api/((?!img).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -621,6 +621,16 @@
     {
       "source": "/volvo-penta-launches-new-line-of-diesel-engine-parts-for-marine-applications-promising-increased-performance-and-efficiency/:path*",
       "destination": "/partners",
+      "permanent": true
+    },
+    {
+      "source": "/es/repair-kits/:path*",
+      "destination": "/es/injection-parts",
+      "permanent": true
+    },
+    {
+      "source": "/es/new-study-shows-diesel-injection-parts-can-improve-fuel-efficiency-and-reduce-emissions/:path*",
+      "destination": "/resources",
       "permanent": true
     },
     {

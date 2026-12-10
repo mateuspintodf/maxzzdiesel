@@ -333,7 +333,8 @@ module.exports = async (req, res) => {
       if (!db.byPath[id] && db.bySlug[id]) return redirect(res, '/parts/' + db.bySlug[id].slug); // older address (the code alone) or a store link
       if (db.byPath[id]) { const lv = await live().catch(() => ({})); res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400'); html = storePage(db.byPath[id], db, lv); }
       // a number we do not list: the store screen still opens, says so and offers to add it to a quote (not indexed)
-      else if (!db.oem[id.replace(/-/g, '')] && raw) { res.statusCode = 404; res.setHeader('Cache-Control', 'public, s-maxage=600'); html = storePage(null, db, {}, { code: String(raw).slice(0, 60), title: 'Part ' + String(raw).slice(0, 60) + ' | Maxzz Diesel', desc: 'We do not list this part online yet. Send us the number and we check stock and cross references.', canon: '/parts/' + id }); res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.end(html); }
+      // a part we took off the site (hidden lines): 410 tells search engines it is gone for good, so it leaves the index faster
+      else if (!db.oem[id.replace(/-/g, '')] && raw) { res.statusCode = base0.byPath && base0.byPath[id] ? 410 : 404; res.setHeader('Cache-Control', 'public, s-maxage=600'); html = storePage(null, db, {}, { code: String(raw).slice(0, 60), title: 'Part ' + String(raw).slice(0, 60) + ' | Maxzz Diesel', desc: 'We do not list this part online yet. Send us the number and we check stock and cross references.', canon: '/parts/' + id }); res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.end(html); }
       else { const o = db.oem[id.replace(/-/g, '')]; if (o) return redirect(res, '/parts/' + o); }
     }
     if (!html) {

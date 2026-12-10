@@ -19,12 +19,15 @@ User-agent: Claude-User
 User-agent: Applebot-Extended
 User-agent: CCBot
 Allow: /
+# part photos (/api/img) are open so they can show in Google Images and next to the part pages
+Allow: /api/img
 Disallow: /api/
 Disallow: /painel
 Disallow: /agenda
 
 User-agent: *
 Allow: /
+Allow: /api/img
 Disallow: /api/
 Disallow: /painel
 Disallow: /agenda
