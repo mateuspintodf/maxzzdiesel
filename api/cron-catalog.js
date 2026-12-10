@@ -50,6 +50,8 @@ module.exports = async (req, res) => {
   const t0 = Date.now();
   let state = null;
   try {
+    // list prices we were given for parts without one in Unleashed yet (never overwrites an existing price)
+    try { await require('../lib/unleashed-prices').applyListPrices(20000); } catch (e) { console.error('list prices', e.message); }
     state = await readJson('catalog/sync.json');
     if (!state || state.v !== V) state = { v: V, mode: 'full', page: 1, rows: {}, priv: {}, tiers: null, startedAt: t0, syncedAt: 0 };
     let pages = state.pages || 1, done = false;
