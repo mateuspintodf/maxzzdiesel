@@ -2483,11 +2483,13 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     'PSGDIAGNOSTIC': '/img/p/psgdiagnostic-psg-diagnostic-equip-v5-0.webp',
     'RB.323.01.100': '/img/p/323-01-100-grinding-tool-ui-up-seat.webp',
     'RB.323.01.132A7A': '/img/p/323-01-132a7a-plain-washer-10-5x31-75x4mm.png',
+    'RB.323.01.93': '/img/p/robiel-32301-93-assembly-disassembly-tool-armature-base-plate.webp',
     'RB.323.50.102/1': '/img/p/323-50-102-1-tool-set-application-measuring-cr-inj-bosch-customized.webp',
     'RB.323.50.1021': '/img/p/323-50-1021-tool-set-application-measuring-cr-inj-bosch-customized.webp',
     'RB.324.04.02': '/img/p/324-04-02-tighten-loosen-tool-i4-teeth.webp',
     'RB.324.12.029': '/img/p/324-12-029-measuring-device-cummins-n14-m11-injector-valve.webp',
     'RB.324.12.20': '/img/p/324-12-20-measuring-tool-application-unit-and-inj-plates-distance.webp',
+    'RB.324.12.26': '/img/p/robiel-3241226-stroke-measuring-tool-cummins-isx.webp',
     'RB.324.12.28': '/img/p/324-12-28-measuring-tool-cummins-isl.webp',
     'RB.324.13.53': '/img/p/324-13-53-applying-tool-seals-and.webp',
     'RB.324.18.003': '/img/p/324-18-003-polishing-edge-tool-c10-c12-unit-nozzle-seat.webp',
@@ -2678,6 +2680,12 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     get curCamp() { var a = this.arg; return (this.camps || []).filter(function (c) { return c.slug === a; })[0] || null; },
     // campaign background: the uploaded banner (darkened on the left so the text reads) or the campaign color
     campBg: function (c) { var u = c && c.banner; if (!u || !/^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//.test(u)) return { background: c.color }; return { background: 'linear-gradient(90deg, rgba(10,12,14,.78) 0%, rgba(10,12,14,.5) 42%, rgba(10,12,14,.05) 72%), url("' + u.replace(/["\\]/g, '') + '") center / cover no-repeat, ' + c.color }; },
+    // the line on a part page: how much this part is off, and until when
+    campLine: function (code) { var c = this.campOf[code]; if (!c) return ''; var x = this.pub[code], off = '';
+      if (x && x[1] > 0 && x[0] < x[1]) off = Math.round((1 - x[0] / x[1]) * 100) + '% off this part';
+      else if (this.was && this.was(code) && this.price(code) != null) off = Math.round((1 - this.price(code) / this.was(code)) * 100) + '% off this part';
+      else if (c.pct) off = (c.upto ? 'Up to ' : '') + c.pct + '% off';
+      var e = this.campEnds(c); return [off, e ? e.toLowerCase().replace(/^ends/, 'ends') : ''].filter(Boolean).join(', '); },
     campEnds: function (c) { if (!c || !c.ends_at) return ''; var d = Math.ceil((Date.parse(c.ends_at) - Date.now()) / 864e5); return d <= 1 ? 'Ends today' : 'Ends in ' + d + ' days'; },
     pubP: function (code) { var x = this.pub[code]; return x ? this.fmt(x[0]) : ''; },
     pubW: function (code) { var x = this.pub[code]; return x && x[1] ? this.fmt(x[1]) : ''; },

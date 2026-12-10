@@ -52,6 +52,7 @@ const id = () => crypto.randomBytes(8).toString('hex');
 const whoami = (req) => authenticate(req);
 
 const CAMP = require('../lib/campaigns');
+const LISTP = require('../data/list-prices.json').prices || {};
 // prices for one account: its Unleashed tier, or the default sell price (lowered by a live campaign: [price, stock, img, unit, normal price, campaign])
 async function priceBook(account, admin) {
   const hid = admin ? new Set() : await hiddenSet();
@@ -134,8 +135,12 @@ A.campaigns = async (req, res) => {
       const hid = await hiddenSet(), prod = await cached('portal/products.json', 10 * 60 * 1000), items = (prod && prod.items) || {}, camps = await CAMP.live().catch(() => []);
       for (const c of openCamps) for (const i of c.items) {
         const code = i.code; if (out.prices[code] || hid.has(code)) continue;
-        const p = items[code]; if (!p || !(p.d > 0)) continue;
-        const d = money(p.d), deal = CAMP.bestFor(camps, code, d);
+        const p = items[code] || {};
+        // list price = Default Sell Price; without one, the highest tier price (never below a tier); without any price in
+        // Unleashed yet, the list price we were given for the part (data/list-prices.json)
+        const list = p.d > 0 ? p.d : Math.max(0, ...(p.t || []).filter((v) => v > 0)) || Number(LISTP[code]) || 0;
+        if (!(list > 0)) continue;
+        const d = money(list), deal = CAMP.bestFor(camps, code, d);
         out.prices[code] = deal ? [deal.price, d] : [d, null];
       }
     }
