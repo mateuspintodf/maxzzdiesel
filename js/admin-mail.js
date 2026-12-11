@@ -335,6 +335,31 @@
   // ------------------------------------------------------------------ report
   function openRep(id) { var m = M(); m.rep = { id: id, loading: true }; A.draw(); loadRep(); }
   function loadRep(sync) { var m = M(); if (!m.rep) return; A.api('mail-report', null, '&id=' + m.rep.id + (sync ? '&sync=1' : '')).then(function (r) { if (!m.rep) return; if (r._status !== 200) { m.rep = null; A.toast(r.error || 'Could not load the results.'); return; } m.rep = Object.assign({ id: m.rep.id, q: m.rep.q || '' }, r); A.draw(); }); }
+  // the funnel after the send: each stage a band whose height follows its number (square root, so the last stages stay visible),
+  // joined to the next by a smooth curve. Orders come live from Unleashed; quotes and proposals from the site and Max Control.
+  function funnelSvg(R, base) {
+    var F = R.funnel, s = R.stats, clicked = s.humanClicked != null ? s.humanClicked : s.clicked;
+    var st = [['Sent', base, '#1d2126'], ['Opened', s.opened, '#3a4048'], ['Clicked', clicked, '#5f6670'], ['Quotes asked', F.quotes, '#c2410c'], ['Proposals sent', F.proposals, '#f08a24'],
+      ['Proposals won', F.won, '#fab336'], ['Orders placed', F.orders, '#d32a37'], ['Orders shipped', F.shipped, '#1f7a4d']];
+    var W = 1000, Hh = 300, n = st.length, cw = W / n, cy = 165, maxH = 150, top = Math.max(1, base || 1);
+    var hOf = function (v) { return v == null ? 4 : Math.max(v > 0 ? 10 : 4, maxH * Math.sqrt(Math.max(0, v) / top)); };
+    var svg = '';
+    st.forEach(function (x, i) {
+      var x0 = i * cw, h0 = hOf(x[1]), nx = st[i + 1], h1 = nx ? hOf(nx[1]) : h0, flat = cw * 0.55, x1 = x0 + cw;
+      var d = 'M' + x0 + ' ' + (cy - h0 / 2) + ' H' + (x0 + flat) + ' C' + (x0 + flat + (cw - flat) / 2) + ' ' + (cy - h0 / 2) + ' ' + (x0 + flat + (cw - flat) / 2) + ' ' + (cy - h1 / 2) + ' ' + x1 + ' ' + (cy - h1 / 2) +
+        ' V' + (cy + h1 / 2) + ' C' + (x0 + flat + (cw - flat) / 2) + ' ' + (cy + h1 / 2) + ' ' + (x0 + flat + (cw - flat) / 2) + ' ' + (cy + h0 / 2) + ' ' + (x0 + flat) + ' ' + (cy + h0 / 2) + ' H' + x0 + ' Z';
+      svg += '<path d="' + d + '" fill="' + x[2] + '" opacity=".92"></path>';
+      if (i) svg += '<line x1="' + x0 + '" y1="44" x2="' + x0 + '" y2="' + (Hh - 18) + '" stroke="#d9dcdf" stroke-width="1"></line>';
+      var p = x[1] == null ? '' : i === 6 ? '$' + n0(F.ordersValue || 0) : i === 7 ? '$' + n0(F.shippedValue || 0) : i === 0 ? '100%' : base ? Math.round(x[1] / base * 1000) / 10 + '% of sent' : '';
+      svg += '<text x="' + (x0 + 10) + '" y="22" font-size="13" fill="#5f6670" font-weight="600">' + esc(x[0]) + '</text>';
+      svg += '<text x="' + (x0 + 10) + '" y="52" font-size="26" fill="#1d2126" font-weight="700">' + (x[1] == null ? '–' : n0(x[1])) + '</text>';
+      if (p) svg += '<text x="' + (x0 + 10) + '" y="' + (Hh - 4) + '" font-size="11.5" fill="#8a9097">' + esc(p) + '</text>';
+    });
+    var money = function (v) { return '$' + n0(v || 0); };
+    var foot = F.orders == null ? 'Orders could not be read from Unleashed right now.' : n0(F.orders) + ' orders placed (' + money(F.ordersValue) + '), ' + n0(F.shipped) + ' shipped (' + money(F.shippedValue) + '), ' + n0(F.featured) + ' with a part shown in this e-mail.';
+    return '<section class="card"><div class="fbar" style="padding:0 0 10px"><h2>Funnel after this e-mail</h2></div><div style="overflow-x:auto"><svg viewBox="0 0 ' + W + ' ' + Hh + '" style="width:100%;min-width:720px;height:auto;display:block;font-family:inherit" role="img" aria-label="Funnel from sent to shipped orders">' + svg + '</svg></div>' +
+      '<p class="ml-note" style="margin:10px 0 0">' + esc(foot) + ' Counted since ' + esc(F.since) + ' for the people and customers who received it: quotes asked on the site, proposals sent from Max Control, orders in Unleashed. It shows what happened after the e-mail, not that the e-mail caused it.</p></section>';
+  }
   function viewRep() {
     var R = M().rep; if (R.loading) return A.ld();
     var s = R.stats, c = R.campaign, base = s.reached || 0;
@@ -342,6 +367,7 @@
     h += '<div class="kpis">' + A.tile('Sent', n0(base), n0(s.total) + ' on the list' + (s.queued ? ', ' + n0(s.queued) + ' still to go' : ''), '', 'dark') + A.tile('Opened', n0(s.opened), pct(s.opened, base) + ' of sent') + A.tile('Clicked', n0(s.humanClicked != null ? s.humanClicked : s.clicked), pct(s.humanClicked != null ? s.humanClicked : s.clicked, base) + ' of sent' + (s.humanClicked != null && s.clicked > s.humanClicked ? ', ' + n0(s.clicked - s.humanClicked) + ' only robots' : ''), '', s.clicked ? 'acc' : '') + A.tile('Unsubscribed', n0(s.unsubscribed), pct(s.unsubscribed, base)) + '</div>';
     h += '<div class="kpis">' + A.tile('Delivered', n0(s.delivered), s.delivered ? pct(s.delivered, base) + ' of sent' : 'press Refresh a few minutes after sending') + A.tile('Bounced', n0(s.bounced), 'address does not exist') + A.tile('Spam reports', n0(s.complained), '') + A.tile('Not sent', n0(s.held + s.failed), n0(s.held) + ' held, ' + n0(s.failed) + ' failed') + '</div>';
     h += '<p class="ml-note" style="margin:0 0 14px">Opens are only a hint: Apple Mail opens everything by itself and other programs hide it. Clicks are the number to trust, without the robots: company mail filters (Microsoft, Mimecast and others) open every link seconds after the e-mail arrives, and those clicks are left out of the counts.</p>';
+    if (R.funnel) h += funnelSvg(R, base);
     if (R.sales) { var SL = R.sales, m$ = function (n) { return '$' + n0(n); }; h += '<section class="card flush"><div class="fbar"><h2>Orders after this e-mail</h2></div>' + A.tbl([A.h0('Who'), A.hr('Customers'), A.hr('Orders in 7 days'), A.hr('Revenue in 7 days'), A.hr('Orders in 30 days'), A.hr('Revenue in 30 days')], [['Customers who clicked', SL.clickers, SL.click7, SL.click30], ['All customers who received', SL.customers, SL.all7, SL.all30]].map(function (x) { return '<tr><td><b>' + x[0] + '</b></td><td class="r">' + n0(x[1]) + '</td><td class="r">' + n0(x[2].orders) + '</td><td class="r">' + m$(x[2].revenue) + '</td><td class="r">' + n0(x[3].orders) + '</td><td class="r">' + m$(x[3].revenue) + '</td></tr>'; })) + '<p class="ml-note" style="padding:0 16px 14px">Invoiced orders in Unleashed since ' + esc(SL.since) + ', from the customers matched by e-mail. It shows what happened after the e-mail, not that the e-mail caused it.</p></section>'; }
     if (R.hot && R.hot.length) h += '<section class="card flush"><div class="fbar"><h2>Call list <span class="cnt">' + n0(R.hot.length) + '</span></h2><span class="sp"></span><span class="ml-note" style="margin:0">Clicked for real, looked at parts or built a list, and sent no quote or order yet</span></div>' +
       A.tbl([A.h0('Person'), A.h0('Salesperson'), A.h0('What they looked at'), A.hr('Score'), A.h0('Last activity'), A.h0('')], R.hot.map(function (x) { return '<tr><td><b>' + esc(x.company || x.email) + '</b><small>' + esc([x.name, x.email, x.phone].filter(Boolean).join(' · ')) + '</small></td><td>' + esc(x.salesperson || '-') + '</td><td>' +
