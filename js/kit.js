@@ -78,7 +78,7 @@
     var mx = 0; series.forEach(function (s) { s.data.forEach(function (v) { mx = Math.max(mx, +v || 0); }); });
     if (!mx) return empty(o.empty);
     var m = marks(mx), many = labels.length > 40, ax = Object.assign({}, AX, { axisLabel: { color: MUT, fontSize: 12, formatter: function (v) { return fmt(v, true); } } });
-    var opt = base({ grid: { left: o.left || 52, right: 28, top: 14, bottom: o.zoom ? 62 : 26 }, xAxis: Object.assign({ type: 'category', boundaryGap: false, data: labels }, AX, { axisLabel: { color: MUT, fontSize: 12, hideOverlap: true, alignMinLabel: 'left', alignMaxLabel: 'right' } }),
+    var opt = base({ grid: { left: o.left || 56, right: 36, top: 14, bottom: o.zoom ? 62 : 26 }, xAxis: Object.assign({ type: 'category', boundaryGap: false, data: labels }, AX, { axisLabel: { color: MUT, fontSize: 12, hideOverlap: true } }),
       yAxis: Object.assign({ type: 'value', min: 0, max: m.max, interval: m.step, splitLine: { lineStyle: { color: LINE } } }, ax),
       tooltip: ecTip(function (p) { var i = p[0].dataIndex; return tip(labels[i], series.map(function (s) { return [s.name, fmt(s.data[i]), s.c]; }), o.note ? o.note(i) : null); }),
       series: series.map(function (s) { var col = color(s.c); return { type: 'line', name: s.name, smooth: 0.35, smoothMonotone: 'x', connectNulls: true, data: s.data, symbol: 'circle', symbolSize: many ? 0 : 8, showSymbol: !many, lineStyle: { width: 2.5, color: col, cap: 'round' }, itemStyle: { color: col, borderColor: '#fff', borderWidth: 2 }, emphasis: { scale: 1.5 },
