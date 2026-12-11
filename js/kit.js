@@ -1,6 +1,8 @@
 /* Max Control chart kit: the Acolhe chart rules (shadcn style) rebuilt without React, on the ECharts the admin already loads.
    Rules that hold for every chart:
-   - Colour says the subject, never the position: the same subject keeps the same colour on every screen. Six tokens, --g0 to --g5.
+   - Colour says the subject, never the position: the same subject keeps the same colour on every screen. Six tokens, --g0 to --g5:
+     1 orange, the main number; 0 light peach, the period before or others; 2 red, result (quote, order); 3 blue, positive (hit, active);
+     4 yellow, goal or waiting; 5 graphite, loss or late.
    - One series, one colour. A gradient only fills an area (30% at the top to almost 0), the line stays solid.
    - The number is always written (card, legend or balloon), never only drawn. en-US numbers, whole percentages.
    - No borders on bars or slices: 2 px gaps. Bars 7 px rounded on top. Only horizontal grid lines; axes without lines or ticks, 12 px grey.
@@ -9,9 +11,9 @@
    - Motion: 700 ms ease-out on entry, none for people who asked for less motion.
    Used through window.MXK; the charts go through MXA.ec, so they mount and resize like every other chart of the admin. */
 (function () {
-  var C = { 0: '#9aa1ab', 1: '#3a4048', 2: '#d32a37', 3: '#1f7a4d', 4: '#e0a21b', 5: '#fc771d' };
+  var C = { 0: '#f2bd94', 1: '#fc771d', 2: '#d32a37', 3: '#1e1e87', 4: '#fab336', 5: '#3a4048' };
   var MUT = '#67676e', LINE = '#ececee', INK = '#1d2126';
-  var css = ':root{--g0:#9aa1ab;--g1:#3a4048;--g2:#d32a37;--g3:#1f7a4d;--g4:#e0a21b;--g5:#fc771d}' +
+  var css = ':root{--g0:#f2bd94;--g1:#fc771d;--g2:#d32a37;--g3:#1e1e87;--g4:#fab336;--g5:#3a4048}' +
     '@keyframes kup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes kfill{from{transform:scaleX(0)}to{transform:none}}@keyframes kfade{from{opacity:0}to{opacity:1}}' +
     '.kc{background:var(--card);border-radius:24px;padding:24px;margin:0 0 18px;min-width:0;display:flex;flex-direction:column;gap:20px;animation:kup .35s ease-out backwards}' +
     '.kc>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.kc h2{margin:0;font-size:16px;font-weight:600;line-height:22px;letter-spacing:-.01em}.kc header p{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--muted)}.kc>.kn{margin:0;font-size:12px;line-height:17px;color:var(--muted)}' +
@@ -29,8 +31,8 @@
     '.kfun svg{position:absolute;left:0;right:0;top:66px;width:100%;height:156px;pointer-events:none}.kfun .kcols{position:absolute;left:0;right:0;top:66px;height:156px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.kfun .kcols>div{position:relative}.kfun .kcols .ks{bottom:auto;top:40%}' +
     '.kafter{display:flex;flex-direction:column;gap:12px}.kafter>b{font-size:13px;font-weight:600}.kafter ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.kafter li{display:flex;flex-direction:column;background:var(--soft);border-radius:16px;padding:14px 16px}.kafter li span{font-size:13px;color:var(--muted)}.kafter li b{font-size:20px;font-weight:600;line-height:28px;letter-spacing:-.02em}.kafter li em{font-style:normal;font-size:12.5px;line-height:17px;color:var(--muted)}' +
     /* older pieces of the admin brought onto the same colours: sold = 1, goal = 5, last year and others = 0, hit = 3 */
-    '.pbar{background:rgba(58,64,72,.14)}.pbar i{background:var(--g1)}.race1 .ym{background:rgba(58,64,72,.14)}.race1 .ym i{background:var(--g1)}.race1 .ym i.hit{background:var(--g3)}.mbact{background:var(--g1)}.lg.b{background:var(--g1)}.lg.a{background:var(--g5)}.mgoal{border-top-color:var(--g5)}.mlast{border-top-color:var(--g0)}.lg.c{border-top-color:var(--g0)}' +
-    '.hb{gap:2px}.hb i.active{background:var(--g3)}.hb i.due{background:var(--g4)}.hb i.overdue{background:var(--g5)}.hb i.new{background:var(--g1)}.hb i.one_time{background:var(--g0)}.hb i.lost{background:var(--g2)}' +
+    '.pbar{background:rgba(252,119,29,.14)}.pbar i{background:var(--g1)}.race1 .ym{background:rgba(252,119,29,.14)}.race1 .ym i{background:var(--g1)}.race1 .ym i.hit{background:var(--g3)}.mbact{background:var(--g5)}.lg.b{background:var(--g5)}.lg.a{background:var(--g1)}.mgoal{border-top-color:var(--g1)}.mlast{border-top-color:var(--g3)}.lg.c{border-top-color:var(--g3)}' +
+    '.hb{gap:2px}.hb i.active{background:var(--g3)}.hb i.due{background:var(--g4)}.hb i.overdue{background:var(--g2)}.hb i.new{background:var(--g1)}.hb i.one_time{background:var(--g0)}.hb i.lost{background:var(--g5)}' +
     '@media (max-width:760px){.kfun{overflow-x:auto}.kfun>div{min-width:720px;position:relative}}' +
     '@media (prefers-reduced-motion:reduce){.kc,.ktr>i,.kfun svg path{animation:none!important;transition:none!important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -81,7 +83,7 @@
       tooltip: ecTip(function (p) { var i = p[0].dataIndex; return tip(labels[i], series.map(function (s) { return [s.name, fmt(s.data[i]), s.c]; }), o.note ? o.note(i) : null); }),
       series: series.map(function (s) { var col = color(s.c); return { type: 'line', name: s.name, smooth: true, data: s.data, symbol: 'circle', symbolSize: many ? 0 : 8, showSymbol: !many, lineStyle: { width: 2.5, color: col, cap: 'round' }, itemStyle: { color: col, borderColor: '#fff', borderWidth: 2 }, emphasis: { scale: 1.5 },
         areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: rgba(col, 0.3) }, { offset: 1, color: rgba(col, 0.02) }] } } }; }) });
-    if (o.zoom) { opt.dataZoom = [{ type: 'inside', startValue: o.zoom[0], endValue: o.zoom[1] }, { type: 'slider', height: 22, bottom: 8, startValue: o.zoom[0], endValue: o.zoom[1], borderColor: 'transparent', backgroundColor: '#f4f4f5', fillerColor: 'rgba(58,64,72,.12)', handleStyle: { color: '#fff', borderColor: '#c9ccd1' }, moveHandleSize: 0, showDetail: false, dataBackground: { lineStyle: { color: '#c9ccd1' }, areaStyle: { color: '#e9eaec' } }, selectedDataBackground: { lineStyle: { color: C[1] }, areaStyle: { color: rgba(C[1], 0.15) } } }]; opt.onZoom = o.onZoom; }
+    if (o.zoom) { opt.dataZoom = [{ type: 'inside', startValue: o.zoom[0], endValue: o.zoom[1] }, { type: 'slider', height: 22, bottom: 8, startValue: o.zoom[0], endValue: o.zoom[1], borderColor: 'transparent', backgroundColor: '#f4f4f5', fillerColor: 'rgba(252,119,29,.14)', handleStyle: { color: '#fff', borderColor: '#c9ccd1' }, moveHandleSize: 0, showDetail: false, dataBackground: { lineStyle: { color: '#c9ccd1' }, areaStyle: { color: '#e9eaec' } }, selectedDataBackground: { lineStyle: { color: C[1] }, areaStyle: { color: rgba(C[1], 0.15) } } }]; opt.onZoom = o.onZoom; }
     return A().ec(o.h || 264, opt);
   }
 
@@ -150,8 +152,8 @@
     var li = steps.map(function (s, i) { var prev = i ? steps[i - 1].n : null, pt = i ? pct(s.n, first) : '100', pp = i && skip.indexOf(i) < 0 ? pct(s.n, prev) : null;
       return '<li><span title="' + esc(s.name) + '">' + esc(s.name) + '</span><b>' + (s.n == null ? '–' : num(s.n)) + '</b><div>' + (s.n != null && pt != null ? '<b>' + pt + '% of the total</b>' : '') + '<span>' + (pp != null ? pp + '% of previous' : '') + '</span>' + (s.see ? '<a ' + s.see + '>See who →</a>' : '') + '</div></li>'; }).join('');
     var tips = steps.map(function (s, i) { var prev = i ? steps[i - 1].n : null, pp = i && skip.indexOf(i) < 0 ? pct(s.n, prev) : null;
-      return '<div class="kh">' + (s.n == null ? '' : '<span class="ks" aria-hidden="true">' + tip(s.name, [[s.unit || o.unit || 'People', num(s.n), i < n / 2 ? 1 : 2]], [pp != null ? pp + '% of the step before' : '', s.note || ''].filter(Boolean).join(' · ') || null) + '</span>') + '</div>'; }).join('');
-    return '<div class="kfun' + (steps.some(function (s) { return s.see; }) ? ' see' : '') + '"><div style="position:relative"><ol>' + li + '</ol><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(steps.map(function (s) { return s.name + ' ' + num(s.n); }).join(', ')) + '"><defs><linearGradient id="' + id + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + C[1] + '"></stop><stop offset=".38" stop-color="#6b5560"></stop><stop offset=".68" stop-color="' + C[2] + '"></stop><stop offset="1" stop-color="' + C[5] + '"></stop></linearGradient></defs><path d="' + d + '" fill="url(#' + id + ')" fill-opacity=".92" style="animation:kfade .7s ease-out backwards"></path></svg><div class="kcols">' + tips + '</div></div></div>';
+      return '<div class="kh">' + (s.n == null ? '' : '<span class="ks" aria-hidden="true">' + tip(s.name, [[s.unit || o.unit || 'People', num(s.n), i < n / 2 ? 3 : 1]], [pp != null ? pp + '% of the step before' : '', s.note || ''].filter(Boolean).join(' · ') || null) + '</span>') + '</div>'; }).join('');
+    return '<div class="kfun' + (steps.some(function (s) { return s.see; }) ? ' see' : '') + '"><div style="position:relative"><ol>' + li + '</ol><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(steps.map(function (s) { return s.name + ' ' + num(s.n); }).join(', ')) + '"><defs><linearGradient id="' + id + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + C[3] + '"></stop><stop offset=".42" stop-color="' + C[2] + '"></stop><stop offset=".75" stop-color="' + C[1] + '"></stop><stop offset="1" stop-color="' + C[4] + '"></stop></linearGradient></defs><path d="' + d + '" fill="url(#' + id + ')" fill-opacity=".92" style="animation:kfade .7s ease-out backwards"></path></svg><div class="kcols">' + tips + '</div></div></div>';
   }
 
   /** Steps after the funnel, number only. title; steps: [{name, n, note}] */
