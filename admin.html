@@ -492,7 +492,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
 <div id="app"><div class="app"><div class="skel" role="status" aria-busy="true" aria-label="Loading"><i style="height:52px;border-radius:999px"></i><i style="height:44px;width:min(260px,60%)"></i><i style="height:120px"></i><i style="height:220px"></i></div></div></div>
 <script src="/js/admin-subs.js?v=1"></script>
 <script src="/js/morphdom.min.js?v=1"></script>
-<script src="/js/kit.js?v=3"></script>
+<script src="/js/kit.js?v=4"></script>
 <script src="/js/datepick.js?v=3" defer></script>
 <script>
 (function () {
@@ -726,8 +726,8 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   function pin(c) { return c.portal ? ' <span class="st portal" title="Has portal access">portal</span>' : ''; }
   // lying bars of the kit; the label may hold small HTML (a code, a note)
   function barRows(rows, lab, val, fmt, c) { rows = rows || []; if (!rows.length) return MXK.empty('No data yet.'); var K = MXK, col = K.color(c == null ? 1 : c), mx = Math.max.apply(null, rows.map(function (r) { return +r[val] || 0; }).concat([1])), total = rows.reduce(function (t, r) { return t + (+r[val] || 0); }, 0), f = fmt || n0;
-    return '<ul class="kbars">' + rows.map(function (r, i) { var v = +r[val] || 0, L = lab(r), plain = String(L).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-      return '<li class="kh" tabindex="0"><span class="kl"><span>' + L + '</span><b>' + f(v) + '</b></span><span class="ktr" style="background:' + K.rgba(col, 0.14) + '"><i style="width:' + (v / mx * 100) + '%;min-width:' + (v > 0 ? 6 : 0) + 'px;background:' + col + ';animation-delay:' + i * 45 + 'ms"></i></span><span class="ks" aria-hidden="true">' + K.tip(plain, [['Total', f(v), c == null ? 1 : c]], total ? K.pct(v, total) + '% of the total' : null) + '</span></li>'; }).join('') + '</ul>'; }
+    return '<ul class="mkbars">' + rows.map(function (r, i) { var v = +r[val] || 0, L = lab(r), plain = String(L).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      return '<li class="mkh" tabindex="0"><span class="mkl"><span>' + L + '</span><b>' + f(v) + '</b></span><span class="mktr" style="background:' + K.rgba(col, 0.14) + '"><i style="width:' + (v / mx * 100) + '%;min-width:' + (v > 0 ? 6 : 0) + 'px;background:' + col + ';animation-delay:' + i * 45 + 'ms"></i></span><span class="mks" aria-hidden="true">' + K.tip(plain, [['Total', f(v), c == null ? 1 : c]], total ? K.pct(v, total) + '% of the total' : null) + '</span></li>'; }).join('') + '</ul>'; }
   function th(key, label, sk, right) { var s = S[sk] || {}; return '<th' + (right ? ' class="r"' : '') + '>' + (key ? '<button data-act="sort" data-sk="' + sk + '" data-k="' + key + '" class="' + (s.k === key ? 'on' : '') + '">' + label + (s.k === key ? ic(s.d > 0 ? 'up' : 'dn', 12) : '') + '</button>' : label) + '</th>'; }
   // every table sorts by any plain column header: the value is read from the cell text (money, numbers, "3 days ago", dates, then text).
   // Tables that sort on the server (th) or show only a slice of their rows (cls "nosort") keep their own behaviour.
@@ -1864,7 +1864,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     var main = '';
     // access requests: a company wants to buy and cannot until someone approves
     var pend = S.data && okTab('clients') ? S.data.accounts.filter(function (a) { return a.status === 'pending'; }) : [];
-    if (pend.length) main += blk('Access requests', pend.length, true, pend.slice(0, 5).map(function (a) { return row({ lvl: 'red', t: a.company || 'Company', s: (a.users[0] ? a.users[0].email : '') + (a.city || a.state ? ' · ' + [a.city, a.state].filter(Boolean).join(', ') : ''), open: 'data-act="acc" data-id="' + esc(a.id) + '"', age: (a.created || a.created_at) ? age(now - Date.parse(a.created || a.created_at)) : '', x: '<button class="btn sm" data-act="cst" data-s="pending">Review</button>' }); }).join(''));
+    if (pend.length) main += blk('Access requests', pend.length, true, pend.slice(0, 5).map(function (a) { return row({ lvl: 'red', t: a.company || 'Company', s: (a.users[0] ? a.users[0].email : '') + (a.city || a.state ? ' · ' + [a.city, a.state].filter(Boolean).join(', ') : ''), open: 'data-act="acc" data-id="' + esc(a.id) + '"', age: (function (t) { t = Date.parse(t); if (isNaN(t)) t = Date.parse(String(a.created || a.created_at).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); return isNaN(t) ? '' : age(now - t); })(a.created || a.created_at || ''), x: '<button class="btn sm" data-act="cst" data-s="pending">Review</button>' }); }).join(''));
     // reply: new deals waiting for a first answer
     var deals = ((C && C.deals) || []).filter(function (d) { var s2 = crmStage(d.stage); return s2 && s2.kind === 'open' && (!who || d.owner === who); });
     var rep = deals.filter(function (d) { return d.stage === 'new' && now - Date.parse(d.stage_at) >= day; }).sort(function (a, b) { return Date.parse(a.stage_at) - Date.parse(b.stage_at); });
@@ -2066,7 +2066,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     var CL = { day: 'Today', week: 'This week', month: 'This month', year: 'This year' }, h = pgRace(G.race, cyc);
     h += '<section class="card"><div class="gh" style="margin-bottom:12px"><h3 style="margin:0">Ranking <small class="muted" style="font-weight:400">by % of goal</small></h3><div class="seg">' + ['day', 'week', 'month', 'year'].map(function (k) { return '<button data-act="pg-cycle" data-v="' + k + '" class="' + (cyc === k ? 'on' : '') + '">' + CL[k] + '</button>'; }).join('') + '</div></div>';
     h += rows.length ? '<div class="lb">' + rows.map(function (r) {
-      var pc = r.pct == null ? 0 : r.pct, pr = Math.min(100, Math.round(pc * 100)), lvi = Math.max(0, G.levels.map(function (l) { return l[0]; }).indexOf(r.level.name));
+      var pc = r.pct == null ? 0 : r.pct, pr = Math.max(0, Math.min(100, Math.round(pc * 100))), lvi = Math.max(0, G.levels.map(function (l) { return l[0]; }).indexOf(r.level.name));
       return '<div class="lbr' + (r.me ? ' me' : '') + '"><div class="rk">' + r.rank + '</div><div class="lbn"><b>' + esc(r.sp) + (r.me ? ' (you)' : '') + '</b> <span class="lvl" style="--c:' + LV[Math.min(lvi, 5)] + '" data-tip="' + (r.level.next ? n0(r.level.need) + ' points to ' + esc(r.level.next) : 'Top level') + '">' + esc(r.level.name) + '</span><div class="pbar" data-tip="' + (r.goal != null ? 'Goal ' + m0(r.goal) + (r.auto ? ' (automatic, from the last 3 months)' : '') : 'Goal visible only to the owner') + '"><i style="width:' + pr + '%"></i>' + (cyc === 'month' ? '<u style="left:' + pace + '%"></u>' : cyc === 'year' ? '<u style="left:' + Math.round(G.yearPace * 100) + '%"></u>' : '') + '</div>' +
         '<div class="lbs">' + (r.pct == null ? 'No goal yet' : Math.round(pc * 100) + '% of goal') + (r.sales != null ? ' · ' + m0(r.sales) : '') + ' · ' + r.orders + ' orders' + (r.badges.length ? ' · ' + r.badges.map(function (b) { return pgBadge(b, G.badges); }).join(' ') : '') + '</div></div><div class="pts"><b>' + n0(r.points) + '</b><small>points</small></div></div>'; }).join('') + '</div>' : '<div class="empty">No sales in this cycle yet.</div>';
     h += '</section>';
