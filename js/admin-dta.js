@@ -13,7 +13,7 @@
     '.dt-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 16px}.dt-top .sp{flex:1}.dt-2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin:0 0 18px;align-items:stretch}@media(max-width:1100px){.dt-2{grid-template-columns:1fr}}' +
     '.dt-fn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}.dt-fs{position:relative;border-radius:16px;background:var(--soft,#f4f5f7);padding:14px 16px}.dt-fs small{display:block;font-size:12.5px;color:#6b7480}.dt-fs b{display:block;font-size:26px;line-height:1.15;margin:4px 0 2px}.dt-fs em{font-style:normal;font-size:12.5px;font-weight:600;color:#16191d}.dt-fs.on{background:#16191d;color:#fff}.dt-fs.on small{color:rgba(255,255,255,.65)}.dt-fs.on em{color:#f9c58d}' +
     '.dt-fs i{display:block;height:6px;border-radius:999px;background:#f08a24;margin-top:10px;transition:width .6s cubic-bezier(.25,.8,.25,1)}' +
-    '.dt-sb{display:flex;align-items:center;gap:8px;min-width:120px}.dt-sb span{flex:1;min-width:50px;max-width:170px;height:8px;border-radius:4px;background:#eef0f2;overflow:hidden}.dt-sb i{display:block;height:100%;border-radius:4px;background:#f08a24}.dt-sb small{color:#6b7480;min-width:30px}' +
+    '.dt-sb{display:flex;align-items:center;gap:8px;min-width:120px}.dt-sb span{flex:1;min-width:50px;max-width:170px;height:6px;border-radius:99px;background:rgba(58,64,72,.14);overflow:hidden}.dt-sb i{display:block;height:100%;border-radius:99px;background:var(--g1);transform-origin:left;animation:kfill .7s cubic-bezier(.2,.8,.2,1) backwards}.dt-sb small{color:#6b7480;min-width:30px}' +
     '.dt-2 .tw{overflow:hidden}.dt-2 table.dt{min-width:0!important;width:100%;table-layout:auto}.dt-2 table.dt td,.dt-2 table.dt th{white-space:normal;padding-left:12px;padding-right:12px}.dt-2 table.dt td:first-child,.dt-2 table.dt th:first-child{padding-left:24px}.dt-2 table.dt td.r{white-space:nowrap}.dt-2 .dt-sb{min-width:96px}.dt-2 .dt-sb span{min-width:40px}' +
     '.dt-mx{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px 2px 7px;background:#d6303f;color:#fff;margin-right:6px;white-space:nowrap}.dt-mx::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}.dt-mx.p{background:#1e1e87}' +
     '.dt-lk{display:inline;border:0;background:none;padding:0;margin:0;font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}' +
@@ -76,14 +76,9 @@
     var cur = d.totals.main.currency, val = function (x) { return Number((x.revenue || {})[cur]) || 0; }, top = 0; list.forEach(function (x, i) { if (val(x) >= val(list[top])) top = i; });
     var lab = function (x) { var k = x.key; return g === 'month' ? k.slice(5) + '/' + k.slice(2, 4) : MON[+k.slice(5, 7) - 1] + ' ' + (+k.slice(8, 10)); };
     var tip = function (x) { var k = x.key; if (g === 'month') return k; if (g === 'day') return lab(x) + ', ' + k.slice(0, 4); var e = new Date(k + 'T12:00:00Z'); e.setUTCDate(e.getUTCDate() + 6); var ek = e.toISOString().slice(0, 10); return 'Week of ' + lab(x) + ' to ' + MON[+ek.slice(5, 7) - 1] + ' ' + (+ek.slice(8, 10)); };
-    return A.ec(250, { grid: { left: 56, right: 10, top: 18, bottom: 26 }, xAxis: { type: 'category', data: list.map(lab), axisTick: { show: false }, axisLine: { lineStyle: { color: C.line } }, axisLabel: { color: C.mut, fontSize: 12, interval: 'auto', hideOverlap: true } }, yAxis: A.ecAx(function (v) { return cash0(v, cur); }),
-      tooltip: A.ecTip(function (p) { var x = list[p[0].dataIndex]; return '<b>' + esc(tip(x)) + '</b><div style="margin:6px 0 2px">' + A.ecTipRow(C.acc, 'Revenue', rev(x.revenue).replace(/<br>/g, ' + ')) + A.ecTipRow(C.grey, 'Courses sold', n0(x.sales)) + '</div>'; }, { axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(22,25,29,.05)' } } }),
-      series: [{ type: 'bar', barMaxWidth: 34, data: list.map(function (x, i) { return { value: val(x), itemStyle: { color: i === top ? C.ink : C.acc, borderRadius: [8, 8, 0, 0] } }; }), label: { show: list.length <= 20, position: 'top', color: C.mut, fontSize: 11, formatter: function (p) { var n = list[p.dataIndex].sales; return n ? n0(n) : ''; } } }] });
+    return MXK.cols(list.map(function (x) { return [lab(x), val(x)]; }), 1, { h: 250, axis: true, name: 'Revenue', fmt: function (v, ax) { return cash0(v, cur); }, share: false, note: function (i) { var x = list[i]; return tip(x) + ', ' + n0(x.sales) + ' course' + (x.sales === 1 ? '' : 's') + ' sold'; }, empty: 'No sale in this period.' });
   }
-  function chWeek(a) { if (!A.ec) return ''; var w = a.wd, top = 0; w.forEach(function (x, i) { if (x.sales > w[top].sales) top = i; });
-    return A.ec(170, { grid: { left: 34, right: 10, top: 18, bottom: 24 }, xAxis: { type: 'category', data: w.map(function (x) { return x.key; }), axisTick: { show: false }, axisLine: { lineStyle: { color: C.line } }, axisLabel: { color: C.mut, fontSize: 12 } }, yAxis: A.ecAx(function (v) { return n0(v); }),
-      tooltip: A.ecTip(function (p) { return '<b>' + esc(w[p[0].dataIndex].key) + '</b><div style="margin:6px 0 2px">' + A.ecTipRow(C.acc, 'Courses sold', n0(p[0].value)) + '</div>'; }, { axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(22,25,29,.05)' } } }),
-      series: [{ type: 'bar', barMaxWidth: 34, data: w.map(function (x, i) { return { value: x.sales, itemStyle: { color: i === top ? C.ink : C.acc, borderRadius: [8, 8, 0, 0] } }; }) }] }); }
+  function chWeek(a) { var w = a.wd || []; return MXK.cols(w.map(function (x) { return [x.key, x.sales]; }), 1, { h: 190, name: 'Courses sold', empty: 'No sale in this period.' }); }
 
   function setup(d) {
     var h = '';
@@ -93,9 +88,11 @@
     else if (d.wfNote) h += '<div class="dt-box"><b>The forms could not be read.</b> ' + esc(d.wfNote) + '</div>';
     return h;
   }
-  function funnel(d, big) { var f = d.funnel || { leads: 0, tried: 0, bought: 0 }, mx = f.leads || 1;
-    function step(cls, label, n, sub) { return '<div class="dt-fs ' + cls + '"><small>' + label + '</small><b>' + n0(n) + '</b><em>' + sub + '</em><i style="width:' + Math.max(3, Math.round(n / mx * 100)) + '%"></i></div>'; }
-    return '<div class="dt-fn">' + step('', 'Answered the form', f.leads, 'pre-checkout on the site') + step('', 'Opened a purchase', f.tried, share(f.tried, f.leads) + ' of the answers') + step('on', 'Bought', f.bought, share(f.bought, f.leads) + ' of the answers') + '</div>' +
+  // from the form to the purchase: the funnel of the chart kit when there is room, its bars in a narrow column
+  function funnel(d, big) { var f = d.funnel || { leads: 0, tried: 0, bought: 0 };
+    if (!f.leads) return MXK.empty('No form answers in this period.');
+    var steps = [{ name: 'Answered the form', n: f.leads }, { name: 'Opened a purchase', n: f.tried }, { name: 'Bought', n: f.bought }];
+    return (big ? MXK.funnel(steps, { unit: 'People' }) : MXK.bars(steps.map(function (x) { return [x.name, x.n]; }), 1, { name: 'People', share: false })) +
       (big ? '<p class="dt-note" style="padding:8px 0 0">' + n0(f.leads - f.bought) + ' people answered and did not buy' + (f.value ? ', ' + cash0(f.value) + ' in courses they were looking at' : '') + '. They are in the Leads view, with phone and e-mail.</p>' : ''); }
   function dimTable(d, m, lim) { var a = d.analytics || {}, list = (a[m.an] || []).slice(0, lim || 60), lab = DIM.filter(function (t) { return t[0] === m.an; })[0], mxs = list.reduce(function (z, x) { return Math.max(z, x.sales); }, 0), tot = list.reduce(function (z, x) { return z + x.sales; }, 0);
     return A.tbl([A.h0(lab ? lab[1] : ''), A.hr('Form leads'), A.hr('Leads who bought'), A.hr('Lead to sale'), A.hr('Buyers'), A.hr('Courses sold'), A.hr('Revenue'), A.h0('Share of sales'), A.hr('Refunds'), A.hr('Max customers')], list.map(function (x) {
