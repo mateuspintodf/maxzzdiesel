@@ -492,7 +492,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
 <div id="app"><div class="app"><div class="skel" role="status" aria-busy="true" aria-label="Loading"><i style="height:52px;border-radius:999px"></i><i style="height:44px;width:min(260px,60%)"></i><i style="height:120px"></i><i style="height:220px"></i></div></div></div>
 <script src="/js/admin-subs.js?v=1"></script>
 <script src="/js/morphdom.min.js?v=1"></script>
-<script src="/js/kit.js?v=3"></script>
+<script src="/js/kit.js?v=6"></script>
 <script src="/js/datepick.js?v=3" defer></script>
 <script>
 (function () {
@@ -521,7 +521,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
     search: '<path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" />',
     down: '<path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" />',
-    up: '<path d="m18 15-6-6-6 6" />',
+    up: '<path d="m18 15-6-6-6 6" />', chv: '<path d="m6 9 6 6 6-6" />',
     dl: '<path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" />',
     check: '<path d="M20 6 9 17l-5-5" />',
     key: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />',
@@ -648,7 +648,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     var sk = !!app.querySelector('.skel'), ap = app.querySelector('.app'); if (S._sk && !sk && ap && S._rvl !== S.tab) { S._rvl = S.tab; ap.classList.add('rvl'); setTimeout(function () { ap.classList.remove('rvl'); }, 800); } S._sk = sk;
   }
   function usersSeg() { if (!okTab('clients')) return ''; return '<div class="useg"><div class="seg"><button data-tab="clients" class="' + (S.tab === 'clients' ? 'on' : '') + '">' + ic('globe', 15) + ' Portal customers</button>' + (okTab('admins') ? '<button data-tab="admins" class="' + (S.tab === 'admins' ? 'on' : '') + '">' + ic('users', 15) + ' Team</button>' : '') + '</div><span class="muted">' + (S.tab === 'clients' ? 'Companies and people who buy in the wholesale portal.' : 'People who use Max Control, and what each one can see.') + '</span></div>'; }
-  var VIEWS = { today: drawToday, emails: function () { return mktSuggest() + (window.MXMail ? window.MXMail.view() : ld()); }, social: function () { return window.MXSocial ? window.MXSocial.view() : ld(); }, dta: function () { return window.MXDta ? window.MXDta.view() : ld(); }, profile: function () { return '<div class="acct">' + drawProfile() + drawSec() + '</div>'; }, sec: drawSec, pipe: drawPipe, dash: drawDash, clients: function () { return usersSeg() + drawClients(); }, prospects: drawProspects, audit: drawAudit, import: drawImport, terms: drawTerms, vouchers: drawVouchers, products: drawProducts, events: drawEvents, loyalty: drawLoyalty, admins: function () { return usersSeg() + drawAdmins(); }, dir: drawDir, segments: drawSegments, campaigns: drawCampaigns, bcomp: drawBComp, stream: drawStream, sa: drawSA, goals: drawGoals, crm: drawCrm };
+  var VIEWS = { today: drawToday, emails: function () { return (window.MXMail && MXMail.home && !MXMail.home() ? '' : mktSuggest()) + (window.MXMail ? window.MXMail.view() : ld()); }, social: function () { return window.MXSocial ? window.MXSocial.view() : ld(); }, dta: function () { return window.MXDta ? window.MXDta.view() : ld(); }, profile: function () { return '<div class="acct">' + drawProfile() + drawSec() + '</div>'; }, sec: drawSec, pipe: drawPipe, dash: drawDash, clients: function () { return usersSeg() + drawClients(); }, prospects: drawProspects, audit: drawAudit, import: drawImport, terms: drawTerms, vouchers: drawVouchers, products: drawProducts, events: drawEvents, loyalty: drawLoyalty, admins: function () { return usersSeg() + drawAdmins(); }, dir: drawDir, segments: drawSegments, campaigns: drawCampaigns, bcomp: drawBComp, stream: drawStream, sa: drawSA, goals: drawGoals, crm: drawCrm };
   function loadTab(t) {
     var bd = '&days=' + (S.bdays || 30), sf = S.sf || {};
     if (t === 'dash') { api('followups').then(function (r) { if (r._status === 200) { S.fus = r; draw(); } }); api('dash', null, '&days=' + (S.days || 30)).then(function (r) { if (r._status === 200) { S.dash = r; draw(); } else fail(r); }); api('dash-ai').then(function (r) { if (r._status === 200) { S.ai = r; draw(); } }); if (S.dview === 'customers' && !S.dc) loadDc(); return; }
@@ -726,8 +726,8 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   function pin(c) { return c.portal ? ' <span class="st portal" title="Has portal access">portal</span>' : ''; }
   // lying bars of the kit; the label may hold small HTML (a code, a note)
   function barRows(rows, lab, val, fmt, c) { rows = rows || []; if (!rows.length) return MXK.empty('No data yet.'); var K = MXK, col = K.color(c == null ? 1 : c), mx = Math.max.apply(null, rows.map(function (r) { return +r[val] || 0; }).concat([1])), total = rows.reduce(function (t, r) { return t + (+r[val] || 0); }, 0), f = fmt || n0;
-    return '<ul class="kbars">' + rows.map(function (r, i) { var v = +r[val] || 0, L = lab(r), plain = String(L).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-      return '<li class="kh" tabindex="0"><span class="kl"><span>' + L + '</span><b>' + f(v) + '</b></span><span class="ktr" style="background:' + K.rgba(col, 0.14) + '"><i style="width:' + (v / mx * 100) + '%;min-width:' + (v > 0 ? 6 : 0) + 'px;background:' + col + ';animation-delay:' + i * 45 + 'ms"></i></span><span class="ks" aria-hidden="true">' + K.tip(plain, [['Total', f(v), c == null ? 1 : c]], total ? K.pct(v, total) + '% of the total' : null) + '</span></li>'; }).join('') + '</ul>'; }
+    return '<ul class="mkbars">' + rows.map(function (r, i) { var v = +r[val] || 0, L = lab(r), plain = String(L).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      return '<li class="mkh" tabindex="0"><span class="mkl"><span>' + L + '</span><b>' + f(v) + '</b></span><span class="mktr" style="background:' + K.rgba(col, 0.14) + '"><i style="width:' + (v / mx * 100) + '%;min-width:' + (v > 0 ? 6 : 0) + 'px;background:' + col + ';animation-delay:' + i * 45 + 'ms"></i></span><span class="mks" aria-hidden="true">' + K.tip(plain, [['Total', f(v), c == null ? 1 : c]], total ? K.pct(v, total) + '% of the total' : null) + '</span></li>'; }).join('') + '</ul>'; }
   function th(key, label, sk, right) { var s = S[sk] || {}; return '<th' + (right ? ' class="r"' : '') + '>' + (key ? '<button data-act="sort" data-sk="' + sk + '" data-k="' + key + '" class="' + (s.k === key ? 'on' : '') + '">' + label + (s.k === key ? ic(s.d > 0 ? 'up' : 'dn', 12) : '') + '</button>' : label) + '</th>'; }
   // every table sorts by any plain column header: the value is read from the cell text (money, numbers, "3 days ago", dates, then text).
   // Tables that sort on the server (th) or show only a slice of their rows (cls "nosort") keep their own behaviour.
@@ -1327,6 +1327,8 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
       m += !DL ? ld() : DL.length ? tbl([h0('Deal'), h0('Stage'), h0('Owner'), hr('Amount'), h0('')], DL.map(function (o) { var os = (R.dst || []).filter(function (x) { return x.key === o.stage; })[0] || {};
         return '<tr><td><b>' + esc(o.title) + '</b><br><small class="muted">Updated ' + esc(crmAgo(o.updated_at)) + '</small></td><td><span class="stc"><i style="background:' + esc(os.color || '#9aa1ab') + '"></i>' + esc(os.label || o.stage) + '</span></td><td>' + esc(o.owner || '') + '</td><td class="r">' + (o.value ? m0(o.value) : '') + '</td><td class="r"><button class="btn ghost sm" data-act="crm-goto" data-id="' + esc(o.id) + '">' + ic('open', 14) + ' Open in CRM</button></td></tr>'; }), 'dt') : '<div class="empty">No deals with this customer yet. Start one with New deal.</div>'; }
     if (tab === 'sales') {
+      if (d.open && d.open.length) m += '<div class="dsec" style="border-top:0;padding-top:0"><h3>Open orders in Unleashed</h3>' + tbl([h0('Order'), h0('Status'), h0('Date'), hr('Lines'), hr('Subtotal')], d.open.map(function (o) { return '<tr><td class="mono">' + esc(o.number) + '</td><td>' + esc(o.status) + '</td><td>' + esc(fmtAt(o.date)) + '</td><td class="r">' + n0(o.lines.length) + '</td><td class="r">' + m0(o.subtotal) + '</td></tr>'; })) + '<p class="muted" style="margin:6px 0 0;font-size:12.5px">Read live from Unleashed. They join the invoices below once invoiced.</p></div>';
+      else if (d.open === null && R.code) m += '<p class="muted" style="margin:0 0 10px;font-size:12.5px">Open orders could not be read from Unleashed right now.</p>';
       if (d.sales && sm) {
         m += '<div class="dsec" style="border-top:0;padding-top:0"><h3>Revenue by month</h3>' + months(d.sales.months, 120) + '</div>';
         m += '<div class="dsec"><h3>Parts they buy</h3>' + tbl([h0('Part'), hr('Units'), hr('Orders'), hr('Revenue'), h0('Last')], (d.sales.parts || []).map(function (p) { return '<tr><td>' + pname(p) + '</td><td class="r">' + n0(p.q) + '</td><td class="r">' + p.n + '</td><td class="r b">' + k$(p.v) + '</td><td>' + esc(p.last) + '</td></tr>'; })) + '</div>';
@@ -1832,9 +1834,12 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     if (!all.length) return '';
     var open = S.sugOpen, shown = open ? L : L.slice(0, 3), busy = S.sugBusy || '';
     var who1 = function (m) { return m.by_email ? String(m.by_email).split('@')[0] : 'someone'; };
-    var h = '<section class="card sug"><div class="ch"><h2>Suggested campaigns <span class="cnt">' + L.length + '</span></h2><span class="row" style="gap:16px">' +
+    if (S.sugFold == null) { try { S.sugFold = localStorage.getItem('mx.sugFold') === '1'; } catch (e) { S.sugFold = false; } }
+    var fold = S.sugFold, tg = '<button class="ib sm" data-act="sug-fold" aria-expanded="' + (fold ? 'false' : 'true') + '" aria-label="' + (fold ? 'Show the suggestions' : 'Hide the suggestions') + '">' + ic(fold ? 'chv' : 'up', 16) + '</button>';
+    if (fold) return '<section class="card sug"><div class="ch" style="margin:0"><h2 data-act="sug-fold" style="cursor:pointer">Suggested campaigns <span class="cnt">' + L.length + '</span></h2>' + tg + '</div></section>';
+    var h = '<section class="card sug"><div class="ch"><h2 data-act="sug-fold" style="cursor:pointer">Suggested campaigns <span class="cnt">' + L.length + '</span></h2><span class="row" style="gap:16px;align-items:center">' +
       (hid ? '<button class="lnk" data-act="sug-hid">' + (S.sugHid ? 'Hide done and dismissed' : hid + ' done or dismissed') + '</button>' : '') +
-      (L.length > 3 ? '<button class="lnk" data-act="sug-open">' + (open ? 'Show less' : 'Show all') + '</button>' : '') + '</span></div>';
+      (L.length > 3 ? '<button class="lnk" data-act="sug-open">' + (open ? 'Show less' : 'Show all') + '</button>' : '') + tg + '</span></div>';
     if (!L.length && !S.sugHid) h += '<p class="muted" style="margin:4px 0 0">Nothing new to act on. New suggestions show up as the sales data changes.</p>';
     h += shown.map(function (a) {
       var i = acts.indexOf(a), k = sugKey(a), m = M[k], n = (a.who || []).length, b = busy === k, dis = b ? ' disabled' : '';
@@ -1864,7 +1869,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     var main = '';
     // access requests: a company wants to buy and cannot until someone approves
     var pend = S.data && okTab('clients') ? S.data.accounts.filter(function (a) { return a.status === 'pending'; }) : [];
-    if (pend.length) main += blk('Access requests', pend.length, true, pend.slice(0, 5).map(function (a) { return row({ lvl: 'red', t: a.company || 'Company', s: (a.users[0] ? a.users[0].email : '') + (a.city || a.state ? ' · ' + [a.city, a.state].filter(Boolean).join(', ') : ''), open: 'data-act="acc" data-id="' + esc(a.id) + '"', age: (a.created || a.created_at) ? age(now - Date.parse(a.created || a.created_at)) : '', x: '<button class="btn sm" data-act="cst" data-s="pending">Review</button>' }); }).join(''));
+    if (pend.length) main += blk('Access requests', pend.length, true, pend.slice(0, 5).map(function (a) { return row({ lvl: 'red', t: a.company || 'Company', s: (a.users[0] ? a.users[0].email : '') + (a.city || a.state ? ' · ' + [a.city, a.state].filter(Boolean).join(', ') : ''), open: 'data-act="acc" data-id="' + esc(a.id) + '"', age: (function (t) { t = Date.parse(t); if (isNaN(t)) t = Date.parse(String(a.created || a.created_at).replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')); return isNaN(t) ? '' : age(now - t); })(a.created || a.created_at || ''), x: '<button class="btn sm" data-act="cst" data-s="pending">Review</button>' }); }).join(''));
     // reply: new deals waiting for a first answer
     var deals = ((C && C.deals) || []).filter(function (d) { var s2 = crmStage(d.stage); return s2 && s2.kind === 'open' && (!who || d.owner === who); });
     var rep = deals.filter(function (d) { return d.stage === 'new' && now - Date.parse(d.stage_at) >= day; }).sort(function (a, b) { return Date.parse(a.stage_at) - Date.parse(b.stage_at); });
@@ -2066,7 +2071,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     var CL = { day: 'Today', week: 'This week', month: 'This month', year: 'This year' }, h = pgRace(G.race, cyc);
     h += '<section class="card"><div class="gh" style="margin-bottom:12px"><h3 style="margin:0">Ranking <small class="muted" style="font-weight:400">by % of goal</small></h3><div class="seg">' + ['day', 'week', 'month', 'year'].map(function (k) { return '<button data-act="pg-cycle" data-v="' + k + '" class="' + (cyc === k ? 'on' : '') + '">' + CL[k] + '</button>'; }).join('') + '</div></div>';
     h += rows.length ? '<div class="lb">' + rows.map(function (r) {
-      var pc = r.pct == null ? 0 : r.pct, pr = Math.min(100, Math.round(pc * 100)), lvi = Math.max(0, G.levels.map(function (l) { return l[0]; }).indexOf(r.level.name));
+      var pc = r.pct == null ? 0 : r.pct, pr = Math.max(0, Math.min(100, Math.round(pc * 100))), lvi = Math.max(0, G.levels.map(function (l) { return l[0]; }).indexOf(r.level.name));
       return '<div class="lbr' + (r.me ? ' me' : '') + '"><div class="rk">' + r.rank + '</div><div class="lbn"><b>' + esc(r.sp) + (r.me ? ' (you)' : '') + '</b> <span class="lvl" style="--c:' + LV[Math.min(lvi, 5)] + '" data-tip="' + (r.level.next ? n0(r.level.need) + ' points to ' + esc(r.level.next) : 'Top level') + '">' + esc(r.level.name) + '</span><div class="pbar" data-tip="' + (r.goal != null ? 'Goal ' + m0(r.goal) + (r.auto ? ' (automatic, from the last 3 months)' : '') : 'Goal visible only to the owner') + '"><i style="width:' + pr + '%"></i>' + (cyc === 'month' ? '<u style="left:' + pace + '%"></u>' : cyc === 'year' ? '<u style="left:' + Math.round(G.yearPace * 100) + '%"></u>' : '') + '</div>' +
         '<div class="lbs">' + (r.pct == null ? 'No goal yet' : Math.round(pc * 100) + '% of goal') + (r.sales != null ? ' · ' + m0(r.sales) : '') + ' · ' + r.orders + ' orders' + (r.badges.length ? ' · ' + r.badges.map(function (b) { return pgBadge(b, G.badges); }).join(' ') : '') + '</div></div><div class="pts"><b>' + n0(r.points) + '</b><small>points</small></div></div>'; }).join('') + '</div>' : '<div class="empty">No sales in this cycle yet.</div>';
     h += '</section>';
@@ -2650,6 +2655,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     if (act === 'sort') { var sk = t.dataset.sk, kk = t.dataset.k, cur = S[sk] || {}; S[sk] = { k: kk, d: cur.k === kk ? -cur.d : (['n', 'company', 'code', 'k', 'sp', 'status', 'segment', 'customerCode', 'tier', 'loc', 'next', 'since', 'number', 'hrs'].indexOf(kk) >= 0 ? 1 : -1) }; return draw(); }
     if (act === 'ach') { S.ach = t.dataset.c; return draw(); }
     if (act === 'sug-open') { S.sugOpen = !S.sugOpen; return draw(); }
+    if (act === 'sug-fold') { S.sugFold = !S.sugFold; try { localStorage.setItem('mx.sugFold', S.sugFold ? '1' : '0'); } catch (e) {} return draw(); }
     if (act === 'sug-hid') { S.sugHid = !S.sugHid; return draw(); }
     if (act === 'sug-mark') { var sk = t.dataset.k, ss = t.dataset.s; return sugMark(sk, ss).then(function (ok) { if (ok) toast(ss === 'clear' ? 'Showing it again.' : ss === 'done' ? 'Marked as done.' : 'Dismissed for 30 days.'); }); }
     if (act === 'sug-do') { var sa = S.dash.actions[+t.dataset.i], sw = t.dataset.w, skey = sugKey(sa);
@@ -2844,7 +2850,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   window.MXA = { ec: ec, ECC: ECC, ecTip: ecTip, ecAx: ecAx, ecTipRow: ecTipRow, go: go, S: S, api: api, draw: draw, esc: esc, ic: ic, tbl: tbl, th: th, h0: h0, hr: hr, n0: n0, opt: opt, toast: toast, tile: tile, sortRows: sortRows, fmtAt: fmtAt, ld: ld };
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-dta.js?v=23'; sc.onload = function () { if (S.tab === 'dta' && S.me) { loadTab('dta'); } }; document.head.appendChild(sc); })();
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-social.js?v=10'; sc.onload = function () { if (S.tab === 'social' && S.me) { loadTab('social'); } }; document.head.appendChild(sc); })();
-  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-mail.js?v=21'; sc.onload = function () { if (S.tab === 'emails' && S.me) { loadTab('emails'); } }; document.head.appendChild(sc); })();
+  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-mail.js?v=23'; sc.onload = function () { if (S.tab === 'emails' && S.me) { loadTab('emails'); } }; document.head.appendChild(sc); })();
 })();
 </script>
 </body>
