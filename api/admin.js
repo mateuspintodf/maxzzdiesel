@@ -1363,12 +1363,21 @@ A.customer = async (req, res) => {
   ]);
   if (sales) (sales.parts || []).forEach((p) => { p.t = N[p.code] ? N[p.code].t : ''; });
   (ev || []).forEach((e) => { if (e.code && N[e.code]) e.t = N[e.code].t; });
+  // orders still open in Unleashed (Parked, Placed, Backordered) are not in the synced history, which holds invoiced orders only: read them live
+  let open = null;
+  if (c && configured()) { try { const d = await ul('SalesOrders', 'customerCode=' + encodeURIComponent(c) + '&orderStatus=Parked,Placed,Backordered&pageSize=50', { timeoutMs: 8000 });
+    const dt = (v) => { const m = String(v || '').match(/\/Date\((\d+)/); return m ? new Date(+m[1]).toISOString() : v || null; };
+    open = (d.Items || []).map((o) => ({ number: o.OrderNumber, status: o.OrderStatus, date: dt(o.OrderDate), required: dt(o.RequiredDate), subtotal: Math.round((Number(o.SubTotal) || 0) * 100) / 100, sp: (o.Salesperson && (o.Salesperson.FullName || o.Salesperson.Email)) || '',
+      lines: (o.SalesOrderLines || []).map((l) => [l.Product && l.Product.ProductCode, (l.Product && l.Product.ProductDescription) || '', Number(l.OrderQuantity) || 0, Math.round((Number(l.LineTotal) || 0) * 100) / 100]) }))
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  } catch (e) { console.error('customer open orders', e.message); } }
   const lines = inv.length ? await db.select('sales_lines', 'select=order_guid,code,qty,total&order_guid=in.(' + inv.map((o) => o.guid).join(',') + ')') : [];
   const segN = {}; if (segl.length) (await db.select('segments', 'select=id,name&id=in.(' + segl.map((x) => x.segment_id).join(',') + ')')).forEach((g) => { segN[g.id] = g.name; });
   const T = [];
   const push = (at, kind, title, desc, det) => { if (at) T.push({ at, kind, title, desc: desc || '', det: det || null }); };
   inv.forEach((o) => { const ls = lines.filter((l) => l.order_guid === o.guid);
     push(o.completed_date || o.order_date, 'order', 'Invoiced order ' + (o.number || ''), usd(o.subtotal) + ' · ' + pl(ls.length, 'line') + (o.salesperson ? ' · ' + o.salesperson : ''), ls.map((l) => [l.code, (N[l.code] && N[l.code].t) || '', l.qty, l.total])); });
+  (open || []).forEach((o) => push(o.date, o.status === 'Parked' ? 'quote' : 'order', (o.status === 'Parked' ? 'Parked order ' : o.status + ' order ') + (o.number || '') + ' in Unleashed', usd(o.subtotal) + ' · ' + pl(o.lines.length, 'line') + (o.sp ? ' · ' + o.sp : '') + ' · not invoiced yet', o.lines.length ? o.lines : null));
   (ord || []).forEach((o) => push(o.created_at, 'order', 'Portal order ' + o.number, usd(o.total) + ' · ' + o.status + (o.voucher_code ? ' · voucher ' + o.voucher_code : '') + (o.po ? ' · PO ' + o.po : ''), null));
   (qts || []).forEach((q) => push(q.created_at, 'quote', 'Quote request ' + q.number, q.status + (q.unleashed_number ? ' · ' + q.unleashed_number : ''), q.notes ? [[q.notes]] : null));
   // portal visits: one entry per session, with what happened in it
@@ -1434,7 +1443,7 @@ A.customer = async (req, res) => {
   contact.tags = c ? (await db.select('customer_tags', 'select=tag&code=eq.' + encodeURIComponent(c)).catch(() => [])).map((x) => x.tag) : [];
   contact.allTags = [...new Set((await db.selectAll('customer_tags', 'select=tag').catch(() => [])).map((x) => x.tag))].sort();
   return res.json({ code: c, company: co && { id: co.id, name: co.name, status: co.status, tier: co.tier, city: co.city, state: co.state, country: co.country, contact_email: co.contact_email, contact_phone: co.contact_phone, salesperson: co.salesperson, created_at: co.created_at, source: co.source },
-    contact, sales, users, events: ev.slice(0, 60), openFollowUps: (notes || []).filter((n) => n.follow_up && !n.done_at).length, orders: ord, quotes: qts, mail, courses, timeline: T.slice(0, 300) });
+    contact, sales, users, events: ev.slice(0, 60), openFollowUps: (notes || []).filter((n) => n.follow_up && !n.done_at).length, orders: ord, open, quotes: qts, mail, courses, timeline: T.slice(0, 300) });
 };
 // edit a customer: read it live from Unleashed, change only the fields that differ, write it back, then update our copy.
 // Not editable here on purpose: price tier, salesperson, payment terms, stop credit (those stay in Unleashed).
