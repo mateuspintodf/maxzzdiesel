@@ -648,7 +648,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     var sk = !!app.querySelector('.skel'), ap = app.querySelector('.app'); if (S._sk && !sk && ap && S._rvl !== S.tab) { S._rvl = S.tab; ap.classList.add('rvl'); setTimeout(function () { ap.classList.remove('rvl'); }, 800); } S._sk = sk;
   }
   function usersSeg() { if (!okTab('clients')) return ''; return '<div class="useg"><div class="seg"><button data-tab="clients" class="' + (S.tab === 'clients' ? 'on' : '') + '">' + ic('globe', 15) + ' Portal customers</button>' + (okTab('admins') ? '<button data-tab="admins" class="' + (S.tab === 'admins' ? 'on' : '') + '">' + ic('users', 15) + ' Team</button>' : '') + '</div><span class="muted">' + (S.tab === 'clients' ? 'Companies and people who buy in the wholesale portal.' : 'People who use Max Control, and what each one can see.') + '</span></div>'; }
-  var VIEWS = { today: drawToday, emails: function () { return mktSuggest() + (window.MXMail ? window.MXMail.view() : ld()); }, social: function () { return window.MXSocial ? window.MXSocial.view() : ld(); }, dta: function () { return window.MXDta ? window.MXDta.view() : ld(); }, profile: function () { return '<div class="acct">' + drawProfile() + drawSec() + '</div>'; }, sec: drawSec, pipe: drawPipe, dash: drawDash, clients: function () { return usersSeg() + drawClients(); }, prospects: drawProspects, audit: drawAudit, import: drawImport, terms: drawTerms, vouchers: drawVouchers, products: drawProducts, events: drawEvents, loyalty: drawLoyalty, admins: function () { return usersSeg() + drawAdmins(); }, dir: drawDir, segments: drawSegments, campaigns: drawCampaigns, bcomp: drawBComp, stream: drawStream, sa: drawSA, goals: drawGoals, crm: drawCrm };
+  var VIEWS = { today: drawToday, emails: function () { return (window.MXMail && MXMail.home && !MXMail.home() ? '' : mktSuggest()) + (window.MXMail ? window.MXMail.view() : ld()); }, social: function () { return window.MXSocial ? window.MXSocial.view() : ld(); }, dta: function () { return window.MXDta ? window.MXDta.view() : ld(); }, profile: function () { return '<div class="acct">' + drawProfile() + drawSec() + '</div>'; }, sec: drawSec, pipe: drawPipe, dash: drawDash, clients: function () { return usersSeg() + drawClients(); }, prospects: drawProspects, audit: drawAudit, import: drawImport, terms: drawTerms, vouchers: drawVouchers, products: drawProducts, events: drawEvents, loyalty: drawLoyalty, admins: function () { return usersSeg() + drawAdmins(); }, dir: drawDir, segments: drawSegments, campaigns: drawCampaigns, bcomp: drawBComp, stream: drawStream, sa: drawSA, goals: drawGoals, crm: drawCrm };
   function loadTab(t) {
     var bd = '&days=' + (S.bdays || 30), sf = S.sf || {};
     if (t === 'dash') { api('followups').then(function (r) { if (r._status === 200) { S.fus = r; draw(); } }); api('dash', null, '&days=' + (S.days || 30)).then(function (r) { if (r._status === 200) { S.dash = r; draw(); } else fail(r); }); api('dash-ai').then(function (r) { if (r._status === 200) { S.ai = r; draw(); } }); if (S.dview === 'customers' && !S.dc) loadDc(); return; }
@@ -1832,9 +1832,12 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     if (!all.length) return '';
     var open = S.sugOpen, shown = open ? L : L.slice(0, 3), busy = S.sugBusy || '';
     var who1 = function (m) { return m.by_email ? String(m.by_email).split('@')[0] : 'someone'; };
-    var h = '<section class="card sug"><div class="ch"><h2>Suggested campaigns <span class="cnt">' + L.length + '</span></h2><span class="row" style="gap:16px">' +
+    if (S.sugFold == null) { try { S.sugFold = localStorage.getItem('mx.sugFold') === '1'; } catch (e) { S.sugFold = false; } }
+    var fold = S.sugFold, tg = '<button class="ib sm" data-act="sug-fold" aria-expanded="' + (fold ? 'false' : 'true') + '" aria-label="' + (fold ? 'Show the suggestions' : 'Hide the suggestions') + '">' + ic(fold ? 'down' : 'up', 16) + '</button>';
+    if (fold) return '<section class="card sug"><div class="ch" style="margin:0"><h2 data-act="sug-fold" style="cursor:pointer">Suggested campaigns <span class="cnt">' + L.length + '</span></h2>' + tg + '</div></section>';
+    var h = '<section class="card sug"><div class="ch"><h2 data-act="sug-fold" style="cursor:pointer">Suggested campaigns <span class="cnt">' + L.length + '</span></h2><span class="row" style="gap:16px;align-items:center">' +
       (hid ? '<button class="lnk" data-act="sug-hid">' + (S.sugHid ? 'Hide done and dismissed' : hid + ' done or dismissed') + '</button>' : '') +
-      (L.length > 3 ? '<button class="lnk" data-act="sug-open">' + (open ? 'Show less' : 'Show all') + '</button>' : '') + '</span></div>';
+      (L.length > 3 ? '<button class="lnk" data-act="sug-open">' + (open ? 'Show less' : 'Show all') + '</button>' : '') + tg + '</span></div>';
     if (!L.length && !S.sugHid) h += '<p class="muted" style="margin:4px 0 0">Nothing new to act on. New suggestions show up as the sales data changes.</p>';
     h += shown.map(function (a) {
       var i = acts.indexOf(a), k = sugKey(a), m = M[k], n = (a.who || []).length, b = busy === k, dis = b ? ' disabled' : '';
@@ -2650,6 +2653,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     if (act === 'sort') { var sk = t.dataset.sk, kk = t.dataset.k, cur = S[sk] || {}; S[sk] = { k: kk, d: cur.k === kk ? -cur.d : (['n', 'company', 'code', 'k', 'sp', 'status', 'segment', 'customerCode', 'tier', 'loc', 'next', 'since', 'number', 'hrs'].indexOf(kk) >= 0 ? 1 : -1) }; return draw(); }
     if (act === 'ach') { S.ach = t.dataset.c; return draw(); }
     if (act === 'sug-open') { S.sugOpen = !S.sugOpen; return draw(); }
+    if (act === 'sug-fold') { S.sugFold = !S.sugFold; try { localStorage.setItem('mx.sugFold', S.sugFold ? '1' : '0'); } catch (e) {} return draw(); }
     if (act === 'sug-hid') { S.sugHid = !S.sugHid; return draw(); }
     if (act === 'sug-mark') { var sk = t.dataset.k, ss = t.dataset.s; return sugMark(sk, ss).then(function (ok) { if (ok) toast(ss === 'clear' ? 'Showing it again.' : ss === 'done' ? 'Marked as done.' : 'Dismissed for 30 days.'); }); }
     if (act === 'sug-do') { var sa = S.dash.actions[+t.dataset.i], sw = t.dataset.w, skey = sugKey(sa);
@@ -2844,7 +2848,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   window.MXA = { ec: ec, ECC: ECC, ecTip: ecTip, ecAx: ecAx, ecTipRow: ecTipRow, go: go, S: S, api: api, draw: draw, esc: esc, ic: ic, tbl: tbl, th: th, h0: h0, hr: hr, n0: n0, opt: opt, toast: toast, tile: tile, sortRows: sortRows, fmtAt: fmtAt, ld: ld };
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-dta.js?v=23'; sc.onload = function () { if (S.tab === 'dta' && S.me) { loadTab('dta'); } }; document.head.appendChild(sc); })();
   (function () { var sc = document.createElement('script'); sc.src = '/js/admin-social.js?v=10'; sc.onload = function () { if (S.tab === 'social' && S.me) { loadTab('social'); } }; document.head.appendChild(sc); })();
-  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-mail.js?v=22'; sc.onload = function () { if (S.tab === 'emails' && S.me) { loadTab('emails'); } }; document.head.appendChild(sc); })();
+  (function () { var sc = document.createElement('script'); sc.src = '/js/admin-mail.js?v=23'; sc.onload = function () { if (S.tab === 'emails' && S.me) { loadTab('emails'); } }; document.head.appendChild(sc); })();
 })();
 </script>
 </body>
