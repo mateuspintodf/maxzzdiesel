@@ -1835,9 +1835,9 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     var open = S.sugOpen, shown = open ? L : L.slice(0, 3), busy = S.sugBusy || '';
     var who1 = function (m) { return m.by_email ? String(m.by_email).split('@')[0] : 'someone'; };
     if (S.sugFold == null) { try { S.sugFold = localStorage.getItem('mx.sugFold') === '1'; } catch (e) { S.sugFold = false; } }
-    var fold = S.sugFold, tg = '<button class="ib sm" data-act="sug-fold" aria-expanded="' + (fold ? 'false' : 'true') + '" aria-label="' + (fold ? 'Show the suggestions' : 'Hide the suggestions') + '">' + ic(fold ? 'chv' : 'up', 16) + '</button>';
-    if (fold) return '<section class="card sug"><div class="ch" style="margin:0"><h2 data-act="sug-fold" style="cursor:pointer">Suggested campaigns <span class="cnt">' + L.length + '</span></h2>' + tg + '</div></section>';
-    var h = '<section class="card sug"><div class="ch"><h2 data-act="sug-fold" style="cursor:pointer">Suggested campaigns <span class="cnt">' + L.length + '</span></h2><span class="row" style="gap:16px;align-items:center">' +
+    var fold = S.sugFold, tg = '<button class="lnk" data-act="sug-fold" aria-expanded="' + (fold ? 'false' : 'true') + '">' + (fold ? 'Show suggestions' : 'Hide') + '</button>';
+    if (fold) return '<section class="card sug"><div class="ch" style="margin:0"><h2 data-act="sug-fold" style="cursor:pointer">Suggested campaigns <span class="cnt">' + L.length + '</span></h2><span class="row" style="gap:16px">' + tg + '</span></div></section>';
+    var h = '<section class="card sug"><div class="ch"><h2 data-act="sug-fold" style="cursor:pointer">Suggested campaigns <span class="cnt">' + L.length + '</span></h2><span class="row" style="gap:16px">' +
       (hid ? '<button class="lnk" data-act="sug-hid">' + (S.sugHid ? 'Hide done and dismissed' : hid + ' done or dismissed') + '</button>' : '') +
       (L.length > 3 ? '<button class="lnk" data-act="sug-open">' + (open ? 'Show less' : 'Show all') + '</button>' : '') + tg + '</span></div>';
     if (!L.length && !S.sugHid) h += '<p class="muted" style="margin:4px 0 0">Nothing new to act on. New suggestions show up as the sales data changes.</p>';
