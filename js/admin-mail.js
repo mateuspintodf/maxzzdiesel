@@ -335,41 +335,15 @@
   // ------------------------------------------------------------------ report
   function openRep(id) { var m = M(); m.rep = { id: id, loading: true }; A.draw(); loadRep(); }
   function loadRep(sync) { var m = M(); if (!m.rep) return; A.api('mail-report', null, '&id=' + m.rep.id + (sync ? '&sync=1' : '')).then(function (r) { if (!m.rep) return; if (r._status !== 200) { m.rep = null; A.toast(r.error || 'Could not load the results.'); return; } m.rep = Object.assign({ id: m.rep.id, q: m.rep.q || '' }, r); A.draw(); }); }
-  // the funnel after the send, drawn like the Acolhe one: each step's number on top, one band that narrows in a gradient, the share of
-  // the total and of the step before under it, a card on hover, and what the orders were worth below. The band follows the square root
-  // of each number, so the last steps stay visible next to the hundreds sent. Orders come live from Unleashed; quotes and proposals from
-  // the site and Max Control.
+  // the funnel after the send, from the chart kit (js/kit.js): each step's number and share on top of one narrowing band, and what the
+  // orders were worth below. Orders come live from Unleashed; quotes and proposals from the site and Max Control.
   function funnelSvg(R, base) {
-    var F = R.funnel, s = R.stats, clicked = s.humanClicked != null ? s.humanClicked : s.clicked, m$ = function (n) { return '$' + n0(n || 0); };
-    var st = [['Sent', base], ['Opened', s.opened], ['Clicked', clicked], ['Asked for a quote', F.quotes], ['Proposal sent', F.proposals], ['Proposal won', F.won], ['Orders placed', F.orders], ['Orders shipped', F.shipped]];
-    var n = st.length, W = 1000, H = 200, cy = H / 2, top = Math.max(1, base || 1), cw = W / n;
-    var hOf = function (v) { return v == null ? 6 : Math.max(v > 0 ? 12 : 6, (H - 10) * Math.sqrt(Math.max(0, v) / top)); };
-    var pc = function (a, b) { return b ? (a / b * 100 < 1 && a > 0 ? '<1' : Math.round(a / b * 100)) + '%' : '–'; };
-    var d = 'M0 ' + (cy - hOf(st[0][1]) / 2), dB = '';
-    st.forEach(function (x, i) {
-      var h0 = hOf(x[1]) / 2, h1 = i < n - 1 ? hOf(st[i + 1][1]) / 2 : h0, x0 = i * cw, xf = x0 + cw * 0.72, x1 = x0 + cw * 1.08, mx = (xf + x1) / 2;
-      if (i === n - 1) { d += ' H' + W; dB = ' V' + (cy + h0) + dB; return; }
-      d += ' H' + xf + ' C' + mx + ' ' + (cy - h0) + ' ' + mx + ' ' + (cy - h1) + ' ' + x1 + ' ' + (cy - h1);
-      dB = ' L' + x1 + ' ' + (cy + h1) + ' C' + mx + ' ' + (cy + h1) + ' ' + mx + ' ' + (cy + h0) + ' ' + xf + ' ' + (cy + h0) + dB;
-    });
-    d += dB + ' H0 Z';
-    var col = function (inner, i) { return '<div style="padding:0 14px;' + (i ? 'border-left:1px solid #e4e6e9;' : '') + 'min-width:0">' + inner + '</div>'; };
-    var grid = 'display:grid;grid-template-columns:repeat(' + n + ',minmax(0,1fr))';
-    var heads = st.map(function (x, i) { return col('<div style="font-size:13px;color:#5f6670;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x[0]) + '</div><div style="font-size:30px;font-weight:700;color:#1d2126;line-height:1.15;margin-top:2px">' + (x[1] == null ? '–' : n0(x[1])) + '</div>', i); }).join('');
-    var feet = st.map(function (x, i) { var prev = i ? st[i - 1][1] : null; return col(x[1] == null ? '' : '<div style="font-size:13px;font-weight:700;color:#1d2126">' + (i ? pc(x[1], base) : '100%') + ' of sent</div>' + (i && i !== 6 ? '<div style="font-size:13px;color:#5f6670;margin-top:3px">' + pc(x[1], prev) + ' of previous</div>' : ''), i); }).join('');
-    var tips = st.map(function (x, i) { var prev = i ? st[i - 1][1] : null; return '<div class="fz-c" style="position:relative">' + (x[1] == null ? '' : '<div class="fz-t"><b>' + esc(x[0]) + '</b><div style="display:flex;justify-content:space-between;gap:18px;margin-top:6px"><span><i style="display:inline-block;width:4px;height:13px;border-radius:2px;background:#d32a37;vertical-align:-2px;margin-right:6px"></i>' + (i < 3 ? 'People' : i < 6 ? 'Requests' : 'Orders') + '</span><b>' + n0(x[1]) + '</b></div>' + (i && i !== 6 ? '<div style="color:#5f6670;margin-top:6px">' + pc(x[1], prev) + ' of the step before</div>' : '') + '</div>') + '</div>'; }).join('');
-    var card = function (l, v, sub) { return '<div style="background:#f2f3f5;border-radius:14px;padding:16px 18px"><div style="font-size:13px;color:#5f6670">' + l + '</div><div style="font-size:24px;font-weight:700;color:#1d2126;margin-top:2px">' + v + '</div><div style="font-size:12.5px;color:#5f6670;margin-top:2px">' + sub + '</div></div>'; };
-    var SL = R.sales, cards = F.orders == null ? '<p class="ml-note" style="margin:0">Orders could not be read from Unleashed right now.</p>' : '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">' +
-      card('Value of orders placed', m$(F.ordersValue), n0(F.orders) + ' orders since the send') + card('Value shipped', m$(F.shippedValue), n0(F.shipped) + ' orders invoiced') +
-      card('With a part from this e-mail', n0(F.featured), F.orders ? pc(F.featured, F.orders) + ' of the orders placed' : 'no orders yet') +
-      (SL ? card('Bought after clicking', m$(SL.click30.revenue), n0(SL.click30.orders) + ' orders in 30 days from ' + n0(SL.clickers) + ' customers who clicked') : '') + '</div>';
-    return '<section class="card"><style>.fz-t{display:none;position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:3;background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(29,33,38,.18);padding:12px 16px;font-size:13.5px;white-space:nowrap;color:#1d2126}.fz-c:hover .fz-t{display:block}</style>' +
-      '<h2 style="margin:0">From the send to the order</h2><p class="ml-note" style="margin:4px 0 18px">How many people and customers reached each step after this e-mail, since ' + esc(F.since) + '</p>' +
-      '<div style="overflow-x:auto"><div style="position:relative;min-width:760px"><div style="' + grid + '">' + heads + '</div>' +
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="display:block;width:100%;height:' + H + 'px;margin:14px 0" aria-hidden="true"><defs><linearGradient id="fzg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#1d2126"></stop><stop offset=".38" stop-color="#5f6670"></stop><stop offset=".62" stop-color="#d32a37"></stop><stop offset="1" stop-color="#f08a24"></stop></linearGradient></defs><path d="' + d + '" fill="url(#fzg)"></path></svg>' +
-      '<div style="' + grid + '">' + feet + '</div><div style="position:absolute;inset:0;' + grid + '">' + tips + '</div></div></div>' +
-      '<h3 style="margin:22px 0 12px;font-size:15px">What the orders were worth</h3>' + cards +
-      '<p class="ml-note" style="margin:12px 0 0">Quotes asked on the site, proposals sent from Max Control and orders in Unleashed, for the people and customers who received it. It shows what happened after the e-mail, not that the e-mail caused it.</p></section>';
+    var F = R.funnel, s = R.stats, K = MXK, clicked = s.humanClicked != null ? s.humanClicked : s.clicked, SL = R.sales;
+    var steps = [{ name: 'Sent', n: base }, { name: 'Opened', n: s.opened }, { name: 'Clicked', n: clicked }, { name: 'Asked for a quote', n: F.quotes, unit: 'Requests' }, { name: 'Proposal sent', n: F.proposals, unit: 'Proposals' }, { name: 'Proposal won', n: F.won, unit: 'Proposals' }, { name: 'Orders placed', n: F.orders, unit: 'Orders' }, { name: 'Orders shipped', n: F.shipped, unit: 'Orders' }];
+    var after = F.orders == null ? '<p class="ml-note" style="margin:0">Orders could not be read from Unleashed right now.</p>' : K.after('What the orders were worth', [{ name: 'Orders placed', v: K.money(F.ordersValue), note: n0(F.orders) + ' orders since the send' }, { name: 'Shipped', v: K.money(F.shippedValue), note: n0(F.shipped) + ' orders invoiced' },
+      { name: 'With a part from this e-mail', n: F.featured, note: F.orders ? K.pct(F.featured, F.orders) + '% of the orders placed' : 'no orders yet' }].concat(SL ? [{ name: 'Bought after clicking', v: K.money(SL.click30.revenue), note: n0(SL.click30.orders) + ' orders in 30 days from ' + n0(SL.clickers) + ' who clicked' }] : []));
+    return K.card({ title: 'From the send to the order', sub: 'How many people and customers reached each step after this e-mail, since ' + esc(F.since), body: K.funnel(steps, { skip: [6] }) + '<div style="margin-top:24px">' + after + '</div>',
+      note: 'Quotes asked on the site, proposals sent from Max Control and orders in Unleashed, for the people and customers who received it. It shows what happened after the e-mail, not that the e-mail caused it.' });
   }
   function viewRep() {
     var R = M().rep; if (R.loading) return A.ld();
@@ -450,7 +424,8 @@
   function txPrev(wait) { clearTimeout(pt); pt = setTimeout(function () { var T = M().tx; if (!T) return; A.api('mail-tx-preview', Object.assign({ key: T.t.key }, T.f)).then(function (r) { var T2 = M().tx; if (!T2 || r._status !== 200) return; T2.html = r.html; var ch = T2.subject !== r.subject; T2.subject = r.subject; setFrame(); if (ch) A.draw(); }); }, wait == null ? 600 : wait); }
   // ------------------------------------------------------------------ results of all campaigns
   function openIns(days) { var m = M(); m.ins = { loading: true, days: days || 90, tab: (m.ins && m.ins.tab) || 'camp' }; A.draw(); A.api('mail-insights', null, '&days=' + m.ins.days).then(function (r) { if (!m.ins) return; if (r._status !== 200) { m.ins = null; A.toast(r.error || 'Could not load the results.'); return A.draw(); } m.ins = Object.assign({ tab: m.ins.tab }, r); A.draw(); }); }
-  function bars(vals, tips, axis) { var mx = Math.max.apply(null, vals.concat([1])); axis = axis || tips; return '<div style="display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px 16px 0">' + vals.map(function (v, i) { return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%" data-tip="' + esc(tips[i] + ': ' + n0(v) + ' clicks') + '"><div style="width:100%;border-radius:4px 4px 0 0;background:' + (v === mx && v ? '#d32a37' : '#c9ced6') + ';height:' + Math.max(2, Math.round(v / mx * 92)) + 'px"></div></div>'; }).join('') + '</div><div style="display:flex;gap:3px;padding:4px 16px 14px;font-size:11px;color:#8a9097">' + axis.map(function (l) { return '<span style="flex:1;text-align:center;overflow:hidden">' + esc(l) + '</span>'; }).join('') + '</div>'; }
+  // clicks by hour or weekday: columns of the chart kit, the busiest one in colour 2 (the moment people read)
+  function bars(vals, tips, axis) { var mx = Math.max.apply(null, vals.concat([0])), hi = mx ? vals.indexOf(mx) : -1; axis = axis || tips; return '<div style="padding:0 16px 8px">' + MXK.cols(vals.map(function (v, i) { return [axis[i], v]; }), 1, { h: 190, name: 'Clicks', hi: hi, note: function (i) { var t = vals.reduce(function (a, b) { return a + b; }, 0); return tips[i] + (t ? ', ' + MXK.pct(vals[i], t) + '% of the clicks' : ''); } }) + '</div>'; }
   function viewIns() {
     var I = M().ins; if (I.loading) return A.ld();
     var T = I.totals || {}, base = T.reached || 0, U = I.unique || { people: 0, opened: 0, clicked: 0 }, G = I.groups || {};
