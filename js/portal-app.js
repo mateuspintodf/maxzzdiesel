@@ -368,7 +368,7 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     'RB.324.09.28': '/img/p/robiel-3240928-workshop-tool-wrench-12-sides-28-00mm.webp',
     'RB.324.11.12': '/img/p/robiel-3241112-workshop-tool-multi-toothed-socket-wrench.webp',
     'RB.324.12.02': '/img/p/robiel-3241202-fuel-injector-ball-stroke-measuring-tool-crin-2.webp',
-    'RB.324.12.06': '/img/p/robiel-3241206-diesel-part-digital-indicator-gauge-stroke.webp',
+    'RB.324.12.06': '/img/p/robiel-3241206-digital-indicator-gauge-stroke-tool.png',
     'RB.324.12.08': '/img/p/robiel-3241208-injector-shim-adjusting-tool-cri-crin-inj-field.webp',
     'RB.324.12.09': '/img/p/robiel-3241209-fuel-injector-micro-ball-stroke.webp',
     'RB.324.12.171': '/img/p/robiel-32412171-tool-set-cri-inj-electrical-ball-stroke.webp',
@@ -2378,7 +2378,7 @@ var MX_Q0 = location.search; // the landing query, read before the router tidies
     // G2 reman injector offer (GD.*): one studio photo per code (tools/specs_gd_reman.py)
     'GD.A4710700387': '/img/p/detroit-a4710700387-reman-fuel-injector-for-dd13-12-8l-bosch-crin-4-2.png',
     'GD.0.445.120.270': '/img/p/bosch-0445120270-reman-fuel-injector-for-detroit-dd13-12-8l.png',
-    'GD.A4720700887': '/img/p/detroit-a4720700887-reman-fuel-injector-for-dd15-dd16-bosch-crin-4-2.png',
+    'GD.A4720700887': '/img/p/detroit-a4720700887-reman-injector-dd15-dd16-bosch-crin-4-2.png',
     'GD.A4720701187': '/img/p/detroit-a4720701187-reman-fuel-injector-for-dd15-dd16-bosch-crin-4-2.png',
     'GD.1825900': '/img/p/paccar-1825900-reman-f2p-fuel-injector-for-mx-13-epa10-mx-10.png',
     'GD.1925657': '/img/p/paccar-1925657-reman-smart-f2p-fuel-injector-for-mx-13-epa13-mx-10.png',
