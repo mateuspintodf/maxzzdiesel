@@ -58,6 +58,10 @@
     },
     "api/e.js": {
       "maxDuration": 15
+    },
+    "api/cron-social.js": {
+      "includeFiles": "{agenda/index.html,agenda/m/*.jpg}",
+      "maxDuration": 120
     }
   },
   "headers": [
@@ -150,9 +154,21 @@
       "destination": "/portal",
       "permanent": true
     },
-    { "source": "/es/quote", "destination": "/portal", "permanent": true },
-    { "source": "/painel", "destination": "/admin", "permanent": false },
-    { "source": "/pt/quote", "destination": "/portal", "permanent": true },
+    {
+      "source": "/es/quote",
+      "destination": "/portal",
+      "permanent": true
+    },
+    {
+      "source": "/painel",
+      "destination": "/admin",
+      "permanent": false
+    },
+    {
+      "source": "/pt/quote",
+      "destination": "/portal",
+      "permanent": true
+    },
     {
       "source": "/parts/c/engine-parts",
       "destination": "https://volvoenginekits.com/",
@@ -1203,6 +1219,10 @@
     {
       "path": "/api/cron-email",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron-social",
+      "schedule": "3,18,33,48 * * * *"
     }
   ],
   "rewrites": [
