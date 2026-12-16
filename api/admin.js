@@ -2573,7 +2573,7 @@ const API_SCREEN = { 'sales-data': ['sa', 'goals', 'dash'], 'sales-mix': ['sa'],
   segments: ['segments'], 'segment-save': ['segments'], 'segment-members': ['segments'], 'segment-delete': ['segments'], 'segment-import': ['segments'], 'segment-create': ['segments'], 'segment-invite': ['segments'], 'segment-template': ['segments'], 'tags-set': ['segments'], segment: ['segments'], 'invite-preview': ['segments'], invite: ['segments', 'dir'],
   prospects: ['prospects'], addprospect: ['prospects'], 'import-preview': ['prospects'], import: ['prospects'], 'company-remove': ['clients', 'prospects'], dir: ['dir'], 'dir-sync': ['dir'], pipeline: ['pipe'], 'pipeline-mark': ['pipe'], approve: ['clients'], reject: ['clients'], revoke: ['clients'] };
 require('../lib/admin-dta')(A, { who, can, originOk, readBody, clean, audit: (...a) => PS.audit(...a).catch(() => {}) });
-require('../lib/admin-social')(A, { who, can, originOk, readBody, clean, audit: (...a) => PS.audit(...a).catch(() => {}) });
+{ const SOC = require('../lib/admin-social'), SH = { who, can, originOk, readBody, clean, audit: (...a) => PS.audit(...a).catch(() => {}) }; SOC(A, SH); SOC.mountLinks(A, SH); }
 require('../lib/admin-mail')(A, { who, can, originOk, readBody, clean, audit: (...a) => PS.audit(...a).catch(() => {}), base, names });
 const scrMemo = new Map();
 async function screensOf(email) {
