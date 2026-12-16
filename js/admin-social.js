@@ -40,7 +40,7 @@
   function dt(d) { return new Date(d + 'T12:00:00'); }
   function when(c) { var d = dt(c.date); return WD[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate() + ' · ' + String(c.time || '').replace('h', ':') + ' ET'; }
   function who(x) { return x && x.por ? String(x.por).replace(/^n:/, '') : ''; }
-  function pill(p) { var s = stOf(p); return '<span class="so-s so-k' + ST[s][1] + '"><i></i>' + (s === 'aprovado' ? 'Approved and scheduled' : ST[s][0]) + '</span>'; }
+  function pill(p) { var s = stOf(p); return '<span class="so-s so-k' + ST[s][1] + '"><i></i>' + (s === 'aprovado' ? (p.z && p.z.id ? 'Approved and scheduled' : 'Approved, not scheduled') : ST[s][0]) + '</span>'; }
   function mine() { return S.me && S.me.email ? String(S.me.email).split('@')[0] : ''; }
   // Monday of the week a day belongs to, as yyyy-mm-dd
   function weekOf(d) { var x = dt(d), k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
@@ -119,9 +119,9 @@
     } else {
       h += '<div class="so-pn">';
       if (s === 'ajuste') h += '<div class="so-box" style="margin:0 0 12px"><b>Change requested' + (who(p.ap) ? ' by ' + esc(who(p.ap)) : '') + ':</b><br>' + esc(p.ap.nota || '') + '</div>';
-      if (s === 'aprovado') h += '<p class="so-note" style="margin:0 0 12px">Approved' + (who(p.ap) ? ' by ' + esc(who(p.ap)) : '') + (p.ap.em ? ' on ' + esc(A.fmtAt(p.ap.em)) : '') + '. Scheduled for ' + esc(when(c)) + '.</p>';
+      if (s === 'aprovado') h += '<p class="so-note" style="margin:0 0 12px">Approved' + (who(p.ap) ? ' by ' + esc(who(p.ap)) : '') + (p.ap.em ? ' on ' + esc(A.fmtAt(p.ap.em)) : '') + '. ' + (p.z && p.z.id ? 'Scheduled in Zernio for ' + esc(when(c)) + (p.z.nets && p.z.nets.length ? ' on ' + esc(p.z.nets.join(', ')) : '') + '.' : 'Not scheduled yet' + (p.z && p.z.err ? ': ' + esc(p.z.err) : '.')) + '</p>';
       if (m.mode === 'adjust') h += '<div class="rvl"><label class="so-f"><span>What should change?</span><textarea class="so-ta" rows="4" data-sf="note" maxlength="2000" placeholder="e.g. Screen 2: swap the photo for the CP4 pump. Caption: mention same-day shipping.">' + esc(m.note) + '</textarea></label><div class="so-row"><button class="btn acc" data-so="adj-send"' + dis + '>' + (m.busy ? SPN + 'Sending' : 'Send the request') + '</button><button class="btn ghost" data-so="cancel">Cancel</button></div></div>';
-      else h += '<div class="so-row">' + (s !== 'aprovado' ? '<button class="btn acc" data-so="approve"' + dis + '>' + (m.busy ? SPN : '') + 'Approve and schedule</button>' : '<button class="btn ghost" data-so="reset"' + dis + '>Cancel approval and schedule</button>') + '<button class="btn" data-so="adjust"' + dis + '>Ask for a change</button><button class="btn ghost" data-so="edit"' + dis + '>Edit text and date</button></div>';
+      else h += '<div class="so-row">' + (s !== 'aprovado' ? '<button class="btn acc" data-so="approve"' + dis + '>' + (m.busy ? SPN : '') + 'Approve and schedule</button>' : (p.z && p.z.id ? '' : '<button class="btn acc" data-so="schedule"' + dis + '>' + (m.busy ? SPN : '') + 'Schedule now</button>') + '<button class="btn ghost" data-so="reset"' + dis + '>Cancel approval and schedule</button>') + '<button class="btn" data-so="adjust"' + dis + '>Ask for a change</button><button class="btn ghost" data-so="edit"' + dis + '>Edit text and date</button></div>';
       h += '</div><div class="so-pn"><b style="display:block;margin:0 0 10px;font-size:14px">Activity</b>' + logHtml(p) + '<div class="so-row" style="align-items:flex-end;flex-wrap:nowrap"><textarea class="so-ta" rows="1" data-sf="msg" maxlength="2000" placeholder="Write a message to the team" style="flex:1;min-height:42px">' + esc(m.msg) + '</textarea><button class="btn" data-so="msg-send"' + dis + '>Send</button></div></div>';
     }
     return h + '</div></div></div>';
@@ -130,7 +130,7 @@
     var p = m.list && m.open && m.list.pieces.filter(function (x) { return x.id === m.open; })[0]; if (m.open && m.list && !p) m.open = null;
     return viewList() + (p ? modal(p) : ''); }
 
-  function send(body, okMsg) { var m = M(); m.busy = true; A.draw(); A.api('social-save', body).then(function (r) { m.busy = false; if (r._status === 200) { m.mode = null; m.note = ''; m.ed = null; if (body.op === 'comment') m.msg = ''; A.toast(okMsg, true); load(); } else { A.toast(r.error || 'Could not save.'); A.draw(); } }); }
+  function send(body, okMsg) { var m = M(); m.busy = true; A.draw(); A.api('social-save', body).then(function (r) { m.busy = false; if (r._status === 200) { m.mode = null; m.note = ''; m.ed = null; if (body.op === 'comment') m.msg = ''; if (r.warn) A.toast('Approved, but not scheduled: ' + r.warn); else A.toast(okMsg, true); load(); } else { A.toast(r.error || 'Could not save.'); A.draw(); } }); }
   function close() { var m = M(); if (m.mode === 'edit' && !confirm('Leave without saving the changes?')) return; m.open = null; m.mode = null; document.body.style.overflow = ''; A.draw(); }
   function step(k) { var m = M(), p = m.list && m.list.pieces.filter(function (x) { return x.id === m.open; })[0]; if (!p) return; m.i = Math.max(0, Math.min(p.imgs.length - 1, m.i + k)); A.draw(); }
   app.addEventListener('click', function (e) {
@@ -158,6 +158,7 @@
     if (act === 'adjust') { m.mode = 'adjust'; return A.draw(); }
     if (act === 'edit') { var c = cur(p); m.ed = { title: c.title, date: c.date, time: c.time, cap: { ig: c.cap.ig, fb: c.cap.fb, li: c.cap.li } }; m.mode = 'edit'; return A.draw(); }
     if (act === 'approve') return send({ id: p.id, op: 'approve' }, 'Approved and scheduled for its day and time.');
+    if (act === 'schedule') return send({ id: p.id, op: 'schedule' }, 'Scheduled in Zernio for its day and time.');
     if (act === 'reset') return send({ id: p.id, op: 'reset' }, 'Approval cancelled. The piece is waiting again.');
     if (act === 'adj-send') { if (!String(m.note).trim()) return A.toast('Write what should change.'); return send({ id: p.id, op: 'adjust', note: m.note }, 'Request sent.'); }
     if (act === 'msg-send') { if (!String(m.msg).trim()) return A.toast('Write the message first.'); return send({ id: p.id, op: 'comment', note: m.msg }, 'Message sent.'); }
