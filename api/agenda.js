@@ -4,7 +4,7 @@
 // POST /api/agenda {c, id, op, data} -> op 'set' replaces, 'update' merges
 const { put, get, head } = require('@vercel/blob');
 
-const COLS = new Set(['aprovacoes', 'fila', 'historico', 'stories', 'edicoes']);
+const COLS = new Set(['aprovacoes', 'fila', 'historico', 'stories', 'edicoes', 'copias']);
 const ID = /^[A-Za-z0-9_\-.:@+]{1,120}$/;
 
 async function readCol(c) {
