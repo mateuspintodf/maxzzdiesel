@@ -253,7 +253,9 @@
     var p = m.list && m.open && m.list.pieces.filter(function (x) { return x.id === m.open; })[0]; if (m.open && m.list && !p) m.open = null;
     return viewList() + (p ? modal(p) : ''); }
 
-  function send(body, okMsg) { var m = M(); m.busy = true; A.draw(); A.api('social-save', body).then(function (r) { m.busy = false; if (r._status === 200) { m.mode = null; m.note = ''; m.ed = null; if (body.op === 'comment') m.msg = ''; if (r.warn) A.toast(body.op === 'publish' ? r.warn : 'Approved, but not scheduled: ' + r.warn); else A.toast(okMsg, true); if (body.op === 'publish' && !r.fail) { m.open = null; document.body.style.overflow = ''; m.tab = 'pub'; } load(); } else { A.toast(r.error || 'Could not save.'); A.draw(); } }); }
+  function send(body, okMsg) { var m = M(); m.busy = true; A.draw(); A.api('social-save', body).then(function (r) { m.busy = false; if (r._status === 200) { m.mode = null; m.note = ''; m.ed = null; if (body.op === 'comment') m.msg = ''; if (r.warn) A.toast(body.op === 'publish' ? r.warn : 'Approved, but not scheduled: ' + r.warn); else A.toast(okMsg, true);
+        // a piece published now goes out within a minute: look again so it moves to Published by itself
+        if (body.op === 'publish' && !r.fail) { setTimeout(load, 100 * 1000); setTimeout(load, 200 * 1000); } load(); } else { A.toast(r.error || 'Could not save.'); A.draw(); } }); }
   function close() { var m = M(); if (m.mode === 'edit' && !confirm('Leave without saving the changes?')) return; m.open = null; m.mode = null; document.body.style.overflow = ''; A.draw(); }
   function step(k) { var m = M(), p = m.list && m.list.pieces.filter(function (x) { return x.id === m.open; })[0]; if (!p) return; m.i = Math.max(0, Math.min(p.imgs.length - 1, m.i + k)); A.draw(); }
   app.addEventListener('click', function (e) {
@@ -301,7 +303,7 @@
     if (act === 'edit') { var c = cur(p); m.ed = { title: c.title, date: c.date, time: c.time, nets: netsOf(p), alt: Object.assign({}, (p.ed && p.ed.alt) || {}), cap: { ig: c.cap.ig, fb: c.cap.fb, li: c.cap.li } }; m.mode = 'edit'; return A.draw(); }
     if (act === 'dup') { var nd = new Date(); nd.setDate(nd.getDate() + 28); m.dupDate = m.dupDate || ymd(nd); m.mode = 'dup'; return A.draw(); }
     if (act === 'dup-send') { if (!m.dupDate) return A.toast('Pick the day of the copy.'); m.busy = true; A.draw(); return A.api('social-save', { id: p.id, op: 'duplicate', date: m.dupDate, time: m.dupTime || cur(p).time }).then(function (r) { m.busy = false; if (r._status === 200) { m.mode = null; m.dupDate = ''; m.dupTime = ''; A.toast('Copy made. It is in Drafts, waiting for approval.', true); m.open = r.id; load(); } else { A.toast(r.error || 'Could not make the copy.'); A.draw(); } }); }
-    if (act === 'publish') { var nl = netsOf(p).map(function (x) { return NETL[x]; }).join(', '); if (!confirm('Publish "' + cur(p).title + '" now on ' + nl + '?\n\nIt goes out right away and cannot be taken back from here.')) return; return send({ id: p.id, op: 'publish' }, 'Published. It is now in the Published tab.'); }
+    if (act === 'publish') { var nl = netsOf(p).map(function (x) { return NETL[x]; }).join(', '); if (!confirm('Publish "' + cur(p).title + '" now on ' + nl + '?\n\nIt goes out right away and cannot be taken back from here.')) return; return send({ id: p.id, op: 'publish' }, 'Sent. It goes out within a minute and then moves to Published.'); }
     if (act === 'approve') return send({ id: p.id, op: 'approve' }, 'Approved and scheduled for its day and time.');
     if (act === 'schedule') return send({ id: p.id, op: 'schedule' }, 'Scheduled in Zernio for its day and time.');
     if (act === 'reset') return send({ id: p.id, op: 'reset' }, 'Approval cancelled. The piece is waiting again.');
