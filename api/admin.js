@@ -677,15 +677,38 @@ const STARTERS = [
     body: 'Maxzz Diesel supplies new and remanufactured diesel injectors, pumps and nozzles to repair shops and rebuilders across the US and Latin America.\n\nWe opened a wholesale account for {{company}} in our B2B portal so you can see trade prices, stock and lead times before you buy.\n\nAny question, reply to this e-mail and {{salesperson|our team}} will get back to you the same day.' },
 ];
 const DEF_TPL = { subject: STARTERS[0].subject, title: STARTERS[0].title, body: STARTERS[0].body, cta: STARTERS[0].cta };
+// the launch design: a dark hero with the news, four benefit tiles, a big button and the reassurance below.
+// Headline = the template title; the first paragraph of the message is the line under it, the rest goes under the tiles.
+const LAUNCH_TILES = [['Your price', 'Your own account price on every part, not the list price.'], ['Live stock', 'See what is on the shelf before you call.'],
+  ['Quote in minutes', 'Add the parts, send the request, get it back confirmed.'], ['Day or night', 'Your account is open 24/7, including weekends.']];
+function launchHtml(tpl, vals, url) {
+  const F = 'Helvetica,Arial,sans-serif', paras = fillTokens(tpl.body || DEF_TPL.body, vals).split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const P = (p, st) => '<p style="margin:0 0 14px;' + (st || '') + '">' + esc(p).replace(/\n/g, '<br>') + '</p>';
+  const btn = (label) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr><td bgcolor="#d32a37" style="background:#d32a37;border-radius:50px"><a href="${esc(url)}" style="display:inline-block;padding:16px 30px;background:#d32a37;border-radius:50px;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;font-family:${F}">${esc(label)} &rarr;</a></td></tr></table>`;
+  const cta = fillTokens(tpl.cta || DEF_TPL.cta, vals), hi = vals.first_name ? 'Hi ' + vals.first_name.charAt(0).toUpperCase() + vals.first_name.slice(1).toLowerCase() + ',' : 'Hello,';
+  const tile = (t, i) => `<td width="50%" valign="top" style="padding:${i % 2 ? '0 0 12px 6px' : '0 6px 12px 0'}"><table role="presentation" width="100%" height="100%" cellpadding="0" cellspacing="0" style="height:100%"><tr><td bgcolor="#f4f5f7" valign="top" style="background:#f4f5f7;border-radius:14px;padding:16px 16px 14px;height:96px;font-family:${F}">
+<div style="font-size:12px;font-weight:700;color:#d32a37;letter-spacing:.06em">0${i + 1}</div><div style="margin:4px 0 4px;font-size:16px;font-weight:700;color:#1d2126">${esc(t[0])}</div><div style="font-size:13.5px;line-height:1.5;color:#5f6670">${esc(t[1])}</div></td></tr></table></td>`;
+  const tiles = [0, 2].map((i) => '<tr>' + tile(LAUNCH_TILES[i], i) + tile(LAUNCH_TILES[i + 1], i + 1) + '</tr>').join('');
+  const html = `<p style="margin:0 0 16px">${esc(hi)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px"><tr><td bgcolor="#1d2126" style="background:#1d2126;border-radius:18px;padding:30px 26px 28px;font-family:${F}">
+<span style="display:inline-block;background:#d32a37;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:.12em;padding:5px 11px;border-radius:50px">NEW &middot; MAXZZ B2B PORTAL</span>
+<div style="margin:16px 0 10px;font-size:30px;line-height:1.15;font-weight:800;color:#ffffff">${esc(fillTokens(tpl.title || DEF_TPL.title, vals))}</div>
+${paras[0] ? `<div style="margin:0 0 22px;font-size:16px;line-height:1.55;color:#c9ced3">${esc(paras[0])}</div>` : ''}${btn(cta)}
+<div style="margin:14px 0 0;font-size:12.5px;color:#8a9097">Your personal link expires in 14 days. No password to create.</div></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px">${tiles}</table>
+${paras.slice(1).map((p) => P(p)).join('')}`;
+  return { subject: fillTokens(tpl.subject || DEF_TPL.subject, vals), title: fillTokens(tpl.title || DEF_TPL.title, vals), body: html, cta: { url, label: cta }, hero: true };
+}
 function inviteHtml(tpl, vals, url) {
+  if (tpl.style === 'launch') return launchHtml(tpl, vals, url);
   const body = fillTokens(tpl.body || DEF_TPL.body, vals).split(/\n{2,}/).map((p) => '<p>' + esc(p).replace(/\n/g, '<br>').replace(/\{\{\s*link\s*\}\}/g, '<a href="' + esc(url) + '" style="color:#d32a37">' + esc(url) + '</a>') + '</p>').join('');
   return { subject: fillTokens(tpl.subject || DEF_TPL.subject, vals), title: fillTokens(tpl.title || DEF_TPL.title, vals), body: body + '<p style="color:#8a9097;font-size:13px">The link is yours and works for 14 days.</p>', cta: { url, label: fillTokens(tpl.cta || DEF_TPL.cta, vals) } };
 }
 async function segTemplate(coId, segId) {
   let id = segId;
   if (!id) { const l = (await db.select('company_segments', 'select=segment_id&company_id=eq.' + coId + '&limit=1'))[0]; id = l && l.segment_id; }
-  const g = id ? (await db.select('segments', 'select=invite_subject,invite_title,invite_body,invite_cta&id=eq.' + id + '&limit=1'))[0] : null;
-  return { subject: g && g.invite_subject, title: g && g.invite_title, body: g && g.invite_body, cta: g && g.invite_cta };
+  const g = id ? (await db.select('segments', 'select=invite_subject,invite_title,invite_body,invite_cta,rules&id=eq.' + id + '&limit=1'))[0] : null;
+  return { subject: g && g.invite_subject, title: g && g.invite_title, body: g && g.invite_body, cta: g && g.invite_cta, style: g && g.rules && g.rules.style };
 }
 // one invite: creates or refreshes the person, makes a personal 14-day sign-in link and sends the segment's e-mail
 async function inviteOne(req, w, co, email, name, segId) {
@@ -701,7 +724,7 @@ async function inviteOne(req, w, co, email, name, segId) {
   else await db.update('users', 'id=eq.' + uid, { invited_at: new Date().toISOString(), invited_by: w.email });
   const nonce = await SDB.newLink(email, 'invite', 14 * 864e5);
   const m = inviteHtml(await segTemplate(co.id, segId), tokenVals(co, name), base(req) + '/portal?iv=' + encodeURIComponent(nonce));
-  const r = await send(email, m.subject, m.title, m.body, m.cta, { name, greet: true });
+  const r = await send(email, m.subject, m.title, m.body, m.cta, { name, greet: true, hero: !!m.hero });
   if (!r || !r.sent) return { error: r && r.blocked ? MAIL_OFF : 'The e-mail service did not accept it. Nothing was sent; try again later.' };
   await db.update('companies', 'id=eq.' + co.id, { status: 'invited' });
   await PS.audit(w.email, 'invite.send', 'company', co.id, null, { email, segment: segId || null });
@@ -819,6 +842,7 @@ A['segment-template'] = async (req, res) => {
   const w = await who(req, res); if (!w) return;
   if (!can(w, 'sales', 'marketing')) return res.status(403).json({ error: 'role' });
   const b = readBody(req), id = clean(b.id, 60);
+  if (b.style != null) { const g0 = (await db.select('segments', 'select=rules&id=eq.' + id + '&limit=1'))[0]; await db.update('segments', 'id=eq.' + id, { rules: Object.assign({}, (g0 && g0.rules) || {}, { style: b.style === 'launch' ? 'launch' : 'simple' }) }); }
   await db.update('segments', 'id=eq.' + id, { invite_subject: clean(b.subject, 150) || null, invite_title: clean(b.title, 120) || null, invite_body: String(b.body || '').slice(0, 4000) || null, invite_cta: clean(b.cta, 40) || null, ...(b.name ? { name: clean(b.name, 80) } : {}) });
   await PS.audit(w.email, 'segment.template', 'segment', id);
   return res.json({ ok: true });
@@ -829,8 +853,8 @@ A['invite-preview'] = async (req, res) => {
   const b = readBody(req);
   const co = b.company ? (await db.select('companies', 'select=*&id=eq.' + clean(b.company, 60) + '&limit=1'))[0] : null;
   const vals = co ? tokenVals(co, b.name) : { first_name: 'John', contact_name: 'John Smith', company: 'Sample Diesel LLC', customer_code: 'SAMPLE', tier: 'Tier 2', salesperson: 'Michael', city: 'Miami', state: 'FL', country: 'United States' };
-  const m = inviteHtml({ subject: b.subject, title: b.title, body: b.body, cta: b.cta }, vals, base(req) + '/portal?iv=PERSONAL-LINK');
-  return res.json({ subject: m.subject, to: co ? (co.contact_email || '') : 'john@sample.com', html: layout(m.title, m.body, m.cta, { name: vals.contact_name, greet: true }) });
+  const m = inviteHtml({ subject: b.subject, title: b.title, body: b.body, cta: b.cta, style: b.style }, vals, base(req) + '/portal?iv=PERSONAL-LINK');
+  return res.json({ subject: m.subject, to: co ? (co.contact_email || '') : 'john@sample.com', html: layout(m.title, m.body, m.cta, { name: vals.contact_name, greet: true, hero: !!m.hero }) });
 };
 // a batch of invites from a segment (the page sends 10 at a time and shows the progress)
 A['segment-invite'] = async (req, res) => {
