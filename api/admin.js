@@ -678,7 +678,7 @@ const STARTERS = [
 ];
 const DEF_TPL = { subject: STARTERS[0].subject, title: STARTERS[0].title, body: STARTERS[0].body, cta: STARTERS[0].cta };
 // the launch design: a dark hero with the news, four benefit tiles, a big button and the reassurance below.
-// Headline = the template title; the first paragraph of the message is the line under it, the rest goes under the tiles.
+// Headline = the template title. Message: 1st paragraph = a personal note under the greeting, 2nd = the line under the headline, the rest goes under the tiles.
 const LAUNCH_TILES = [['Your price', 'Your own account price on every part, not the list price.', 'price'], ['Live stock', 'See what is on the shelf before you call.', 'stock'],
   ['Quote in minutes', 'Add the parts, send the request, get it back confirmed.', 'quote'], ['Day or night', 'Your account is open 24/7, including weekends.', '24-7']];
 const MAIL_IMG = 'https://www.maxzzdiesel.com/assets/email/';
@@ -690,14 +690,15 @@ function launchHtml(tpl, vals, url) {
   const tile = (t, i) => `<td width="50%" valign="top" style="padding:${i % 2 ? '0 0 12px 6px' : '0 6px 12px 0'}"><table role="presentation" width="100%" height="100%" cellpadding="0" cellspacing="0" style="height:100%"><tr><td bgcolor="#f4f5f7" valign="top" style="background:#f4f5f7;border-radius:14px;padding:16px 16px 14px;height:128px;font-family:${F}">
 <img src="${MAIL_IMG}ic-${t[2]}.png" width="40" height="40" alt="" style="display:block;border:0;width:40px;height:40px"><div style="margin:10px 0 4px;font-size:16px;font-weight:700;color:#1d2126">${esc(t[0])}</div><div style="font-size:13.5px;line-height:1.5;color:#5f6670">${esc(t[1])}</div></td></tr></table></td>`;
   const tiles = [0, 2].map((i) => '<tr>' + tile(LAUNCH_TILES[i], i) + tile(LAUNCH_TILES[i + 1], i + 1) + '</tr>').join('');
-  const html = `<p style="margin:0 0 16px">${esc(hi)}</p>
+  const intro = paras.length > 1 ? paras[0] : '', sub = paras.length > 1 ? paras[1] : paras[0], rest = paras.slice(2);
+  const html = `<p style="margin:0 0 14px">${esc(hi)}</p>${intro ? P(intro, 'margin-bottom:22px') : ''}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px"><tr><td bgcolor="#1d2126" style="background:#1d2126;border-radius:18px;padding:30px 26px 28px;font-family:${F}">
 <span style="display:inline-block;background:#d32a37;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:.12em;padding:5px 11px;border-radius:50px">NEW &middot; MAXZZ B2B PORTAL</span>
 <div style="margin:16px 0 10px;font-size:30px;line-height:1.15;font-weight:800;color:#ffffff">${esc(fillTokens(tpl.title || DEF_TPL.title, vals))}</div>
-${paras[0] ? `<div style="margin:0 0 22px;font-size:16px;line-height:1.55;color:#c9ced3">${esc(paras[0])}</div>` : ''}${btn(cta)}
+${sub ? `<div style="margin:0 0 22px;font-size:16px;line-height:1.55;color:#c9ced3">${esc(sub)}</div>` : ''}${btn(cta)}
 <div style="margin:14px 0 0;font-size:12.5px;color:#8a9097">Your personal link expires in 14 days. No password to create.</div></td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px">${tiles}</table>
-${paras.slice(1).map((p) => P(p)).join('')}`;
+${rest.map((p) => P(p)).join('')}`;
   return { subject: fillTokens(tpl.subject || DEF_TPL.subject, vals), title: fillTokens(tpl.title || DEF_TPL.title, vals), body: html, cta: { url, label: cta }, hero: true };
 }
 function inviteHtml(tpl, vals, url) {
