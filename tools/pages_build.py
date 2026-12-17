@@ -672,11 +672,11 @@ def exploded_block(x):
                 first = False
         else:
             rows.append(f'<tr id="xpi-{n}"><td><span class="xpi-n">{n}</span></td><td>{E(name)}</td><td style="color:#8a9099;font-size:13px">Not stocked on its own. Send the injector number.</td><td>{btn_custom("xpi-" + str(n), "XPI " + name, "To confirm by injector number", "Ask")}</td></tr>')
-    css = ('<style>.xpi{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:28px;align-items:start;margin:24px 0 8px}'
-           '.xpi-svg{width:100%;height:auto;background:#f6f7f8;border-radius:22px;padding:14px;box-sizing:border-box;position:sticky;top:110px}'
+    css = ('<style>.xpi{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin:24px 0 8px}.xpi .sx-t{min-width:0;width:100%}'
+           '.xpi-svg{width:100%;max-width:440px;height:auto;background:#f6f7f8;border-radius:22px;padding:18px;box-sizing:border-box;justify-self:center}'
            '.xpi-svg a:hover circle{fill:#1d2126}.xpi-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#d32a37;color:#fff;font-size:12px;font-weight:700}'
            '.xpi .sx-t tr:target td{background:#fff3e8}.xpi .sx-t td:first-child{width:34px}.xpi-d{display:block;font-size:12.5px;color:#8a9099;font-weight:400;margin-top:2px}.xpi .sx-t td:last-child{text-align:right}'
-           '@media(max-width:900px){.xpi{grid-template-columns:1fr}.xpi-svg{position:static;max-width:360px;margin:0 auto}}</style>')
+           '</style>')
     return (f'{css}<h2 id="components">{E(x["title"])}</h2><div class="xpi">{art}<div class="sx-tw"><table class="sx-t"><thead><tr><th>#</th><th>Component</th><th>Part number</th><th></th></tr></thead><tbody>'
             + ''.join(rows) + '</tbody></table></div></div>')
 
