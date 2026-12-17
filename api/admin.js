@@ -694,7 +694,7 @@ function launchHtml(tpl, vals, url) {
 <span style="display:inline-block;background:#d32a37;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:.12em;padding:5px 11px;border-radius:50px">NEW &middot; MAXZZ B2B PORTAL</span>
 <div style="margin:16px 0 10px;font-size:30px;line-height:1.15;font-weight:800;color:#ffffff">${esc(fillTokens(tpl.title || DEF_TPL.title, vals))}</div>
 ${paras[0] ? `<div style="margin:0 0 22px;font-size:16px;line-height:1.55;color:#c9ced3">${esc(paras[0])}</div>` : ''}${btn(cta)}
-<div style="margin:14px 0 0;font-size:12.5px;color:#8a9097">Your personal link. No password to create. Works for 14 days.</div></td></tr></table>
+<div style="margin:14px 0 0;font-size:12.5px;color:#8a9097">Your personal link expires in 14 days. No password to create.</div></td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px">${tiles}</table>
 ${paras.slice(1).map((p) => P(p)).join('')}`;
   return { subject: fillTokens(tpl.subject || DEF_TPL.subject, vals), title: fillTokens(tpl.title || DEF_TPL.title, vals), body: html, cta: { url, label: cta }, hero: true };
