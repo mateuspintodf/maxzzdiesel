@@ -238,8 +238,23 @@ A.lookup = async (req, res) => {
   const qq = q + '&pageSize=10'; let data;
   try { data = await ul('Customers', qq, { timeoutMs: 30000, sign: decodeURIComponent(qq) }); }
   catch (e) { try { data = await ul('Customers', qq, { timeoutMs: 30000 }); } catch (e2) { console.error('admin lookup', e2.message); return res.status(502).json({ error: 'Unleashed did not answer the search. Try the customer code instead of the name.' }); } }
-  return res.json({ customers: (data.Items || []).slice(0, 10).map((c) => ({ code: c.CustomerCode, name: c.CustomerName, tier: c.SellPriceTier || '', guid: c.Guid, stopCredit: !!c.StopCredit, terms: c.PaymentTerm || '' })) });
+  return res.json({ customers: (data.Items || []).slice(0, 10).map((c) => ({ code: c.CustomerCode, name: c.CustomerName, tier: c.SellPriceTier || '', guid: c.Guid, stopCredit: !!c.StopCredit, terms: c.PaymentTerm || '' })), tiers: await tierNames() });
 };
+// the sell price tiers named in Unleashed (unnamed ones read "Sell Price Tier 4" and are left out)
+async function tierNames() {
+  try { const p = await cached('portal/products.json', 10 * 60 * 1000); return (p.tiers || []).filter((t) => t && !/^Sell Price Tier \d+$/i.test(t)); } catch (e) { return []; }
+}
+// sets the customer's sell price tier in Unleashed, the source the portal, the e-mails and the daily sync read prices from.
+// Read, change the tier, send the whole customer back (so nothing else is cleared), then read again to confirm it took.
+async function setUlTier(guid, tier) {
+  const one = async () => { const d = await ul('Customers/' + guid, '', { timeoutMs: 30000 }); return d && (d.Items ? d.Items[0] : d); };
+  const cur = await one(); if (!cur || !cur.CustomerCode) throw new Error('customer not found');
+  const body = Object.assign({}, cur, { SellPriceTier: tier || '' }); delete body.SellPriceTierReference;
+  await ul('Customers/' + guid, '', { timeoutMs: 30000, method: 'POST', body });
+  const after = await one();
+  if (String((after && after.SellPriceTier) || '').toLowerCase() !== String(tier || '').toLowerCase()) throw new Error('Unleashed kept the tier as ' + ((after && after.SellPriceTier) || 'none'));
+  return after;
+}
 A.approve = async (req, res) => {
   if (req.method !== 'POST' || !originOk(req)) return res.status(405).json({ error: 'method' });
   const w = await who(req, res); if (!w) return;
@@ -258,13 +273,26 @@ A.approve = async (req, res) => {
     if (!cust || !cust.CustomerCode) return res.status(404).json({ error: 'Unleashed customer not found' });
   }
   const code = cust ? cust.CustomerCode : clean(c.code, 40);
+  // the tier chosen on approval: written to Unleashed first, so the portal, the e-mails and the daily sync all agree
+  let tierFrom = cust ? (cust.SellPriceTier || '') : '', tierTo = null;
+  if (b.tier != null && cust) {
+    const want = clean(b.tier, 25), names = await tierNames();
+    if (want && !names.some((n) => n.toLowerCase() === want.toLowerCase())) return res.status(400).json({ error: 'Unknown price tier: ' + want });
+    if (want.toLowerCase() !== tierFrom.toLowerCase()) {
+      const other0 = Object.values(d.accounts).find((a) => a.id !== acc.id && a.status === 'approved' && a.customerCode === code);
+      if (other0) return res.status(409).json({ error: 'Customer ' + code + ' is already linked to ' + other0.company + '.' });
+      try { cust = await setUlTier(cust.Guid, names.find((n) => n.toLowerCase() === want.toLowerCase()) || ''); tierTo = cust.SellPriceTier || ''; }
+      catch (e) { console.error('admin approve tier', e.message); return res.status(502).json({ error: 'Unleashed did not take the new tier (' + e.message.slice(0, 160) + '). Nothing was approved. Change the tier in Unleashed or approve with the current one.' }); }
+      await db.update('ul_customers', 'code=eq.' + encodeURIComponent(code), { tier: tierTo || null }).catch((e) => console.error('ul tier mirror', e.message));
+    }
+  }
   const other = Object.values(d.accounts).find((a) => a.id !== acc.id && a.status === 'approved' && a.customerCode === code);
   if (other) return res.status(409).json({ error: 'Customer ' + code + ' is already linked to ' + other.company + '.' });
   Object.assign(acc, { status: 'approved', customerCode: code, customerGuid: cust ? cust.Guid : clean(c.guid, 60), customerName: cust ? cust.CustomerName : clean(c.name, 160), tier: cust ? (cust.SellPriceTier || '') : clean(c.tier, 60),
     terms: cust ? (cust.PaymentTerm || '') : '', stopCredit: cust ? !!cust.StopCredit : false, approvedBy: w.email, approvedAt: Date.now() });
   try { await PS.saveAccount(acc); await PS.setUsersStatus(acc.id, ['pending', 'rejected'], 'approved'); }
   catch (e) { console.error('admin approve', e.message); return res.status(409).json({ error: 'Could not save. The customer code may already be linked.' }); }
-  await PS.audit(w.email, 'company.approve', 'company', acc.id, null, { code, tier: acc.tier });
+  await PS.audit(w.email, 'company.approve', 'company', acc.id, null, Object.assign({ code, tier: acc.tier }, tierTo != null ? { tierFrom, tierChangedInUnleashed: true } : {}));
   const people = Object.values(d.users).filter((u) => u.account === acc.id);
   await require('../lib/visitors').claimForCompany(people, acc.id);
   for (const u of people) await send(u.email, 'Your Maxzz B2B portal access is ready', 'Welcome to the Maxzz B2B portal',
