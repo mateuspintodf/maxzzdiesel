@@ -665,7 +665,7 @@ A['terms-publish'] = async (req, res) => {
 function fillTokens(t, v) { return String(t || '').replace(/\{\{\s*([a-z_]+)\s*(?:\|([^}]*))?\}\}/g, (m, k, fb) => (k === 'link' ? m : v[k] != null && v[k] !== '' ? String(v[k]) : (fb || '').trim())); }
 function tokenVals(co, name) {
   const nm = String(name || co.contact_name || '').trim();
-  return { first_name: nm.split(/\s+/)[0] || '', contact_name: nm, company: co.name || '', customer_code: co.unleashed_code || '', tier: co.tier || '', salesperson: co.salesperson || '', city: co.city || '', state: co.state || '', country: co.country || '' };
+  return { first_name: nm.split(/\s+/)[0] || '', contact_name: nm, company: co.name || '', customer_code: co.unleashed_code || '', tier: co.tier ? String(co.tier).charAt(0).toUpperCase() + String(co.tier).slice(1).toLowerCase() : '', salesperson: co.salesperson || '', city: co.city || '', state: co.state || '', country: co.country || '' };
 }
 // ready texts the team can start from (English: the portal is in English for now)
 const STARTERS = [
