@@ -695,7 +695,7 @@ function launchHtml(tpl, vals, url) {
   const hero = `<div style="margin:34px 0 0;font-family:${F}"><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr><td bgcolor="#d32a37" style="background:#d32a37;border-radius:50px;padding:5px 12px;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:.12em;font-family:${F}">NEW &middot; MAXZZ B2B PORTAL</td></tr></table>
 <div style="margin:18px 0 12px;font-size:32px;line-height:1.12;font-weight:800;color:#ffffff">${esc(fillTokens(tpl.title || DEF_TPL.title, vals))}</div>
 ${sub ? `<div style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#c9ced3">${esc(sub)}</div>` : ''}${btn(cta)}
-<div style="margin:14px 0 0;font-size:12.5px;color:#8a9097">Your personal link expires in 14 days. No password to create.</div></div>`;
+<div style="margin:14px 0 0;font-size:12.5px;color:#8a9097">Your personal link, valid for 14 days. No passwords: you always sign in with a link sent to your e-mail.</div></div>`;
   const html = `<p style="margin:0 0 14px">${esc(hi)}</p>${intro ? P(intro, 'margin-bottom:24px') : ''}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px">${tiles}</table>
 ${rest.map((p) => P(p)).join('')}`;
