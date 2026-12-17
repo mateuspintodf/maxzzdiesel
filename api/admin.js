@@ -714,6 +714,21 @@ async function segTemplate(coId, segId) {
   const g = id ? (await db.select('segments', 'select=invite_subject,invite_title,invite_body,invite_cta,rules&id=eq.' + id + '&limit=1'))[0] : null;
   return { subject: g && g.invite_subject, title: g && g.invite_title, body: g && g.invite_body, cta: g && g.invite_cta, style: g && g.rules && g.rules.style, sign: g && g.rules && g.rules.sign };
 }
+// the invite campaign of a list (one per list, made on its first invite) and this person's e-mail record in it
+async function inviteTrack(segId, tpl, vals, email, name, co) {
+  let seg = segId; if (!seg) { const l = (await db.select('company_segments', 'select=segment_id&company_id=eq.' + co.id + '&limit=1'))[0]; seg = l && l.segment_id; }
+  const key = seg || 'none';
+  let c = (await db.select('email_campaigns', 'select=id&content->>invite_segment=eq.' + encodeURIComponent(key) + '&limit=1'))[0];
+  if (!c) {
+    const g = seg ? (await db.select('segments', 'select=name&id=eq.' + seg + '&limit=1'))[0] : null;
+    c = (await db.insert('email_campaigns', [{ name: 'Portal invite · ' + ((g && g.name) || 'single invites'), subject: fillTokens(tpl.subject || DEF_TPL.subject, {}).replace(/^,\s*/, ''),
+      content: { blocks: [], invite_segment: key }, audience: seg ? { segments: [seg] } : {}, status: 'sent', started_at: new Date().toISOString(), sent_at: new Date().toISOString(), created_by: 'portal invites' }]))[0];
+  }
+  const row = { campaign_id: c.id, email, name: name || null, company: co.name || null, customer_code: co.unleashed_code || null, tier: co.tier || null, status: 'sending', claimed_at: new Date().toISOString() };
+  const old = (await db.select('email_sends', 'select=id&campaign_id=eq.' + c.id + '&email=eq.' + encodeURIComponent(email) + '&limit=1'))[0];
+  if (old) { await db.update('email_sends', 'id=eq.' + old.id, row); return old.id; }
+  return (await db.insert('email_sends', [row]))[0].id;
+}
 // one invite: creates or refreshes the person, makes a personal 14-day sign-in link and sends the segment's e-mail
 async function inviteOne(req, w, co, email, name, segId) {
   if (!co.unleashed_code) return { error: 'Not linked to an Unleashed customer.' };
@@ -727,8 +742,15 @@ async function inviteOne(req, w, co, email, name, segId) {
   if (!uid) uid = (await db.insert('users', [{ company_id: co.id, email, name: name || null, phone: co.contact_phone || null, role: 'owner', status: 'pending', invited_at: new Date().toISOString(), invited_by: w.email }]))[0].id;
   else await db.update('users', 'id=eq.' + uid, { invited_at: new Date().toISOString(), invited_by: w.email });
   const nonce = await SDB.newLink(email, 'invite', 14 * 864e5);
-  const m = inviteHtml(await segTemplate(co.id, segId), tokenVals(co, name), base(req) + '/portal?iv=' + encodeURIComponent(nonce));
-  const r = await send(email, m.subject, m.title, m.body, m.cta, { name, greet: true, hero: m.hero, sign: m.sign });
+  // tracked like a campaign: one e-mail record per invite under the list's invite campaign, so opens and clicks show in
+  // Email campaigns > Sending and sent, and the button goes through the click counter on its way to the sign-in link
+  const tpl = await segTemplate(co.id, segId), vals = tokenVals(co, name), signIn = base(req) + '/portal?iv=' + encodeURIComponent(nonce);
+  const tr = await inviteTrack(segId, tpl, vals, email, name, co).catch((e) => { console.error('invite track', e.message); return null; });
+  const E = require('../lib/email-engine');
+  const url = tr ? base(req) + '/api/e?c=' + E.tok(tr) + '&u=' + E.b64(signIn) + '&s=' + E.linkSig(tr, signIn) : signIn;
+  const m = inviteHtml(tpl, vals, url);
+  const r = await send(email, m.subject, m.title, m.body, m.cta, { name, greet: true, hero: m.hero, sign: m.sign, pixel: tr ? base(req) + '/api/e?o=' + E.tok(tr) : null });
+  if (tr) await db.update('email_sends', 'id=eq.' + tr, r && r.sent ? { status: 'sent', sent_at: new Date().toISOString(), provider_id: r.id || null, error: null } : { status: 'failed', error: 'Not accepted by the e-mail service' }).catch(() => {});
   if (!r || !r.sent) return { error: r && r.blocked ? MAIL_OFF : 'The e-mail service did not accept it. Nothing was sent; try again later.' };
   await db.update('companies', 'id=eq.' + co.id, { status: 'invited' });
   await PS.audit(w.email, 'invite.send', 'company', co.id, null, { email, segment: segId || null });
