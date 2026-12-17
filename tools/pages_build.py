@@ -668,11 +668,11 @@ def exploded_block(x):
             for c in codes:
                 pn = f'<a href="/parts/{slug(c)}">{E(oem(c))}</a>' if c in SPECS else E(c.split('.', 1)[1])
                 num = f'<span class="xpi-n">{n}</span>' if first else ''
-                rows.append(f'<tr{(" id=\"xpi-" + str(n) + "\"") if first else ""}><td>{num}</td><td>{E(name) if first else ""}</td><td>{pn}</td><td>{E(short_desc(c))}</td><td>{btn_add(c)}</td></tr>')
+                rows.append(f'<tr{(" id=\"xpi-" + str(n) + "\"") if first else ""}><td>{num}</td><td>{E(name) if first else ""}</td><td>{pn}</td><td>{E(tidy((ROW.get(c) or [0, short_desc(c)])[1]))}</td><td>{btn_add(c)}</td></tr>')
                 first = False
         else:
             rows.append(f'<tr id="xpi-{n}"><td><span class="xpi-n">{n}</span></td><td>{E(name)}</td><td colspan="2" style="color:#8a9099">Not stocked on its own. Send us the injector number and we quote it.</td><td>{btn_custom("xpi-" + str(n), "XPI " + name, "To confirm by injector number")}</td></tr>')
-    css = ('<style>.xpi{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;margin:24px 0 8px}'
+    css = ('<style>.xpi{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start;margin:24px 0 8px}'
            '.xpi-svg{width:100%;height:auto;background:#f6f7f8;border-radius:22px;padding:14px;box-sizing:border-box;position:sticky;top:110px}'
            '.xpi-svg a:hover circle{fill:#1d2126}.xpi-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#d32a37;color:#fff;font-size:12px;font-weight:700}'
            '.xpi .sx-t tr:target td{background:#fff3e8}.xpi .sx-t td:first-child{width:34px}'
