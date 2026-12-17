@@ -359,7 +359,9 @@ def cross(code):
     """true equivalents only (interchangeable numbers), never parts that are merely used on the same engine:
     the spec's eq list, then what the catalog description gives as '(= ...)' or 'Replace Part Number: ...'"""
     own, out = oem(code).upper(), []
-    src = [str((SPECS.get(code) or {}).get('eq') or '')]
+    sp = SPECS.get(code) or {}
+    # the spec's eq list is only an interchange list on complete units; on components it names the injector they fit
+    src = [str(sp.get('eq') or '')] if re.search(r'^(Fuel Injector|Fuel Pump|High Pressure Pump)', str(sp.get('type', ''))) else []
     d = str((ROW.get(code) or [0, ''])[1])
     src += re.findall(r'\(=\s*([^)]*)\)', d) + re.findall(r'Replace Part Number:\s*(.+)$', d, re.I)
     for chunk in src:
@@ -373,13 +375,14 @@ def cross(code):
 def parts_table(rows, extra=None, with_group=True):
     out = ['<div class="sx-tw"><table class="sx-t"><thead><tr><th>Part number</th><th>Type</th><th>Description and application</th><th>Cross-reference</th><th></th></tr></thead><tbody>']
     last = None
-    for cat, code in rows:
+    for row in rows:
+        cat, code, own = (tuple(row) + (None,))[:3]   # an optional third item is the description to show
         if with_group and cat != last:
             out.append(f'<tr class="gr"><td colspan="5">{E(cat)}</td></tr>')
             last = cat
         sp = SPECS.get(code)
         pn = f'<a href="/parts/{slug(code)}">{E(oem(code))}</a>' if sp else E(oem(code))
-        out.append(f'<tr><td>{pn}</td><td>{E(brand_of(code) or "")}</td><td>{E(short_desc(code))}</td><td>{E(cross(code))}</td><td>{btn_add(code)}</td></tr>')
+        out.append(f'<tr><td>{pn}</td><td>{E(brand_of(code) or "")}</td><td>{E(own or short_desc(code))}</td><td>{E(cross(code))}</td><td>{btn_add(code)}</td></tr>')
     for x in (extra or []):
         out.append(f'<tr><td>{E(x["pn"])}</td><td>{E(x["type"])}</td><td>{E(x["desc"])}</td><td>{E(x["cross"])}</td><td>{btn_custom(x["id"], x["desc"], x["pn"])}</td></tr>')
     out.append('</tbody></table></div>')
