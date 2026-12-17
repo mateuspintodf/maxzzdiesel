@@ -356,12 +356,18 @@ def hub_rows(s):
 
 
 def cross(code):
-    out = []
-    for r in (FIT['rel'].get(code) or []):
-        o = oem(r)
-        if o != oem(code) and o not in out:
-            out.append(o)
-    return ', '.join(out[:3])
+    """true equivalents only (interchangeable numbers), never parts that are merely used on the same engine:
+    the spec's eq list, then what the catalog description gives as '(= ...)' or 'Replace Part Number: ...'"""
+    own, out = oem(code).upper(), []
+    src = [str((SPECS.get(code) or {}).get('eq') or '')]
+    d = str((ROW.get(code) or [0, ''])[1])
+    src += re.findall(r'\(=\s*([^)]*)\)', d) + re.findall(r'Replace Part Number:\s*(.+)$', d, re.I)
+    for chunk in src:
+        for t in re.split(r'[,;/]', chunk):
+            t = t.strip()
+            if t and re.search(r'\d', t) and t.upper() != own and t not in out:
+                out.append(t)
+    return ', '.join(out[:4]) or '–'
 
 
 def parts_table(rows, extra=None, with_group=True):
@@ -429,7 +435,7 @@ def build_system(s, rel_links):
 <section class="sx" style="padding: 70px 20px 0; box-sizing: border-box;"><div class="sx-wrap"><div class="sx-grid4">{facts}</div></div></section>
 <section id="parts" class="sx" style="padding: 100px 20px 0; box-sizing: border-box;"><div class="sx-wrap">
 <span class="sx-pill">Cross-reference</span><h2 class="sx-h2">Part numbers for the {E(s["crumb"])}</h2>
-<p style="margin:16px 0 28px;max-width:760px">Real part numbers from our catalog. Press the button to add a line to your quote list, then send the list for pricing and stock in one business day. The cross-reference column shows the related numbers we match to the same application.</p>
+<p style="margin:16px 0 28px;max-width:760px">Real part numbers from our catalog. Press the button to add a line to your quote list, then send the list for pricing and stock in one business day. The cross-reference column shows the numbers that interchange with each part.</p>
 {tbl}
 <p style="margin:16px 0 0;font-size:14px">Do not see your number? <a href="/portal">Add it as a custom line</a> or <a href="/parts">browse the full parts catalog</a>.</p>
 </div></section>
@@ -651,17 +657,42 @@ def triple_block(g, compact=False):
     return a + b + d
 
 
+def exploded_block(x):
+    """our own exploded drawing with numbered callouts, and the table each number jumps to"""
+    import xpi_exploded
+    art = {'xpi': xpi_exploded.svg}[x['svg']]()
+    rows = []
+    for n, name, codes in x['items']:
+        if codes:
+            first = True
+            for c in codes:
+                pn = f'<a href="/parts/{slug(c)}">{E(oem(c))}</a>' if c in SPECS else E(c.split('.', 1)[1])
+                num = f'<span class="xpi-n">{n}</span>' if first else ''
+                rows.append(f'<tr{(" id=\"xpi-" + str(n) + "\"") if first else ""}><td>{num}</td><td>{E(name) if first else ""}</td><td>{pn}</td><td>{E(short_desc(c))}</td><td>{btn_add(c)}</td></tr>')
+                first = False
+        else:
+            rows.append(f'<tr id="xpi-{n}"><td><span class="xpi-n">{n}</span></td><td>{E(name)}</td><td colspan="2" style="color:#8a9099">Not stocked on its own. Send us the injector number and we quote it.</td><td>{btn_custom("xpi-" + str(n), "XPI " + name, "To confirm by injector number")}</td></tr>')
+    css = ('<style>.xpi{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;margin:24px 0 8px}'
+           '.xpi-svg{width:100%;height:auto;background:#f6f7f8;border-radius:22px;padding:14px;box-sizing:border-box;position:sticky;top:110px}'
+           '.xpi-svg a:hover circle{fill:#1d2126}.xpi-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#d32a37;color:#fff;font-size:12px;font-weight:700}'
+           '.xpi .sx-t tr:target td{background:#fff3e8}.xpi .sx-t td:first-child{width:34px}'
+           '@media(max-width:900px){.xpi{grid-template-columns:1fr}.xpi-svg{position:static;max-width:360px;margin:0 auto}}</style>')
+    return (f'{css}<h2 id="components">{E(x["title"])}</h2><div class="xpi">{art}<div class="sx-tw"><table class="sx-t"><thead><tr><th>#</th><th>Component</th><th>Part number</th><th>Description</th><th></th></tr></thead><tbody>'
+            + ''.join(rows) + '</tbody></table></div></div>')
+
+
 def build_guide(g):
     path = f'/resources/{g["slug"]}'
     s = C.SYS_BY[g['sys']]
-    codes = []
-    for cat in g['parts']['cats']:
+    codes = list(g['parts'].get('rows') or [])
+    for cat in ([] if codes else g['parts']['cats']):
         cs = [c for (ct, c) in [(FIT['items'][c][1], c) for c in FIT['items'] if set(FIT['items'][c][0]) & set(s['gens'])] if ct == cat]
         cs.sort(key=lambda c: (0 if c in SPECS else 1, c))
         codes += [(cat, c) for c in cs[:max(2, g['parts']['n'] // len(g['parts']['cats']))]]
     codes = codes[:g['parts']['n']]
     ptable = parts_table(codes, None)
-    reviewed = REVIEWED
+    reviewed = REVIEWED and not g.get('review_pending')
+    xv = exploded_block(g.get('exploded')) if g.get('exploded') else ''
     others = ', '.join(f'<a href="/resources/{o["slug"]}">{E(o["short"])}</a>' for o in C.GUIDES if o['slug'] != g['slug'])
     gph = photo(GUIDE_PH.get(g['ph']))
     byline = ('Technical review: ' if reviewed else 'Technical review pending: ') + (
@@ -685,6 +716,7 @@ def build_guide(g):
 <article class="sx-art" style="min-width:0">
 <div class="sx-ans{'' if gph else ' nophoto'}"><div><b>Direct answer</b><p>{E(g["answer"])}</p></div>{('<div class="ph"><img src="' + gph + '" alt="' + E(g["short"]) + '" width="300" height="300" loading="lazy"></div>') if gph else ''}</div>
 {secs}
+{xv}
 <h2>Part numbers</h2><p>Real part numbers from our catalog for this application. Press the button to add a line to your quote list.</p>{ptable}
 <h2>Frequently asked questions</h2><div class="sx-faq" style="margin-top:18px">{faq}</div>
 </article>
