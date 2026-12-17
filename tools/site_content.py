@@ -242,6 +242,7 @@ GUIDES = [
         review_pending=True,
         parts=dict(sys='cummins-isx15-xpi', rows=[
             ('Injectors', 'MX.2872405'), ('Injectors', 'MX.2897320'), ('Injectors', 'CM.2894920'),
+            ('Injector components', 'LD.No1', 'Solenoid valve cap, XPI injector (ISX15 / X15)'),
             ('Injector components', 'LD.No2', 'Solenoid valve, XPI injector (ISX15 / X15)'),
             ('Injector components', 'LD.No4', 'Solenoid valve set, XPI injector (ISX15 / X15)'),
             ('Injector components', 'LD.No5', 'Control valve, XPI injector (ISX15 / X15)'),
