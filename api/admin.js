@@ -679,15 +679,16 @@ const STARTERS = [
 const DEF_TPL = { subject: STARTERS[0].subject, title: STARTERS[0].title, body: STARTERS[0].body, cta: STARTERS[0].cta };
 // the launch design: a dark hero with the news, four benefit tiles, a big button and the reassurance below.
 // Headline = the template title; the first paragraph of the message is the line under it, the rest goes under the tiles.
-const LAUNCH_TILES = [['Your price', 'Your own account price on every part, not the list price.'], ['Live stock', 'See what is on the shelf before you call.'],
-  ['Quote in minutes', 'Add the parts, send the request, get it back confirmed.'], ['Day or night', 'Your account is open 24/7, including weekends.']];
+const LAUNCH_TILES = [['Your price', 'Your own account price on every part, not the list price.', 'price'], ['Live stock', 'See what is on the shelf before you call.', 'stock'],
+  ['Quote in minutes', 'Add the parts, send the request, get it back confirmed.', 'quote'], ['Day or night', 'Your account is open 24/7, including weekends.', '24-7']];
+const MAIL_IMG = 'https://www.maxzzdiesel.com/assets/email/';
 function launchHtml(tpl, vals, url) {
   const F = 'Helvetica,Arial,sans-serif', paras = fillTokens(tpl.body || DEF_TPL.body, vals).split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const P = (p, st) => '<p style="margin:0 0 14px;' + (st || '') + '">' + esc(p).replace(/\n/g, '<br>') + '</p>';
   const btn = (label) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr><td bgcolor="#d32a37" style="background:#d32a37;border-radius:50px"><a href="${esc(url)}" style="display:inline-block;padding:16px 30px;background:#d32a37;border-radius:50px;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;font-family:${F}">${esc(label)} &rarr;</a></td></tr></table>`;
   const cta = fillTokens(tpl.cta || DEF_TPL.cta, vals), hi = vals.first_name ? 'Hi ' + vals.first_name.charAt(0).toUpperCase() + vals.first_name.slice(1).toLowerCase() + ',' : 'Hello,';
-  const tile = (t, i) => `<td width="50%" valign="top" style="padding:${i % 2 ? '0 0 12px 6px' : '0 6px 12px 0'}"><table role="presentation" width="100%" height="100%" cellpadding="0" cellspacing="0" style="height:100%"><tr><td bgcolor="#f4f5f7" valign="top" style="background:#f4f5f7;border-radius:14px;padding:16px 16px 14px;height:96px;font-family:${F}">
-<div style="font-size:12px;font-weight:700;color:#d32a37;letter-spacing:.06em">0${i + 1}</div><div style="margin:4px 0 4px;font-size:16px;font-weight:700;color:#1d2126">${esc(t[0])}</div><div style="font-size:13.5px;line-height:1.5;color:#5f6670">${esc(t[1])}</div></td></tr></table></td>`;
+  const tile = (t, i) => `<td width="50%" valign="top" style="padding:${i % 2 ? '0 0 12px 6px' : '0 6px 12px 0'}"><table role="presentation" width="100%" height="100%" cellpadding="0" cellspacing="0" style="height:100%"><tr><td bgcolor="#f4f5f7" valign="top" style="background:#f4f5f7;border-radius:14px;padding:16px 16px 14px;height:128px;font-family:${F}">
+<img src="${MAIL_IMG}ic-${t[2]}.png" width="40" height="40" alt="" style="display:block;border:0;width:40px;height:40px"><div style="margin:10px 0 4px;font-size:16px;font-weight:700;color:#1d2126">${esc(t[0])}</div><div style="font-size:13.5px;line-height:1.5;color:#5f6670">${esc(t[1])}</div></td></tr></table></td>`;
   const tiles = [0, 2].map((i) => '<tr>' + tile(LAUNCH_TILES[i], i) + tile(LAUNCH_TILES[i + 1], i + 1) + '</tr>').join('');
   const html = `<p style="margin:0 0 16px">${esc(hi)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px"><tr><td bgcolor="#1d2126" style="background:#1d2126;border-radius:18px;padding:30px 26px 28px;font-family:${F}">
