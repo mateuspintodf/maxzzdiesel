@@ -75,7 +75,7 @@ svg.chart{width:100%;height:auto;display:block}.chart .b1{fill:url(#hatch)}.char
 .hl{display:grid;grid-template-columns:1fr auto 70px;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line2);cursor:pointer;text-decoration:none}.hl:hover b{text-decoration:underline}.hl small{color:var(--muted);text-align:right}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--ink2);white-space:nowrap;--c:#9aa0a8}
 .st:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c)}
-.st.portal{--c:var(--acc);background:var(--accs);color:#8a3f0a}.st.live{--c:var(--ok);background:var(--oks);color:var(--ok)}
+.st.portal{--c:var(--acc);background:var(--accs);color:#8a3f0a}.st.live{--c:var(--ok);background:var(--oks);color:var(--ok)}.seen{font-size:12px;color:var(--muted);white-space:nowrap;margin-left:4px}
 .aud{table-layout:fixed}.aud td{overflow-wrap:anywhere;vertical-align:top}.aud td small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.aud .codes{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}.aud .aday td{background:var(--soft);font-size:12px;font-weight:600;color:var(--ink2);padding:7px 12px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line2)}.pinf small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}.pact{display:flex;align-items:center;gap:10px;justify-content:flex-end}.pact .btn{min-width:112px;justify-content:center}
 .tgl{display:flex;align-items:flex-start;gap:10px;margin-top:10px}.tgl .sw{flex:none}.tgl>span{flex:1;min-width:0;line-height:1.4;padding-top:2px}
@@ -1286,7 +1286,7 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     if (acc) {
       h += '<div class="dsec" style="border-top:0;padding-top:4px"><h3>Portal access request</h3><p class="muted">' + esc([acc.type, acc.city, acc.state, acc.country].filter(Boolean).join(' · ')) + (acc.customerNumber ? ' · says Unleashed: ' + esc(acc.customerNumber) : '') + (acc.notes ? '<br>' + esc(acc.notes) : '') + '</p>';
       acc.users.forEach(function (u) { var n = (S.data.openSessions || {})[u.email.toLowerCase()] || 0;
-        h += '<div class="pp"><span class="av sm">' + esc(initials(u.email)) + '</span><span><b>' + esc(u.name || u.email) + '</b><small>' + esc(u.email) + (u.phone ? ' · ' + esc(u.phone) : '') + '</small></span>' + st(u.status) + (n ? '<button class="btn ghost sm" data-act="revoke" data-email="' + esc(u.email) + '">End ' + n + ' session' + (n > 1 ? 's' : '') + '</button>' : '') + '</div>'; });
+        h += '<div class="pp"><span class="av sm">' + esc(initials(u.email)) + '</span><span><b>' + esc(u.name || u.email) + '</b><small>' + esc(u.email) + (u.phone ? ' · ' + esc(u.phone) : '') + '</small></span>' + st(u.status) + seenTag(lastSeenOf([u])) + (n ? '<button class="btn ghost sm" data-act="revoke" data-email="' + esc(u.email) + '">End ' + n + ' session' + (n > 1 ? 's' : '') + '</button>' : '') + '</div>'; });
       if (acc.status !== 'approved') {
         var FD = S.found[acc.id], lk = S.looking === acc.id;
         h += '<div class="apv"><div class="apvh"><div><b>Approve access</b><small>Find their customer in Unleashed. Approving links the portal account to it, so they see that customer\'s prices, terms and orders.</small></div>' + (acc.status === 'pending' ? '<button class="btn ghost sm dang" data-act="reject" data-id="' + esc(acc.id) + '">' + ic('x', 14) + ' Reject</button>' : '') + '</div>' +
@@ -2195,6 +2195,14 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   }
   function accPortal(a) { return !(a.status === 'prospect' && !(a.users || []).length); }
   function accVisible() { var all = ((S.data || {}).accounts || []).filter(accPortal), q = (S.q || '').toLowerCase(), cst = S.cst || ''; return all.filter(function (a) { return (!cst || a.status === cst) && (!q || qhas(a.company + ' ' + (a.customerCode || '') + ' ' + a.users.map(function (u) { return u.email + ' ' + (u.name || ''); }).join(' '), q)); }); }
+  // last activity on the portal: "online" if used in the last 15 minutes, otherwise how long ago
+  function lastSeenOf(us) { var m = ''; (us || []).forEach(function (u) { var t = (S.data.lastSeen || {})[String(u.email || '').toLowerCase()]; if (t && t > m) m = t; }); return m; }
+  function seenTag(t) {
+    if (!t) return ''; var s = (Date.now() - Date.parse(t)) / 1000;
+    if (s < 900) return ' <span class="st live">online</span>';
+    var txt = s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : s < 172800 ? 'yesterday' : Math.round(s / 86400) + ' days ago';
+    return ' <span class="seen" title="' + esc(new Date(t).toLocaleString()) + '">seen ' + txt + '</span>';
+  }
   function drawClients() {
     if (!S.data) return ld();
     // a company that is only on file because it sits in a campaign list has no portal access: it stays out of this screen
@@ -2208,8 +2216,8 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
     var CS = S.csel || {}, nsel = Object.keys(CS).length, allSel = list.length && list.every(function (a) { return CS[a.id]; });
     if (nsel) h += '<div class="selbar"><b>' + nsel + ' selected</b><span class="sp"></span><button class="btn ghost sm" data-act="acc-block-sel" style="color:#fff;border-color:#4a5058"' + (S.busy ? ' disabled' : '') + '>Remove portal access</button><button class="btn red sm" data-act="acc-del-sel"' + (S.busy ? ' disabled' : '') + '>' + ic('trash', 14) + ' Delete from the admin</button><button class="btn ghost sm" data-act="acc-sel-x" style="color:#fff;border-color:#4a5058">Clear</button></div>';
     h += tbl(['<th class="w"><input type="checkbox" class="ck" data-act="acc-sel-all"' + (allSel ? ' checked' : '') + ' title="Select all ' + list.length + '"></th>', th('company', 'Company', 'as'), th('status', 'Status', 'as'), th('customerCode', 'Unleashed', 'as'), th('tier', 'Price tier', 'as'), th('nUsers', 'People', 'as', 1), th('loc', 'Location', 'as'), th('created', 'Since', 'as')],
-      list.map(function (a) { var n = a.users.reduce(function (x, u) { return x + ((S.data.openSessions || {})[u.email.toLowerCase()] || 0); }, 0);
-        return '<tr class="' + (CS[a.id] ? 'sel' : '') + '" data-act="acc" data-id="' + esc(a.id) + '"><td class="w" data-stop="1"><input type="checkbox" class="ck" data-act="acc-sel" data-id="' + esc(a.id) + '"' + (CS[a.id] ? ' checked' : '') + ' aria-label="Select ' + esc(a.company) + '"></td><td><b>' + esc(a.company) + '</b><small>' + esc(a.users.map(function (u) { return u.name || u.email; }).slice(0, 2).join(', ')) + '</small></td><td>' + st(a.status) + (n ? ' <span class="st live">online</span>' : '') + '</td><td class="mono">' + esc(a.customerCode || '') + '</td><td>' + esc(a.tier || '') + '</td><td class="r">' + a.users.length + '</td><td>' + esc(a.loc) + '</td><td>' + esc(dstr(a.created)) + '</td></tr>'; }), 'click');
+      list.map(function (a) { var n = a.users.reduce(function (x, u) { return x + ((S.data.openSessions || {})[u.email.toLowerCase()] || 0); }, 0), ls = lastSeenOf(a.users);
+        return '<tr class="' + (CS[a.id] ? 'sel' : '') + '" data-act="acc" data-id="' + esc(a.id) + '"><td class="w" data-stop="1"><input type="checkbox" class="ck" data-act="acc-sel" data-id="' + esc(a.id) + '"' + (CS[a.id] ? ' checked' : '') + ' aria-label="Select ' + esc(a.company) + '"></td><td><b>' + esc(a.company) + '</b><small>' + esc(a.users.map(function (u) { return u.name || u.email; }).slice(0, 2).join(', ')) + '</small></td><td>' + st(a.status) + seenTag(ls) + '</td><td class="mono">' + esc(a.customerCode || '') + '</td><td>' + esc(a.tier || '') + '</td><td class="r">' + a.users.length + '</td><td>' + esc(a.loc) + '</td><td>' + esc(dstr(a.created)) + '</td></tr>'; }), 'click');
     return h + '</section>' + (onFile ? '<p class="muted" style="font-size:12.5px;margin:12px 4px 0">' + n0(onFile) + ' compan' + (onFile === 1 ? 'y is' : 'ies are') + ' on file without portal access (in a campaign list or added as a prospect) and ' + (onFile === 1 ? 'is' : 'are') + ' not shown here. This screen only lists who asked for access, was invited or has a login.</p>' : '');
   }
   function drawProspects() {
