@@ -225,8 +225,12 @@ A.list = async (req, res) => {
     .sort((a, b) => rank(a.status) - rank(b.status) || b.created - a.created);
   const live = await db.select('sessions', 'select=email,kind,last_seen_at&revoked_at=is.null&idle_expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&abs_expires_at=gt.' + encodeURIComponent(new Date().toISOString()));
   const open = {}; live.filter((x) => x.kind === 'customer').forEach((x) => { const e = String(x.email).toLowerCase(); open[e] = (open[e] || 0) + 1; });
+  // last activity per person: the latest moment any of their logins was used (ended logins included), from the last 90 days
+  const seen = {}, since = new Date(Date.now() - 90 * 864e5).toISOString();
+  (await db.select('sessions', 'select=email,last_seen_at,created_at&kind=eq.customer&created_at=gt.' + encodeURIComponent(since) + '&limit=5000').catch(() => [])).forEach((x) => {
+    const e = String(x.email).toLowerCase(), t = x.last_seen_at || x.created_at; if (t && (!seen[e] || t > seen[e])) seen[e] = t; });
   res.setHeader('Cache-Control', 'private, no-store');
-  return res.json({ accounts, openSessions: open, ordersLive: process.env.PORTAL_ORDERS_LIVE === '1' });
+  return res.json({ accounts, openSessions: open, lastSeen: seen, ordersLive: process.env.PORTAL_ORDERS_LIVE === '1' });
 };
 A.lookup = async (req, res) => {
   const w = await who(req, res); if (!w) return;
