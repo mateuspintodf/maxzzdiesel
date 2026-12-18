@@ -2206,11 +2206,11 @@ tr[data-act="cust"]:hover>td:last-child::after,tr[data-act="v-edit"]:hover>td:la
   function drawClients() {
     if (!S.data) return ld();
     // a company that is only on file because it sits in a campaign list has no portal access: it stays out of this screen
-    var onFile = S.data.accounts.length, all = S.data.accounts.filter(accPortal), q = S.q.toLowerCase(), cst = S.cst || ''; onFile -= all.length; if (cst === 'prospect') cst = S.cst = '';
+    var onFile = S.data.accounts.length, all = S.data.accounts.filter(accPortal), q = S.q.toLowerCase(), cst = S.cst || ''; onFile -= all.length;
     var cnt = function (s) { return all.filter(function (a) { return !s || a.status === s; }).length; };
     var list = all.filter(function (a) { return (!cst || a.status === cst) && (!q || qhas(a.company + ' ' + (a.customerCode || '') + ' ' + a.users.map(function (u) { return u.email + ' ' + (u.name || ''); }).join(' '), q)); });
     list = sortRows(list.map(function (a) { a.nUsers = a.users.length; a.loc = [a.city, a.state, a.country].filter(Boolean).join(', '); return a; }), 'as');
-    var tabs = [['', 'All'], ['pending', 'Waiting'], ['approved', 'Approved'], ['prospect', 'Prospects'], ['invited', 'Invited'], ['rejected', 'Rejected']].filter(function (x) { return !x[0] || cnt(x[0]); });
+    var tabs = [['', 'All'], ['pending', 'Waiting'], ['approved', 'Approved'], ['prospect', 'Not invited yet'], ['invited', 'Invited'], ['rejected', 'Rejected']].filter(function (x) { return !x[0] || cnt(x[0]); });
     var h = '<div class="kpis k4">' + tile('Accounts', n0(all.length)) + tile('Waiting for approval', n0(cnt('pending')), cnt('pending') ? '<a data-act="cst" data-s="pending">Review now</a>' : 'nothing waiting') + tile('Approved', n0(cnt('approved'))) + tile('Open sessions', n0(Object.keys(S.data.openSessions || {}).length), 'people signed in now') + '</div>';
     h += '<section class="card flush"><div class="fbar"><div class="seg" style="background:var(--soft)">' + tabs.map(function (x) { return '<button data-act="cst" data-s="' + x[0] + '" class="' + (cst === x[0] ? 'on' : '') + '">' + x[1] + ' <em>' + cnt(x[0]) + '</em></button>'; }).join('') + '</div><span class="sp"></span><span class="muted">' + list.length + ' shown</span></div>';
     var CS = S.csel || {}, nsel = Object.keys(CS).length, allSel = list.length && list.every(function (a) { return CS[a.id]; });
