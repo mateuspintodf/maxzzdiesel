@@ -24,7 +24,7 @@ COURSES = [
     dict(slug='continental-vdo', name='Continental (Siemens VDO) Injector', sub='Piezo actuator teardown, high-precision assembly and validation',
          who='Waldyr Mazzer', tools=[('RB.323.50.083', None)], group='complete'),
     dict(slug='denso-g2-g3', name='Denso G2 & G3 Injector', sub='2nd and 3rd generation Denso common rail: teardown, precision assembly, calibration and bench validation',
-         who='Arthur Bonachella', tools=[('CUSTOM:Robiel tooling for Denso G2 & G3 injectors, part number to confirm', None)], group='complete'),
+         who='Arthur Bonachella', tools=[('RB.323.50.083', None)], group='complete'),
     dict(slug='bosch-crin-2-3', name='Bosch CRIN 2 & 3 / Euro 5 Injector', sub='Ram 6.7L Cummins: 6 lessons plus the injection delivery table',
          who='Waldyr Mazzer', tools=[('RB.323.50.063', None)], group='ld'),
     dict(slug='cat-c7-c9', name='CAT C7/C9 Injector (HEUI)', sub='Oil-to-fuel seal protection and needle lift measured by subtraction',
