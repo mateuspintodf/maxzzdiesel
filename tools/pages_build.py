@@ -413,7 +413,7 @@ def triad(s):
                 f'<h3 class="sx-h3" style="margin-top:16px;color:#fff">Diesel Tech Academy: $297</h3>{courses.replace("color:#1d2126", "color:#fff")}'
                 f'<p style="margin:14px 0 18px;font-size:14px">1 year access, 7-day guarantee, and a 50% off voucher for your second course sent by email after your first purchase.</p>'
                 f'<a class="sx-btn wh" href="{link}" target="_blank" rel="noopener">Enroll Now ($297) &#8599;</a> '
-                f'<a class="sx-btn gh" href="/training" style="margin-top:8px">All 10 courses</a></div>')
+                f'<a class="sx-btn gh" href="/training" style="margin-top:8px">All 11 courses</a></div>')
     return f'<div class="sx-grid3" style="align-items:stretch">{parts_card}{tool_card}{dta_card}</div>'
 
 
@@ -469,7 +469,7 @@ def build_system(s, rel_links):
 
 # ------------------------------------------------------------------ training
 DTAB = 'https://cdn.prod.website-files.com/6ab3455fb5d6a607904368e0/'
-COURSE_IMG = {'bosch-crin': '6ad140e762b51980de1948a6_crinBosh.webp', 'denso-g2s': '6ac51c1ab365ff2655ce9726_dta-course-denso-g2s.webp',
+COURSE_IMG = {'bosch-crin': '6ad140e762b51980de1948a6_crinBosh.webp', 'denso-g2s': '6ac51c1ab365ff2655ce9726_dta-course-denso-g2s.webp', 'denso-g2-g3': '6b257cfc1961873fa916741f_Thumb_curso_LP.png',
               'continental-vdo': '6ac51c1af4061657b86fcec0_dta-course-continental.webp', 'bosch-crin-2-3': '6ac51c1b6c0b41d04758bd42_dta-course-bosch-crin23.webp',
               'cat-c7-c9': '6ac51c1b6c0b41d04758bd6f_dta-course-cat-c7c9.webp', 'cat-c15': '6ac51c1b6c0b41d04758bd91_dta-course-cat-c15.webp',
               'bosch-crin-4-2': '6ac51c1ca45cd972b9cec118_dta-course-bosch-crin42.webp', 'cummins-isx15-xpi': '6ac51c1ddba3bdd15fe00aed_dta-course-isx15.webp',
@@ -495,7 +495,7 @@ def testi_block(eyebrow_style, h2_style, heading='What our students say', foot='
 
 
 def instructors_block():
-    bios = {'Arthur Bonachella': 'Instructor at ROBIEL, the tooling manufacturer whose kits are used in every course. Teaches Bosch Piezo, Denso G4S, ISX15, Bosch CRIN 4.2, CAT C15 Series and CAT C7/C9.',
+    bios = {'Arthur Bonachella': 'Instructor at ROBIEL, the tooling manufacturer whose kits are used in every course. Teaches Bosch CRIN, Bosch CRIN 4.2, Bosch Piezo, Denso G2 & G3, Denso G4S, ISX15, CAT C15 Series and CAT C7/C9.',
             'Waldyr Mazzer': '40+ years in diesel injection. Former Bosch and Delphi senior instructor across Latin America, now teaching the Diesel Tech Academy bench courses.'}
     out = ''
     for n in ('Arthur Bonachella', 'Waldyr Mazzer'):
@@ -546,9 +546,9 @@ def testimonial_cards(dark=False):
 def build_training():
     path = '/training'
     title = 'Diesel Tech Academy: Official Training by Maxzz Diesel'
-    desc = 'Ten injector courses from the Diesel Tech Academy at $297 each, with 1 year access, a 7-day guarantee and Robiel tools and parts through Maxzz Diesel.'
+    desc = 'Eleven injector courses from the Diesel Tech Academy at $297 each, with 1 year access, a 7-day guarantee and Robiel tools and parts through Maxzz Diesel.'
     h = hero([('Home', '/'), ('Training', None)], 'Diesel Tech Academy: <span style="color:#fc771d">Official Training</span> by Maxzz Diesel',
-             'Ten online courses by injector family, taught at a working bench. $297 each, 1 year access and a 7-day guarantee. After your first purchase we email you a 50% off voucher for the second course.',
+             'Eleven online courses by injector family, taught at a working bench. $297 each, 1 year access and a 7-day guarantee. After your first purchase we email you a 50% off voucher for the second course.',
              cta_red(C.utm('training_hero'), 'Browse the courses', ' target="_blank" rel="noopener"') + cta_ghost('#bundles', 'Course bundles'),
              image='diesel-tech-academy-injector-repair-course.webp', eyebrow='Diesel Tech Academy', extra=bene_row())
     cards = ''.join(course_card(c) for c in C.COURSES)
@@ -563,7 +563,7 @@ def build_training():
                  f'<a class="sx-btn red" href="{C.utm("training_bundle", slug(b["name"]))}" target="_blank" rel="noopener">Choose {E(b["name"].split()[0])} &#8599;</a></div>')
     body = f"""{h}
 <section class="sx" style="padding: 100px 20px 0; box-sizing: border-box;"><div class="sx-wrap">
-<span class="sx-pill">10 courses by injector family</span><h2 class="sx-h2">Pick the injector you rebuild</h2>
+<span class="sx-pill">11 courses by injector family</span><h2 class="sx-h2">Pick the injector you rebuild</h2>
 <p style="margin:16px 0 30px;max-width:760px">Each course is $297. Students get special purchasing conditions on specialized Robiel tools and parts through Maxzz Diesel.</p>
 <div class="sx-grid3">{cards}</div>
 <div style="margin-top:56px">{TESTI}</div></div></section>
@@ -845,7 +845,7 @@ def patch_home(src):
     src = re.sub(r'<section id="dta-testimonials".*?</section>\n?', '', src, flags=re.S)
     eb = f'display:inline-block;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:50px;padding:0 14px;font-family:{FONT};font-weight:600;font-size:12px;line-height:25px;letter-spacing:.6px;text-transform:uppercase'
     h2 = f'margin:18px 0 0;font-family:{FONT};font-weight:600;color:#fff;font-size:clamp(28px,3vw,42px);line-height:1.12;letter-spacing:-.02em'
-    foot = '<div style="margin-top:26px"><a href="/training" style="color:#fff;font-weight:600;border-bottom:1px solid #d32a37;padding-bottom:2px">See all 10 courses &rarr;</a></div>'
+    foot = '<div style="margin-top:26px"><a href="/training" style="color:#fff;font-weight:600;border-bottom:1px solid #d32a37;padding-bottom:2px">See all 11 courses &rarr;</a></div>'
     block = f'<section id="dta-testimonials" style="padding: 0 20px 120px; box-sizing: border-box;"><div style="max-width: 1320px; margin: 0 auto;">{testi_block(eb, h2, foot=foot)}</div></section>\n'
     src = src.replace('<!-- VOLVO ENGINE KITS -->', block + '<!-- VOLVO ENGINE KITS -->', 1)
     return patch_tags(src)

@@ -15,7 +15,7 @@ FLUIDS = [('ST.4113/5.3gal', 'Maxzz Fluid Series 4113 CAL', 'ISO 4113 calibratio
           ('ST.2271', 'Maxzz Fluid Series 2271 Sonic', 'Degreaser / decarbonizer for ultrasonic cleaning'),
           ('ST.2221S', 'Maxzz Fluid Series 2221S Solv', 'Degreaser based on biodegradable solvents, 20 L')]
 
-# 10 Diesel Tech Academy courses. tools = Robiel sets added by "Quote Parts & Robiel Tools for this Unit"
+# 11 Diesel Tech Academy courses. tools = Robiel sets added by "Quote Parts & Robiel Tools for this Unit"
 COURSES = [
     dict(slug='bosch-crin', name='Bosch CRIN Injector', sub='Commercial vehicle CRIN line: disassembly, assembly and validation',
          who='Arthur Bonachella', tools=[('RB.323.50.102', None)], group='hd'),
@@ -23,6 +23,8 @@ COURSES = [
          who='Waldyr Mazzer', tools=[('RB.323.50.083', None)], group='hd'),
     dict(slug='continental-vdo', name='Continental (Siemens VDO) Injector', sub='Piezo actuator teardown, high-precision assembly and validation',
          who='Waldyr Mazzer', tools=[('RB.323.50.083', None)], group='complete'),
+    dict(slug='denso-g2-g3', name='Denso G2 & G3 Injector', sub='2nd and 3rd generation Denso common rail: teardown, precision assembly, calibration and bench validation',
+         who='Arthur Bonachella', tools=[('CUSTOM:Robiel tooling for Denso G2 & G3 injectors, part number to confirm', None)], group='complete'),
     dict(slug='bosch-crin-2-3', name='Bosch CRIN 2 & 3 / Euro 5 Injector', sub='Ram 6.7L Cummins: 6 lessons plus the injection delivery table',
          who='Waldyr Mazzer', tools=[('RB.323.50.063', None)], group='ld'),
     dict(slug='cat-c7-c9', name='CAT C7/C9 Injector (HEUI)', sub='Oil-to-fuel seal protection and needle lift measured by subtraction',
@@ -46,8 +48,8 @@ BUNDLES = [
     dict(name='Max Plan', price=1197, save=585, courses='6 Heavy-Duty Courses',
          list=['Bosch CRIN 4.2 Injector (Detroit DD15)', 'Bosch CRIN Injector', 'Cummins ISX15 XPI Injector',
                'CAT C15 Series Injector (MEUI)', 'CAT C7/C9 Injector (HEUI)', 'Denso G2S Injector']),
-    dict(name='Complete Plan', price=1597, save=1373, courses='All 10 injector systems',
-         list=['Every course above, including Continental (Siemens VDO)']),
+    dict(name='Complete Plan', price=1597, save=1670, courses='All 11 injector systems',
+         list=['Every course above, including Continental (Siemens VDO) and Denso G2 & G3']),
 ]
 
 # ---------------------------------------------------------------- system hubs
